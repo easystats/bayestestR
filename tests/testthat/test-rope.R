@@ -230,7 +230,7 @@ test_that("rope (brms)", {
   expect_equal(rope$ROPE_high[1], 0.6026948)
   # the shares for `gear` depend on the MCMC draws, which differ across
   # platforms and compilers even with a fixed seed, so compare them to the
-  # flat-prior values (0.48, 0.15) with an absolute margin of about 4 SD
+  # flat-prior values (0.48, 0.15) with an absolute margin of 4 SD or more
   expect_identical(rope$ROPE_Percentage[1:2], c(0, 0))
   expect_lt(abs(rope$ROPE_Percentage[3] - 0.48), 0.04)
 
