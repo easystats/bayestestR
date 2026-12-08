@@ -1,3 +1,16 @@
+# density -------------------------------
+test_that("hdi.density", {
+  set.seed(123)
+  d <- stats::density(stats::rnorm(1e4))
+  out <- hdi(d, ci = c(0.8, 0.95))
+  expect_s3_class(out, "bayestestR_hdi")
+  expect_identical(out$CI, c(0.8, 0.95))
+  expect_equal(out$CI_low, c(-1.28, -1.96), tolerance = 0.1)
+  expect_equal(out$CI_high, c(1.28, 1.96), tolerance = 0.1)
+  expect_message(hdi(d, ci = 2))
+})
+
+
 # numeric -------------------------------
 test_that("hdi", {
   skip_if_not_installed("curl")

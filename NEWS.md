@@ -11,6 +11,8 @@
 
 ## Changes
 
+* `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
+
 * The `bayesfactor_models()` methods for `brmsfit`, `stanreg`, `stanfit`, and
   `CmdStanFit` models gain a `bridge_options` argument. It is a named list of
   arguments for `bridgesampling::bridge_sampler()`. If `repetitions` is

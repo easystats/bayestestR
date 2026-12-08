@@ -3,6 +3,7 @@
 \name{hdi}
 \alias{hdi}
 \alias{hdi.numeric}
+\alias{hdi.density}
 \alias{hdi.data.frame}
 \alias{hdi.brmsfit}
 \alias{hdi.get_predicted}
@@ -11,6 +12,8 @@
 hdi(x, ...)
 
 \method{hdi}{numeric}(x, ci = 0.95, verbose = TRUE, method = "samples", ...)
+
+\method{hdi}{density}(x, ci = 0.95, verbose = TRUE, ...)
 
 \method{hdi}{data.frame}(x, ci = 0.95, rvar_col = NULL, verbose = TRUE, method = "samples", ...)
 
@@ -137,6 +140,10 @@ The \href{https://easystats.github.io/bayestestR/articles/credible_interval.html
 are two reasonable ranges to characterize the uncertainty related to the
 estimation (see \href{https://easystats.github.io/bayestestR/articles/credible_interval.html}{here}
 for a discussion about the differences between these two values).
+
+For \code{density} objects (see \code{\link[stats:density]{stats::density()}}), the interval is
+computed from the density grid. It is the shortest continuous interval
+that contains the proportion \code{ci} of the density mass on the grid.
 }
 \note{
 There is also a \href{https://easystats.github.io/see/articles/bayestestR.html}{\code{plot()}-method} implemented in the \href{https://easystats.github.io/see/}{\pkg{see}-package}.

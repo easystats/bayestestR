@@ -204,6 +204,23 @@ hdi.numeric <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
 
 
 #' @rdname hdi
+#' @details For `density` objects (see [stats::density()]), the interval is
+#'   computed from the density grid. It is the shortest continuous interval
+#'   that contains the proportion `ci` of the density mass on the grid.
+#' @export
+hdi.density <- function(x, ci = 0.95, verbose = TRUE, ...) {
+  out <- do.call(
+    rbind,
+    lapply(ci, function(i) {
+      .hdi_density(x, ci = i, verbose = verbose)
+    })
+  )
+  class(out) <- unique(c("bayestestR_hdi", "see_hdi", "bayestestR_ci", "see_ci", class(out)))
+  out
+}
+
+
+#' @rdname hdi
 #' @inheritParams p_direction
 #' @export
 hdi.data.frame <- function(
@@ -555,6 +572,23 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
 # Helper ------------------------------------------------------------------
 
 #' @keywords internal
+.hdi_density <- function(x, ci = 0.95, verbose = TRUE) {
+  if (!is.numeric(ci) || length(ci) != 1L || is.na(ci) || ci <= 0 || ci > 1) {
+    if (verbose) {
+      insight::format_alert("`ci` should be a value between 0 and 1, returning NAs.")
+    }
+    return(data.frame(CI = ci, CI_low = NA, CI_high = NA))
+  }
+  # accumulate grid points from the highest density downwards
+  ord <- order(x$y, decreasing = TRUE)
+  mass <- cumsum(x$y[ord]) / sum(x$y)
+  # small tolerance avoids dropping the last grid point due to rounding
+  n_keep <- which(mass >= ci - sqrt(.Machine$double.eps))[1]
+  in_region <- x$y >= x$y[ord][n_keep]
+  data.frame(CI = ci, CI_low = min(x$x[in_region]), CI_high = max(x$x[in_region]))
+}
+
+
 .hdi <- function(x, ci = 0.95, verbose = TRUE) {
   check_ci <- .check_ci_argument(x, ci, verbose)
 
