@@ -82,8 +82,17 @@ samples from \code{mediator} of the outcome model), \emph{indirect effect}
 \code{mediator} of the outcome model and the posterior samples from
 \code{treatment} of the mediation model) and the total effect (mean
 value of sums of posterior samples used for the direct and indirect
-effect). The \emph{proportion mediated} is the indirect effect divided
-by the total effect.
+effect).
+
+The \emph{proportion mediated} divides the indirect effect estimate by the
+total effect estimate. The reported credible interval has the width of
+the interval computed from the ratios of the posterior draws and is
+centered on the point estimate.
+
+Opposite signs for the direct and indirect effects can yield a proportion
+below 0\% or above 100\%. The interval can also extend outside this range
+when posterior draws of the total effect approach zero. Interpret the
+proportion alongside the direct and indirect effects.
 
 For all values, the 95\% credible intervals are calculated by default.
 Use \code{ci} to calculate a different interval.
