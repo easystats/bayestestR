@@ -483,10 +483,10 @@ brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
 bayesfactor_parameters(brms_model, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio) 
 #> 
-#> Parameter   |    BF
-#> -------------------
-#> (Intercept) |  7.52
-#> group1      | 13.70
+#> Parameter   |   BF
+#> ------------------
+#> (Intercept) | 6.46
+#> group1      | 9.52
 #> 
 #> * Evidence Against The Null: 0
 #> 
