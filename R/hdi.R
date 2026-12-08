@@ -215,7 +215,8 @@ hdi.density <- function(x, ci = 0.95, verbose = TRUE, ...) {
       .hdi_density(x, ci = i, verbose = verbose)
     })
   )
-  class(out) <- unique(c("bayestestR_hdi", "see_hdi", "bayestestR_ci", "see_ci", class(out)))
+  # no "see_hdi" class: the see plot method needs posterior samples
+  class(out) <- unique(c("bayestestR_hdi", "bayestestR_ci", class(out)))
   out
 }
 
@@ -575,17 +576,31 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
 .hdi_density <- function(x, ci = 0.95, verbose = TRUE) {
   if (!is.numeric(ci) || length(ci) != 1L || is.na(ci) || ci <= 0 || ci > 1) {
     if (verbose) {
-      insight::format_alert("`ci` should be a value between 0 and 1, returning NAs.")
+      insight::format_warning("`ci` should be a value between 0 and 1, returning NAs.")
     }
     return(data.frame(CI = ci, CI_low = NA, CI_high = NA))
   }
-  # accumulate grid points from the highest density downwards
+  # small tolerance avoids dropping the last grid point due to rounding
+  tol <- sqrt(.Machine$double.eps)
+  # grid points above the density height that encloses `ci` of the mass
   ord <- order(x$y, decreasing = TRUE)
   mass <- cumsum(x$y[ord]) / sum(x$y)
-  # small tolerance avoids dropping the last grid point due to rounding
-  n_keep <- which(mass >= ci - sqrt(.Machine$double.eps))[1]
-  in_region <- x$y >= x$y[ord][n_keep]
-  data.frame(CI = ci, CI_low = min(x$x[in_region]), CI_high = max(x$x[in_region]))
+  n_keep <- which(mass >= ci - tol)[1]
+  in_region <- which(x$y >= x$y[ord][n_keep])
+  if (all(diff(in_region) == 1L)) {
+    return(data.frame(CI = ci, CI_low = x$x[min(in_region)], CI_high = x$x[max(in_region)]))
+  }
+  # the region is split (multimodal density): return the shortest single
+  # interval with mass `ci`, averaging over ties (as HDInterval does)
+  cdf <- cumsum(x$y) / sum(x$y)
+  lower <- seq_along(cdf)
+  upper <- findInterval(c(0, cdf[-length(cdf)]) + ci - tol, cdf, left.open = TRUE) + 1L
+  valid <- upper <= length(cdf)
+  lower <- lower[valid]
+  upper <- upper[valid]
+  # the density() grid is equally spaced, so index distance measures width
+  best <- which((upper - lower) == min(upper - lower))
+  data.frame(CI = ci, CI_low = mean(x$x[lower[best]]), CI_high = mean(x$x[upper[best]]))
 }
 
 

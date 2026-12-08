@@ -7,7 +7,15 @@ test_that("hdi.density", {
   expect_identical(out$CI, c(0.8, 0.95))
   expect_equal(out$CI_low, c(-1.28, -1.96), tolerance = 0.1)
   expect_equal(out$CI_high, c(1.28, 1.96), tolerance = 0.1)
-  expect_message(hdi(d, ci = 2))
+  expect_warning(hdi(d, ci = 2))
+  # bimodal density: shortest single interval, not the range of the split HDI
+  x <- seq(-8, 8, length.out = 8001)
+  d <- structure(
+    list(x = x, y = 0.5 * stats::dnorm(x, -3) + 0.5 * stats::dnorm(x, 3)),
+    class = "density"
+  )
+  out <- hdi(d)
+  expect_equal(c(out$CI_low, out$CI_high), c(-4.645, 4.645), tolerance = 1e-2)
 })
 
 
