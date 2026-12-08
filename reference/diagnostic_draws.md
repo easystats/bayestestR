@@ -1,8 +1,8 @@
 # Diagnostic values for each iteration
 
-Returns the accumulated log-posterior, the average Metropolis acceptance
-rate, divergent transitions, treedepth rather than terminated its
-evolution normally.
+Returns one row per post-warmup draw with the chain, iteration,
+log-posterior, acceptance rate, tree depth, step size, divergence flag,
+leapfrog count, and energy.
 
 ## Usage
 
@@ -14,17 +14,12 @@ diagnostic_draws(posterior, ...)
 
 - posterior:
 
-  A `stanreg`, `stanfit`, `brmsfit`, or `blavaan` object; a list of data
-  frames or matrices representing MCMC chains (rows as samples, columns
-  as parameters); or a 3D array (dimensions: samples, chains,
-  parameters)
+  A `brmsfit` object or a `CmdStanMCMC` object from Hamiltonian Monte
+  Carlo sampling.
 
 - ...:
 
-  Currently only used for models of class `brmsfit`, where a `variable`
-  argument can be used, which is directly passed to the
-  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) method
-  (i.e., `as.data.frame(x, variable = variable)`).
+  Additional arguments reserved for methods.
 
 ## Examples
 

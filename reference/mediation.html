@@ -11,7 +11,7 @@ causal mediation effects of multivariate response models."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -178,8 +178,15 @@ samples from <code>mediator</code> of the outcome model), <em>indirect effect</e
 <code>mediator</code> of the outcome model and the posterior samples from
 <code>treatment</code> of the mediation model) and the total effect (mean
 value of sums of posterior samples used for the direct and indirect
-effect). The <em>proportion mediated</em> is the indirect effect divided
-by the total effect.</p>
+effect).</p>
+<p>The <em>proportion mediated</em> divides the indirect effect estimate by the
+total effect estimate. The reported credible interval has the width of
+the interval computed from the ratios of the posterior draws and is
+centered on the point estimate.</p>
+<p>Opposite signs for the direct and indirect effects can yield a proportion
+below 0% or above 100%. The interval can also extend outside this range
+when posterior draws of the total effect approach zero. Interpret the
+proportion alongside the direct and indirect effects.</p>
 <p>For all values, the 95% credible intervals are calculated by default.
 Use <code>ci</code> to calculate a different interval.</p>
 <p>For models with two model formulas, the arguments <code>treatment</code> and
