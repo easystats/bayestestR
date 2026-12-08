@@ -45,9 +45,9 @@ overlap <- function(x,
     ...
   )
 
-  # Create density estimation functions
-  fx <- stats::approxfun(dx$x, dx$y, method = "linear", rule = 2)
-  fy <- stats::approxfun(dy$x, dy$y, method = "linear", rule = 2)
+  # Create density estimation functions, zero outside the estimated range
+  fx <- stats::approxfun(dx$x, dx$y, method = "linear", yleft = 0, yright = 0)
+  fy <- stats::approxfun(dy$x, dy$y, method = "linear", yleft = 0, yright = 0)
 
   x_axis <- seq(min(c(dx$x, dy$x)), max(c(dx$x, dy$x)), length.out = precision)
   approx_data <- data.frame(x = x_axis, y1 = fx(x_axis), y2 = fy(x_axis))
