@@ -37,6 +37,11 @@
 
 ## Bug fixes
 
+* `overlap()` extended each density estimate beyond its own range as a
+  constant, so samples with different ranges got an inflated overlap that
+  could exceed 1 (e.g. 1.13 for `overlap(41:60, 1:20)`). Densities are now
+  zero outside their estimated range.
+
 * Fixed an issue in `estimate_density()` where confidence intervals for kernel
   density estimates were calculated using one-sided instead of two-sided normal
   quantiles.
