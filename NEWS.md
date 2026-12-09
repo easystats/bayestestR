@@ -11,6 +11,8 @@
 
 ## Changes
 
+* `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
+
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
 
 * The `bayesfactor_models()` methods for `brmsfit`, `stanreg`, `stanfit`, and

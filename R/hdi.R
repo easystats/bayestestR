@@ -204,6 +204,24 @@ hdi.numeric <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
 
 
 #' @rdname hdi
+#' @details For `density` objects (see [stats::density()]), the interval is
+#'   computed from the density grid. It is the shortest continuous interval
+#'   that contains the proportion `ci` of the density mass on the grid.
+#' @export
+hdi.density <- function(x, ci = 0.95, verbose = TRUE, ...) {
+  out <- do.call(
+    rbind,
+    lapply(ci, function(i) {
+      .hdi_density(x, ci = i, verbose = verbose)
+    })
+  )
+  # no "see_hdi" class: the see plot method needs posterior samples
+  class(out) <- unique(c("bayestestR_hdi", "bayestestR_ci", class(out)))
+  out
+}
+
+
+#' @rdname hdi
 #' @inheritParams p_direction
 #' @export
 hdi.data.frame <- function(
@@ -555,6 +573,45 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
 # Helper ------------------------------------------------------------------
 
 #' @keywords internal
+.hdi_density <- function(x, ci = 0.95, verbose = TRUE) {
+  if (!is.numeric(ci) || length(ci) != 1L || is.na(ci) || ci <= 0 || ci > 1) {
+    if (verbose) {
+      insight::format_warning("`ci` should be a value between 0 and 1, returning NAs.")
+    }
+    return(data.frame(CI = ci, CI_low = NA, CI_high = NA))
+  }
+  # small tolerance avoids dropping the last grid point due to rounding
+  tol <- sqrt(.Machine$double.eps)
+  # for each lower grid point, the first upper grid point at which the
+  # interval holds the proportion `ci` of the mass
+  cdf <- cumsum(x$y) / sum(x$y)
+  below <- c(0, cdf[-length(cdf)])
+  upper <- findInterval(below + ci - tol, cdf, left.open = TRUE) + 1L
+  lower <- which(upper <= length(cdf))
+  upper <- upper[lower]
+  # keep the shortest intervals (the density() grid is equally spaced, so
+  # index distance measures width), and of these the ones with the most mass.
+  # For a unimodal density, this is the region of highest density.
+  min_i <- which((upper - lower) == min(upper - lower))
+  interval_mass <- cdf[upper[min_i]] - below[lower[min_i]]
+  min_i <- min_i[interval_mass >= max(interval_mass) - tol]
+  # choose among the remaining ties as .hdi() does for samples
+  if (length(min_i) > 1L) {
+    if (any(diff(min_i) != 1L)) {
+      if (verbose) {
+        insight::format_alert(
+          "Identical densities found along different segments of the distribution, choosing rightmost."
+        )
+      }
+      min_i <- max(min_i)
+    } else {
+      min_i <- floor(mean(min_i))
+    }
+  }
+  data.frame(CI = ci, CI_low = x$x[lower[min_i]], CI_high = x$x[upper[min_i]])
+}
+
+
 .hdi <- function(x, ci = 0.95, verbose = TRUE) {
   check_ci <- .check_ci_argument(x, ci, verbose)
 
