@@ -70,6 +70,13 @@
   estimates were wrong. These models are now refit with `glmmTMB::nbinom2()`,
   the same parameterization as in *brms*.
 
+* `bayesian_as_frequentist()` silently used REML for models without random
+  effects or smooth terms that are refit with `glmmTMB::glmmTMB()`, such as
+  *brms* `Beta()` or `negbinomial()` models, although the `REML` argument is
+  documented only for mixed models. These models are now refit by maximum
+  likelihood, so their estimates change. `glmmTMB()` refits of models with
+  random effects or smooth terms still use `REML`.
+
 * `rope()` gave wrong results for multivariate *brms* models with addition
   terms such as `resp_weights()`, a transformed response, or a response that
   is a predictor in another formula: the ROPE range was wrong or rows were

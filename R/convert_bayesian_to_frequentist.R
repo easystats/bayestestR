@@ -15,9 +15,10 @@
 #'   `y | mi()`.
 #' @param REML For mixed effects, should models be estimated using
 #'   restricted maximum likelihood (REML) (`TRUE`, default) or maximum
-#'   likelihood (`FALSE`)? This has no effect on refits with `lme4::glmer()`, or
-#'   with `glmmTMB::glmmTMB()` when `lme4::glmer()` fails. Those always use
-#'   maximum likelihood.
+#'   likelihood (`FALSE`)? This has no effect on models with neither random
+#'   effects nor smooth terms, on refits with `lme4::glmer()`, or on refits with
+#'   `glmmTMB::glmmTMB()` when `lme4::glmer()` fails. Those always use maximum
+#'   likelihood.
 #' @param response For multivariate *brms* models, the name of the one response
 #'   to convert, as returned by `names(insight::find_formula(model))`. Other
 #'   models ignore `response`.
@@ -192,7 +193,9 @@ convert_bayesian_as_frequentist <- function(
         dispformula = dispformula,
         family = family,
         data = data,
-        REML = REML
+        # REML only applies to random effects (glmmTMB fits smooth terms as
+        # random effects); without them, use ML
+        REML = REML && (info$is_mixed || info$is_gam)
       ),
       error = function(e) e
     )

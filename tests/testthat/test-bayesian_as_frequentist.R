@@ -185,6 +185,24 @@ test_that("brms beta to freq, phi formula", {
 })
 
 
+test_that("brms glmmTMB refits use REML only with random effects or smooths", {
+  skip_if_not_or_load_if_installed("brms")
+  skip_if_not_or_load_if_installed("glmmTMB")
+  skip_if_not_or_load_if_installed("mgcv")
+
+  d <- transform(mtcars, y = mpg / 100, g = factor(cyl))
+  m <- skip_if_fit_failed(brm(y ~ wt, data = d, family = Beta(), empty = TRUE))
+  expect_false(convert_bayesian_as_frequentist(m)$modelInfo$REML)
+
+  m <- skip_if_fit_failed(brm(y ~ wt + (1 | g), data = d, family = Beta(), empty = TRUE))
+  expect_true(convert_bayesian_as_frequentist(m)$modelInfo$REML)
+  expect_false(convert_bayesian_as_frequentist(m, REML = FALSE)$modelInfo$REML)
+
+  m <- skip_if_fit_failed(brm(y ~ s(wt, k = 4), data = d, family = Beta(), empty = TRUE))
+  expect_true(convert_bayesian_as_frequentist(m)$modelInfo$REML)
+})
+
+
 test_that("brms multivariate to freq, one response", {
   skip_if_not_or_load_if_installed("brms")
 
