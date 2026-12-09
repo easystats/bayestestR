@@ -67,6 +67,6 @@ y <- distribution_normal(1000, 0, 1)
 overlap(x, y)
 #> # Overlap
 #> 
-#> 18.6%
+#> 18.5%
 plot(overlap(x, y))
 ```
