@@ -1,7 +1,9 @@
 #' Diagnostic values for each iteration
 #'
-#' Returns the accumulated log-posterior, the average Metropolis acceptance rate, divergent transitions, treedepth rather than terminated its evolution normally.
-#' @inheritParams diagnostic_posterior
+#' Returns one row per post-warmup draw with the chain, iteration, log-posterior,
+#' acceptance rate, tree depth, step size, divergence flag, leapfrog count, and energy.
+#' @param posterior A `brmsfit` object or a `CmdStanMCMC` object from Hamiltonian Monte Carlo sampling.
+#' @param ... Additional arguments reserved for methods.
 #'
 #' @examples
 #' \donttest{
@@ -58,4 +60,23 @@ diagnostic_draws.brmsfit <- function(posterior, ...) {
   names(out)[names(out) == "Value"] <- "LogPosterior"
 
   out
+}
+
+
+#' @export
+diagnostic_draws.CmdStanMCMC <- function(posterior, ...) {
+  diagnostics <- posterior$sampler_diagnostics(format = "draws_df")
+  log_posterior <- posterior$draws(variables = "lp__", format = "draws_df")
+
+  data.frame(
+    Chain = diagnostics$.chain,
+    Iteration = diagnostics$.iteration,
+    Acceptance_Rate = diagnostics$accept_stat__,
+    Tree_Depth = diagnostics$treedepth__,
+    Step_Size = diagnostics$stepsize__,
+    Divergent = diagnostics$divergent__,
+    n_Leapfrog = diagnostics$n_leapfrog__,
+    Energy = diagnostics$energy__,
+    LogPosterior = log_posterior$lp__[match(diagnostics$.draw, log_posterior$.draw)]
+  )
 }

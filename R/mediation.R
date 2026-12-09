@@ -52,8 +52,17 @@
 #'  `mediator` of the outcome model and the posterior samples from
 #'  `treatment` of the mediation model) and the total effect (mean
 #'  value of sums of posterior samples used for the direct and indirect
-#'  effect). The *proportion mediated* is the indirect effect divided
-#'  by the total effect.
+#'  effect).
+#'
+#'  The *proportion mediated* divides the indirect effect estimate by the
+#'  total effect estimate. The reported credible interval has the width of
+#'  the interval computed from the ratios of the posterior draws and is
+#'  centered on the point estimate.
+#'
+#'  Opposite signs for the direct and indirect effects can yield a proportion
+#'  below 0% or above 100%. The interval can also extend outside this range
+#'  when posterior draws of the total effect approach zero. Interpret the
+#'  proportion alongside the direct and indirect effects.
 #'
 #'  For all values, the 95% credible intervals are calculated by default.
 #'  Use `ci` to calculate a different interval.
@@ -229,14 +238,6 @@ mediation.stanmvreg <- function(
   if (inherits(model, "brmsfit") && !insight::is_multivariate(model)) {
     insight::format_error(
       "`mediation()` needs a multivariate model, with one formula for the mediator and one for the outcome."
-    )
-  }
-
-  # check for binary response. In this case, user should rescale variables
-  modelinfo <- insight::model_info(model, verbose = FALSE)
-  if (any(sapply(modelinfo, function(i) i$is_binomial, simplify = TRUE))) {
-    insight::format_alert(
-      "One of moderator or outcome is binary, so direct and indirect effects may be on different scales. Consider rescaling model predictors, e.g. with `effectsize::standardize()`."
     )
   }
 

@@ -11,6 +11,8 @@
 
 ## Changes
 
+* `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
+
 * The `bayesfactor_models()` methods for `brmsfit`, `stanreg`, `stanfit`, and
   `CmdStanFit` models gain a `bridge_options` argument. It is a named list of
   arguments for `bridgesampling::bridge_sampler()`. If `repetitions` is
@@ -47,6 +49,9 @@
 * `mediation()` now gives informative errors for unsupported input, such as
   more than one centrality index, or more than two model formulas for
   *rstanarm* models.
+
+* `mediation()` no longer recommends rescaling predictors when a mediator or
+  outcome uses a binomial model (#431).
 
 * `bayesian_as_frequentist()` now drops the same rows with missing values as
   *brms* when `data` is given for multivariate models.

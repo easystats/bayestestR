@@ -46,6 +46,23 @@ test_that("mediation, brms responses keep transformations, not addition terms", 
 })
 
 
+test_that("mediation, binary mediators do not suggest rescaling", {
+  model <- brms::brm(
+    bf(am ~ hp, family = bernoulli()) + bf(mpg ~ am + hp) + set_rescor(FALSE),
+    data = mtcars,
+    empty = TRUE
+  )
+  # Supply fixed draws without compiling a Stan model.
+  params <- data.frame(b_am_hp = c(0.1, 0.2, 0.3), b_mpg_am = 1:3, b_mpg_hp = c(0.4, 0.45, 0.5))
+  model$fit <- as.matrix(params)
+  names(dimnames(model$fit)) <- c("draws", "parameters")
+  local_mocked_bindings(get_parameters = function(...) params, .package = "insight")
+
+  expect_no_message(out <- mediation(model))
+  expect_equal(out$Estimate[1:4], c(0.45, 0.4, 2, 0.85))
+})
+
+
 test_that("mediation, censored outcome", {
   m <- fit_brm(bf(ycens | cens(cens) ~ x + m_a) + bf(m_a ~ x) + set_rescor(FALSE))
   draws <- .draws_effects(m, "ycens", "ma", "x", "m_a")
