@@ -9,6 +9,12 @@
   interval (#719). `spi()` is no longer an S3 generic, so its methods (such as
   `spi.numeric()`) are gone.
 
+## Bug fixes
+
+* `sexit()` and `sexit_thresholds()` no longer fail for *brms* models whose
+  response has additional columns, e.g. `yi | se(vi) ~ 1`. The SD of the
+  outcome (first column) is used (easystats/report#187).
+
 ## Changes
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
