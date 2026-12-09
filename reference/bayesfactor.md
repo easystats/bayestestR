@@ -139,8 +139,8 @@ model <- suppressWarnings(rstanarm::stan_lmer(extra ~ group + (1 | ID), data = s
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 3.8e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.38 seconds.
+#> Chain 1: Gradient evaluation took 3.5e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.35 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -157,15 +157,15 @@ model <- suppressWarnings(rstanarm::stan_lmer(extra ~ group + (1 | ID), data = s
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.182 seconds (Warm-up)
-#> Chain 1:                0.271 seconds (Sampling)
-#> Chain 1:                0.453 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.194 seconds (Warm-up)
+#> Chain 1:                0.289 seconds (Sampling)
+#> Chain 1:                0.483 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 2.8e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.28 seconds.
+#> Chain 2: Gradient evaluation took 1.5e-05 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.15 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -182,9 +182,9 @@ model <- suppressWarnings(rstanarm::stan_lmer(extra ~ group + (1 | ID), data = s
 #> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.159 seconds (Warm-up)
-#> Chain 2:                0.158 seconds (Sampling)
-#> Chain 2:                0.317 seconds (Total)
+#> Chain 2:  Elapsed Time: 0.168 seconds (Warm-up)
+#> Chain 2:                0.168 seconds (Sampling)
+#> Chain 2:                0.336 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 3).
@@ -207,15 +207,15 @@ model <- suppressWarnings(rstanarm::stan_lmer(extra ~ group + (1 | ID), data = s
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.194 seconds (Warm-up)
-#> Chain 3:                0.109 seconds (Sampling)
-#> Chain 3:                0.303 seconds (Total)
+#> Chain 3:  Elapsed Time: 0.182 seconds (Warm-up)
+#> Chain 3:                0.115 seconds (Sampling)
+#> Chain 3:                0.297 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 4).
 #> Chain 4: 
-#> Chain 4: Gradient evaluation took 1.6e-05 seconds
-#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.16 seconds.
+#> Chain 4: Gradient evaluation took 1.4e-05 seconds
+#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.14 seconds.
 #> Chain 4: Adjust your expectations accordingly!
 #> Chain 4: 
 #> Chain 4: 
@@ -232,9 +232,9 @@ model <- suppressWarnings(rstanarm::stan_lmer(extra ~ group + (1 | ID), data = s
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.157 seconds (Warm-up)
-#> Chain 4:                0.18 seconds (Sampling)
-#> Chain 4:                0.337 seconds (Total)
+#> Chain 4:  Elapsed Time: 0.171 seconds (Warm-up)
+#> Chain 4:                0.192 seconds (Sampling)
+#> Chain 4:                0.363 seconds (Total)
 #> Chain 4: 
 bayesfactor(model, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio) 
