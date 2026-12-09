@@ -16,6 +16,19 @@ test_that("hdi.density", {
   )
   out <- hdi(d)
   expect_equal(c(out$CI_low, out$CI_high), c(-4.645, 4.645), tolerance = 1e-2)
+  # equally short intervals around both modes: pick one, do not average them
+  expect_message(hdi(d, ci = 0.2), "rightmost")
+  out <- hdi(d, ci = 0.2, verbose = FALSE)
+  expect_equal(c(out$CI_low, out$CI_high), c(2.476, 3.524), tolerance = 1e-3)
+  in_ci <- d$x >= out$CI_low & d$x <= out$CI_high
+  expect_gte(sum(d$y[in_ci]) / sum(d$y), 0.2)
+  # density plateau: shortest interval, not every point at the cutoff height
+  d <- structure(
+    list(x = seq(0, 1, length.out = 101), y = rep(1, 101)),
+    class = "density"
+  )
+  out <- hdi(d, ci = 0.5)
+  expect_equal(c(out$CI_low, out$CI_high), c(0.25, 0.75), tolerance = 1e-10)
 })
 
 

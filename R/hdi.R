@@ -582,25 +582,33 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
   }
   # small tolerance avoids dropping the last grid point due to rounding
   tol <- sqrt(.Machine$double.eps)
-  # grid points above the density height that encloses `ci` of the mass
-  ord <- order(x$y, decreasing = TRUE)
-  mass <- cumsum(x$y[ord]) / sum(x$y)
-  n_keep <- which(mass >= ci - tol)[1]
-  in_region <- which(x$y >= x$y[ord][n_keep])
-  if (all(diff(in_region) == 1L)) {
-    return(data.frame(CI = ci, CI_low = x$x[min(in_region)], CI_high = x$x[max(in_region)]))
-  }
-  # the region is split (multimodal density): return the shortest single
-  # interval with mass `ci`, averaging over ties (as HDInterval does)
+  # for each lower grid point, the first upper grid point at which the
+  # interval holds the proportion `ci` of the mass
   cdf <- cumsum(x$y) / sum(x$y)
-  lower <- seq_along(cdf)
-  upper <- findInterval(c(0, cdf[-length(cdf)]) + ci - tol, cdf, left.open = TRUE) + 1L
-  valid <- upper <= length(cdf)
-  lower <- lower[valid]
-  upper <- upper[valid]
-  # the density() grid is equally spaced, so index distance measures width
-  best <- which((upper - lower) == min(upper - lower))
-  data.frame(CI = ci, CI_low = mean(x$x[lower[best]]), CI_high = mean(x$x[upper[best]]))
+  below <- c(0, cdf[-length(cdf)])
+  upper <- findInterval(below + ci - tol, cdf, left.open = TRUE) + 1L
+  lower <- which(upper <= length(cdf))
+  upper <- upper[lower]
+  # keep the shortest intervals (the density() grid is equally spaced, so
+  # index distance measures width), and of these the ones with the most mass.
+  # For a unimodal density, this is the region of highest density.
+  min_i <- which((upper - lower) == min(upper - lower))
+  interval_mass <- cdf[upper[min_i]] - below[lower[min_i]]
+  min_i <- min_i[interval_mass >= max(interval_mass) - tol]
+  # choose among the remaining ties as .hdi() does for samples
+  if (length(min_i) > 1L) {
+    if (any(diff(min_i) != 1L)) {
+      if (verbose) {
+        insight::format_alert(
+          "Identical densities found along different segments of the distribution, choosing rightmost."
+        )
+      }
+      min_i <- max(min_i)
+    } else {
+      min_i <- floor(mean(min_i))
+    }
+  }
+  data.frame(CI = ci, CI_low = x$x[lower[min_i]], CI_high = x$x[upper[min_i]])
 }
 
 
