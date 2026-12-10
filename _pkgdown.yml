@@ -97,6 +97,8 @@ navbar:
           href: articles/probability_of_direction.html
         - text: "Bayes Factors (BF)"
           href: articles/bayes_factors.html
+        - text: "Using bayestestR with Non-Bayesian Draws"
+          href: articles/non_bayesian_draws.html
         - text: "Comparison of Point-Estimates"
           href: articles/web_only/indicesEstimationComparison.html
         - text: "Comparison of Indices of Effect Existence"
