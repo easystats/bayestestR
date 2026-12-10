@@ -141,21 +141,11 @@ sexit_thresholds.mlm <- function(x, verbose = TRUE, ...) {
 
 # helper ------------------
 
-# models like `brms::brm(y | se(se_y) ~ x)` return a data frame with the outcome
-# in the first column and additional columns (e.g. the standard errors)
-.sexit_outcome <- function(response) {
-  if ((is.data.frame(response) || is.matrix(response)) && ncol(response) > 1) {
-    response <- response[, 1]
-  }
-  response
-}
-
 
 .sexit_thresholds <- function(x, information = NULL, response = NULL, verbose = TRUE) {
   if (is.null(information) && is.null(response)) {
     norm <- 1
   } else {
-    response <- .sexit_outcome(response)
     norm <- tryCatch(
       {
         # Linear Models

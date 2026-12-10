@@ -9,12 +9,6 @@
   interval (#719). `spi()` is no longer an S3 generic, so its methods (such as
   `spi.numeric()`) are gone.
 
-## Bug fixes
-
-* `sexit()` and `sexit_thresholds()` no longer fail for *brms* models whose
-  response has additional columns, e.g. `yi | se(vi) ~ 1`. The SD of the
-  outcome (first column) is used (easystats/report#187).
-
 ## Changes
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
@@ -44,6 +38,11 @@
   formulas as `dispformula`.
 
 ## Bug fixes
+
+* `sexit()` failed for models whose response has several columns, such as
+  *brms* meta-analysis models (`yi | se(sei) ~ 1`). It now works and uses the
+  thresholds from `sexit_thresholds()`, which are the default values for these
+  models (easystats/report#187).
 
 * `overlap()` extended each density estimate beyond its own range as a
   constant, so samples with different ranges got an inflated overlap that
