@@ -30,6 +30,7 @@
 #' bci(posterior, ci = c(0.80, 0.89, 0.95))
 #' @export
 bci <- function(x, ...) {
+  .check_ci_not_null("bci", ...)
   UseMethod("bci")
 }
 
