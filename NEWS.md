@@ -11,6 +11,11 @@
 
 ## Changes
 
+* `hdi()`, `eti()`, `bci()`, `ci()`, `si()`, `rope()`, `equivalence_test()` and
+  `sexit()` now stop with an informative error for `ci = NULL`, instead of
+  failing with an obscure message. `describe_posterior(ci = NULL)` continues
+  to skip the intervals (easystats/easystats#328).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).

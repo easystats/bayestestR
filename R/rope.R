@@ -161,6 +161,7 @@
 #' }
 #' @export
 rope <- function(x, ...) {
+  .check_ci_not_null("rope", ...)
   UseMethod("rope")
 }
 
