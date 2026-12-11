@@ -7,13 +7,20 @@
 \usage{
 rope_range(x, ...)
 
-\method{rope_range}{default}(x, verbose = TRUE, ...)
+\method{rope_range}{default}(x, method = "default", verbose = TRUE, ...)
 }
 \arguments{
 \item{x}{A \code{stanreg}, \code{brmsfit} or \code{BFBayesFactor} object, or a frequentist
 regression model.}
 
 \item{...}{Currently not used.}
+
+\item{method}{Only used for models with an identity link, such as linear
+models. \code{"default"} and \code{"marginal"} use the standard deviation of the
+response, \code{0.1 * SD(y)}. \code{"conditional"} uses the residual standard
+deviation, \code{0.1 * sigma(model)}. For all other models, \code{method} has no
+effect. See
+\href{https://github.com/easystats/bayestestR/issues/364}{this discussion}.}
 
 \item{verbose}{Toggle warnings.}
 }
@@ -28,6 +35,10 @@ parameter (negligible effect size according to \emph{Cohen, 1988}).
 \itemize{
 \item For \strong{linear models (lm)}, this can be generalised to
 \ifelse{html}{\out{-0.1 * SD<sub>y</sub>, 0.1 * SD<sub>y</sub>}}{\eqn{[-0.1*SD_{y}, 0.1*SD_{y}]}}.
+This is the marginal standard deviation of the response. With
+\code{method = "conditional"}, the residual standard deviation \code{sigma(model)} is
+used instead, which is the conditional standard deviation that the logistic
+default (below) corresponds to.
 \item For \strong{logistic models}, the parameters expressed in log odds ratio can be
 converted to standardized difference through the formula
 \ifelse{html}{\out{&pi;/&radic;(3)}}{\eqn{\pi/\sqrt{3}}}, resulting in a
@@ -57,6 +68,7 @@ model <- suppressWarnings(rstanarm::stan_glm(
   refresh = 0
 ))
 rope_range(model)
+rope_range(model, method = "conditional")
 
 model <- suppressWarnings(
   rstanarm::stan_glm(vs ~ mpg, data = mtcars, family = "binomial", refresh = 0)

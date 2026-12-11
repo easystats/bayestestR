@@ -134,3 +134,29 @@ test_that("rope_range (multivariate, ordinal with weights)", {
     tolerance = 1e-3
   )
 })
+
+test_that("rope_range, method conditional", {
+  mod <- lm(mpg ~ gear + hp, data = mtcars)
+  expect_equal(
+    rope_range(mod, method = "conditional"),
+    c(-0.1, 0.1) * sigma(mod),
+    tolerance = 1e-4
+  )
+  expect_equal(rope_range(mod, method = "marginal"), rope_range(mod))
+  expect_equal(rope_range(mod, method = "default"), rope_range(mod))
+  expect_error(rope_range(mod, method = "foo"), regexp = "should be one of")
+
+  # no effect for models without identity link
+  mod <- glm(vs ~ mpg, data = mtcars, family = "binomial")
+  expect_equal(rope_range(mod, method = "conditional"), rope_range(mod))
+  expect_equal(rope_range(mod, method = "conditional"), c(-0.1, 0.1) * pi / sqrt(3))
+
+  # multivariate linear model
+  mod <- lm(cbind(mpg, disp) ~ hp, data = mtcars)
+  expect_equal(
+    rope_range(mod, method = "conditional"),
+    unname(lapply(summary(mod), function(i) c(-0.1, 0.1) * i$sigma)),
+    
+    tolerance = 1e-4
+  )
+})
