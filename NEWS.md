@@ -41,6 +41,14 @@
 
 ## Bug fixes
 
+* `hdi()`, `eti()`, `bci()`, `ci()`, `rope()`, `equivalence_test()`,
+  `estimate_density()` and `describe_posterior()` pooled all columns of a
+  matrix of posterior draws into one distribution. `describe_posterior()`
+  returned a table that mixed rows of different parameters. Matrices are now
+  handled like data frames, with one result per column. `p_direction()`,
+  `p_map()`, `p_significance()` and `map_estimate()` also treat matrices like
+  data frames, so their parameter names are the column names.
+
 * `overlap()` extended each density estimate beyond its own range as a
   constant, so samples with different ranges got an inflated overlap that
   could exceed 1 (e.g. 1.13 for `overlap(41:60, 1:20)`). Densities are now
