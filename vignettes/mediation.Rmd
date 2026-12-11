@@ -29,13 +29,8 @@ knitr::opts_chunk$set(
 
 options(width = 80)
 
-if (!requireNamespace("mediation", quietly = TRUE) ||
-  !requireNamespace("curl", quietly = TRUE) ||
-  !requireNamespace("httr2", quietly = TRUE) ||
-  !requireNamespace("lavaan", quietly = TRUE) ||
-  !requireNamespace("brms", quietly = TRUE) ||
-  !requireNamespace("rstanarm", quietly = TRUE) ||
-  !requireNamespace("insight", quietly = TRUE)) {
+pkgs <- c("brms", "curl", "httr2", "insight", "lavaan", "mediation", "rstanarm")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 } else {
   knitr::opts_chunk$set(eval = curl::has_internet())
