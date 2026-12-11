@@ -1,0 +1,101 @@
+---
+title: "In-Depth 3: Analyzing an A/B Test"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    fig_width: 8
+    fig_height: 5
+tags: [r, bayesian, posterior, ab test, equivalence]
+vignette: >
+  \usepackage[utf8]{inputenc}
+  %\VignetteIndexEntry{In-Depth 3: Analyzing an A/B Test}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(knitr)
+
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  dpi = 96,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+This article shows how to analyze an A/B test with **bayestestR**: the probability that variant B is better than variant A (superiority), and the probability that the two variants are practically equivalent (equivalence). It gives the same results as the Bayesian A/B test of the *bayesAB* package for binary outcomes, because both use the conjugate beta-binomial model.
+
+# Data
+
+Variant A has 120 conversions out of 1000 visitors. Variant B has 150 conversions out of 1000 visitors.
+
+```{r}
+library(bayestestR)
+
+conversions <- c(A = 120, B = 150)
+visitors <- c(A = 1000, B = 1000)
+```
+
+# Posterior
+
+With a uniform `Beta(1, 1)` prior, the posterior of each conversion rate is `Beta(1 + conversions, 1 + visitors - conversions)`. We draw from both posteriors. Each draw of the difference is one plausible difference in conversion rates.
+
+```{r}
+set.seed(2024)
+n_draws <- 40000
+posterior <- data.frame(
+  A = rbeta(n_draws, 1 + conversions["A"], 1 + visitors["A"] - conversions["A"]),
+  B = rbeta(n_draws, 1 + conversions["B"], 1 + visitors["B"] - conversions["B"])
+)
+posterior$difference <- posterior$B - posterior$A
+posterior$lift <- posterior$B / posterior$A - 1
+
+describe_posterior(posterior, centrality = "median", ci = 0.95, test = NULL)
+```
+
+The column `difference` is the absolute difference in conversion rates. The column `lift` is the relative improvement of B over A.
+
+# Superiority
+
+The probability that B is better than A is the proportion of draws with a positive difference. `p_direction()` returns the probability of the more probable sign.
+
+```{r}
+mean(posterior$difference > 0)
+p_direction(posterior$difference)
+```
+
+To require a minimum improvement, count the draws above that value. For example, the probability that B improves the conversion rate by at least 1 percentage point:
+
+```{r}
+mean(posterior$difference > 0.01)
+```
+
+# Equivalence
+
+For an equivalence test, define the region of practical equivalence (ROPE), the differences that are negligible for the business decision. Here, differences within 1 percentage point are negligible.
+
+```{r}
+equivalence_test(posterior$difference, range = c(-0.01, 0.01), ci = 0.95)
+rope(posterior$difference, range = c(-0.01, 0.01), ci = 1)
+```
+
+`equivalence_test()` applies the decision rule of Kruschke. It rejects equivalence if the 95% interval lies outside the ROPE, and accepts equivalence if the interval lies inside the ROPE. Otherwise, the result is undecided. Use `ci_method = "hdi"` for the highest density interval. `rope()` with `ci = 1` gives the probability that the difference lies in the ROPE.
+
+# Bayes factor
+
+`bayesfactor_parameters()` compares the posterior with the prior of the difference. The prior of the difference of two `Beta(1, 1)` rates has a triangular distribution on -1 to 1.
+
+```{r}
+prior <- data.frame(difference = runif(n_draws) - runif(n_draws))
+bayesfactor_parameters(posterior["difference"], prior, null = 0)
+```
+
+A Bayes factor above 1 favors a difference, and a Bayes factor below 1 favors no difference. The Bayes factor depends on the prior. See the article on the sensitivity of indices to the prior and report the prior with the result.
+
+# Notes
+
+- The test of non-binary outcomes (for example revenue per visitor) needs a model for these outcomes. Fit it with **rstanarm** or **brms** and pass the model to the same functions.
+- Use the same ROPE and the same decision rule for all tests of an experiment, and define them before looking at the data.
