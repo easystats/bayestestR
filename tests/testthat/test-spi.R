@@ -35,9 +35,9 @@ test_that("hdi method density", {
 
   expect_warning(hdi(c(2, 3, NA), method = "density"), "too short")
   expect_warning(hdi(c(2, 3), method = "density"), "too short")
-  expect_message(hdi(distribution_normal(1000), ci = 0.0000001, method = "density"))
-  expect_warning(hdi(distribution_normal(1000), ci = 950, method = "density"))
-  expect_message(hdi(c(0, 0, 0), method = "density"))
+  expect_message(hdi(distribution_normal(1000), ci = 0.0000001, method = "density"), regexp = "solution for")
+  expect_warning(hdi(distribution_normal(1000), ci = 950, method = "density"), regexp = "returning NAs")
+  expect_message(hdi(c(0, 0, 0), method = "density"), regexp = "solution for")
 })
 
 

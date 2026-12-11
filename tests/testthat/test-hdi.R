@@ -7,7 +7,7 @@ test_that("hdi.density", {
   expect_identical(out$CI, c(0.8, 0.95))
   expect_equal(out$CI_low, c(-1.28, -1.96), tolerance = 0.1)
   expect_equal(out$CI_high, c(1.28, 1.96), tolerance = 0.1)
-  expect_warning(hdi(d, ci = 2))
+  expect_warning(hdi(d, ci = 2), regexp = "value between")
   # bimodal density: shortest single interval, not the range of the split HDI
   x <- seq(-8, 8, length.out = 8001)
   d <- structure(
@@ -47,11 +47,11 @@ test_that("hdi", {
   expect_identical(nchar(capture.output(print(hdi(distribution_normal(1000))))), 22L)
   expect_length(capture.output(print(hdi(distribution_normal(1000), ci = c(0.80, 0.90)))), 5)
 
-  expect_message(hdi(c(2, 3, NA)))
-  expect_warning(hdi(c(2, 3)))
-  expect_message(hdi(distribution_normal(1000), ci = 0.0000001))
-  expect_warning(hdi(distribution_normal(1000), ci = 950))
-  expect_message(hdi(c(0, 0, 0)))
+  expect_message(hdi(c(2, 3, NA)), regexp = "contain enough")
+  expect_warning(hdi(c(2, 3)), regexp = "returning NAs")
+  expect_message(hdi(distribution_normal(1000), ci = 0.0000001), regexp = "contain enough")
+  expect_warning(hdi(distribution_normal(1000), ci = 950), regexp = "returning NAs")
+  expect_message(hdi(c(0, 0, 0)), regexp = "contain enough")
 })
 
 

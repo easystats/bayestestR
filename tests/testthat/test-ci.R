@@ -31,8 +31,8 @@ test_that("ci-distributions", {
   )
 
   expect_equal(ci(c(2, 3, NA))$CI_low, 2.02, tolerance = 1e-2)
-  expect_warning(ci(c(2, 3)))
-  expect_warning(ci(distribution_normal(1000), ci = 950))
+  expect_warning(ci(c(2, 3)), regexp = "returning NAs")
+  expect_warning(ci(distribution_normal(1000), ci = 950), regexp = "returning NAs")
 
   x <- data.frame(replicate(4, rnorm(100)))
   x <- ci(x, ci = c(0.68, 0.89, 0.95))

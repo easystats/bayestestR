@@ -31,7 +31,7 @@ test_that("p_significance", {
   expect_identical(dim(pd), c(4L, 2L))
 
   # error:
-  expect_error(p_significance(x, threshold = 1:3))
+  expect_error(p_significance(x, threshold = 1:3), regexp = "following values")
 })
 
 test_that("stanreg", {
