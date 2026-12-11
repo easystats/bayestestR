@@ -63,6 +63,49 @@ test_that("mediation, binary mediators do not suggest rescaling", {
 })
 
 
+test_that("mediation, mo() mediator stops without fitting a model (#576)", {
+  model <- brms::brm(
+    bf(mo_m ~ x, family = cumulative()) + bf(y ~ x + mo(mo_m)) + set_rescor(FALSE),
+    data = d,
+    empty = TRUE
+  )
+  params <- data.frame(b_momx = 1:3, bsp_y_momo_m = 1:3, b_y_x = 1:3)
+  model$fit <- as.matrix(params)
+  names(dimnames(model$fit)) <- c("draws", "parameters")
+  local_mocked_bindings(get_parameters = function(...) params, .package = "insight")
+
+  expect_error(mediation(model), "mo()", fixed = TRUE)
+})
+
+
+test_that("mediation, proportion mediated is not bounded to 0-100% (#690)", {
+  model <- brms::brm(
+    bf(am ~ hp, family = bernoulli()) + bf(mpg ~ am + hp) + set_rescor(FALSE),
+    data = mtcars,
+    empty = TRUE
+  )
+  # indirect effect 1, direct effect -0.5, total effect 0.5
+  params <- data.frame(b_am_hp = c(1, 1, 1), b_mpg_am = c(1, 1, 1), b_mpg_hp = c(-0.5, -0.5, -0.5))
+  model$fit <- as.matrix(params)
+  names(dimnames(model$fit)) <- c("draws", "parameters")
+  local_mocked_bindings(get_parameters = function(...) params, .package = "insight")
+
+  out <- mediation(model)
+  expect_equal(out$Estimate[nrow(out)], 2)
+
+  # indirect effect 0.5, direct effect -1, total effect -0.5
+  params <- data.frame(b_am_hp = c(1, 1, 1), b_mpg_am = c(0.5, 0.5, 0.5), b_mpg_hp = c(-1, -1, -1))
+  local_mocked_bindings(get_parameters = function(...) params, .package = "insight")
+  out <- mediation(model)
+  expect_equal(out$Estimate[nrow(out)], -1)
+  expect_message(
+    utils::capture.output(print(out)),
+    "opposite directions",
+    fixed = TRUE
+  )
+})
+
+
 test_that("mediation, censored outcome", {
   m <- fit_brm(bf(ycens | cens(cens) ~ x + m_a) + bf(m_a ~ x) + set_rescor(FALSE))
   draws <- .draws_effects(m, "ycens", "ma", "x", "m_a")
