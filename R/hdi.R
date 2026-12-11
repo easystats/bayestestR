@@ -38,6 +38,12 @@
 #' @param verbose Toggle off warnings.
 #' @param method The algorithm that finds the interval. Can be `"samples"`
 #'   (default) or `"density"`. See section _Algorithms_.
+#' @param continuous Logical. If `TRUE` (default), the interval is one
+#'   continuous interval for each value of `ci`. If `FALSE`, the function
+#'   returns the highest density region (HDR) of a kernel density estimate.
+#'   The HDR can consist of several disjoint intervals, which are returned as
+#'   separate rows with the same `CI` value. Only the methods for numeric
+#'   vectors and data frames have this argument. See section _Algorithms_.
 #' @param ... Currently not used.
 #' @inheritParams insight::get_parameters.BFBayesFactor
 #' @inheritParams insight::get_parameters
@@ -73,7 +79,13 @@
 #'
 #' Both methods return one continuous interval for each value of `ci`. For
 #' multimodal distributions, this interval can include values of low density
-#' between the modes.
+#' between the modes. With `continuous = FALSE`, `hdi()` returns the highest
+#' density region instead. It collects the grid points of
+#' [stats::density()] with the highest density until they hold the proportion
+#' `ci` of the density mass. Each run of neighboring grid points is one
+#' interval, and the bounds are its first and last grid point. A multimodal
+#' distribution can give several intervals, each in its own row. This setting
+#' ignores `method`.
 #'
 #' - `method = "samples"` (default) sorts the `n` draws and takes the
 #'   narrowest window of `ceiling(ci * n) + 1` neighboring sorted draws. The
@@ -181,9 +193,22 @@ hdi.default <- function(x, ...) {
 
 #' @rdname hdi
 #' @export
-hdi.numeric <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
+hdi.numeric <- function(
+  x,
+  ci = 0.95,
+  verbose = TRUE,
+  method = "samples",
+  continuous = TRUE,
+  ...
+) {
   method <- .check_hdi_method(method, missing(method), list(...))
-  hdi_fun <- if (method == "density") .spi else .hdi
+  hdi_fun <- if (!isTRUE(continuous)) {
+    .hdi_regions
+  } else if (method == "density") {
+    .spi
+  } else {
+    .hdi
+  }
   out <- do.call(
     rbind,
     lapply(ci, function(i) {
@@ -195,7 +220,7 @@ hdi.numeric <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
     "see_hdi",
     "bayestestR_ci",
     "see_ci",
-    if (method == "density") "bayestestR_spi",
+    if (method == "density" && isTRUE(continuous)) "bayestestR_spi",
     class(out)
   ))
   attr(out, "data") <- x
@@ -230,6 +255,7 @@ hdi.data.frame <- function(
   rvar_col = NULL,
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 ) {
   obj_name <- insight::safe_deparse_symbol(substitute(x))
@@ -242,6 +268,7 @@ hdi.data.frame <- function(
     cl$x <- x_rvar
     cl$rvar_col <- NULL
     cl$method <- method
+    cl$continuous <- NULL
     out <- eval.parent(cl)
 
     attr(out, "object_name") <- sprintf('%s[["%s"]]', obj_name, rvar_col)
@@ -254,7 +281,8 @@ hdi.data.frame <- function(
     ci = ci,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   attr(dat, "object_name") <- obj_name
   dat
@@ -571,6 +599,30 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
 
 
 # Helper ------------------------------------------------------------------
+
+# highest density region of a kernel density estimate, one row per interval
+#' @keywords internal
+.hdi_regions <- function(x, ci = 0.95, verbose = TRUE) {
+  x <- x[!is.na(x)]
+  check_ci <- .check_ci_argument(x, ci, verbose)
+  if (!is.null(check_ci)) {
+    return(check_ci)
+  }
+  dens <- stats::density(x)
+  mass <- dens$y / sum(dens$y)
+  # add grid points from the highest density downwards until they hold `ci`
+  ord <- order(dens$y, decreasing = TRUE)
+  n_keep <- which(cumsum(mass[ord]) >= ci - sqrt(.Machine$double.eps))[1]
+  keep <- sort(ord[seq_len(n_keep)])
+  # split the kept grid indices into runs of neighboring points
+  run <- cumsum(c(1L, diff(keep) > 1L))
+  data.frame(
+    CI = ci,
+    CI_low = dens$x[tapply(keep, run, min)],
+    CI_high = dens$x[tapply(keep, run, max)],
+    row.names = NULL
+  )
+}
 
 #' @keywords internal
 .hdi_density <- function(x, ci = 0.95, verbose = TRUE) {
