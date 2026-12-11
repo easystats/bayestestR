@@ -11,6 +11,10 @@
 
 ## Changes
 
+* New web-only article "Sensitivity of Indices to the Prior". It shows with a
+  closed-form normal model how the prior location and scale change `pd`, the
+  percentage in the ROPE and the Bayes factor (#437).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
