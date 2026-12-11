@@ -5,7 +5,7 @@
 #' antagonistic prior (a prior of same shape located on the opposite of the
 #' effect).
 #'
-#' @param model A Bayesian model (`stanreg` or `brmsfit`).
+#' @param model A Bayesian model (`stanreg`, `brmsfit` or `blavaan`).
 #' @param index The indices from which to compute the sensitivity. Can be one or
 #'   multiple names of the columns returned by `describe_posterior`. The case is
 #'   important here (e.g., write 'Median' instead of 'median').
@@ -25,6 +25,12 @@
 #' parameters, such as non-linear parameters or monotonic effects, give an
 #' error, and so do bounded slope priors. Intercepts, including the thresholds
 #' of ordinal models, are not changed.
+#'
+#' For `blavaan` models, the priors of the loadings (`=~`) and regression
+#' coefficients (`~`) with a `normal()` prior are moved to the antagonistic
+#' location. The model is refitted with the modified parameter table. Other
+#' parameters keep their priors. Parameters with a label (equality
+#' constraints) are not supported and give an error.
 #'
 #' @return A data frame with a `Parameter` column and one `Sensitivity_*`
 #'   column for `Median` and for each other index.
@@ -52,6 +58,19 @@
 #'   chains = 2,
 #'   iter = 1000,
 #'   refresh = 0
+#' )
+#' sensitivity_to_prior(model)
+#' }
+#' @examplesIf require("blavaan") && require("lavaan")
+#' \donttest{
+#' # blavaan models
+#' # -----------------------------------------------
+#' model <- blavaan::bsem(
+#'   "visual =~ x1 + x2 + x3
+#'    textual =~ x4 + x5 + x6
+#'    visual ~ textual",
+#'   data = lavaan::HolzingerSwineford1939,
+#'   n.chains = 2, burnin = 200, sample = 200
 #' )
 #' sensitivity_to_prior(model)
 #' }
@@ -193,6 +212,80 @@ sensitivity_to_prior.brmsfit <- function(model, index = "Median", magnitude = 10
 
   # New model
   params_updated <- .extract_parameters(model_updated, index = index, ...)
+  params_updated <- params_updated[match(params$Parameter, params_updated$Parameter), ]
+
+  # Compute index
+  sensitivity <- abs(as.matrix(params_updated[-1]) - as.matrix(params[-1])) / abs(as.matrix(params[-1]))
+
+  # Clean up
+  sensitivity <- as.data.frame(sensitivity)
+  names(sensitivity) <- paste0("Sensitivity_", names(params_updated)[-1])
+  sensitivity <- cbind(params_updated[1], sensitivity)
+  row.names(sensitivity) <- NULL
+  sensitivity
+}
+
+
+#' @rdname sensitivity_to_prior
+#' @export
+sensitivity_to_prior.blavaan <- function(model, index = "Median", magnitude = 10, ...) {
+  insight::check_if_installed("blavaan")
+
+  # Priors of loadings and regressions are in the parameter table
+  pt <- as.data.frame(model@ParTable, stringsAsFactors = FALSE)
+  slopes <- pt$free > 0 & pt$op %in% c("=~", "~")
+  if (!any(slopes)) {
+    insight::format_error("`sensitivity_to_prior()` requires a model with at least one loading or regression.")
+  }
+  if (any(nzchar(pt$label[slopes]))) {
+    insight::format_error("`sensitivity_to_prior()` does not support labelled parameters of blavaan models.")
+  }
+  is_normal <- grepl("^normal[(].+,.+[)]$", pt$prior)
+  if (any(!is_normal[slopes])) {
+    insight::format_error(
+      "`sensitivity_to_prior()` requires `normal()` priors on all loadings and regressions of blavaan models."
+    )
+  }
+  prior_sd <- as.numeric(sub("[)]$", "", sub("^.*,", "", pt$prior[slopes])))
+  pt$Parameter <- paste0(pt$lhs, pt$op, pt$rhs)
+
+  # Original
+  params <- .extract_parameters(model, index = index, ...)
+  params <- params[match(pt$Parameter[slopes], params$Parameter), ]
+  if (anyNA(params$Parameter)) {
+    insight::format_error("Could not summarize the posterior of all loadings and regressions.")
+  }
+
+  # New priors
+  new_priors <- .prior_new_location(
+    prior = list(scale = prior_sd),
+    sign = sign(params$Median),
+    magnitude = magnitude
+  )
+
+  # New model: rebuild the parameter table from the model syntax, which
+  # contains the intercepts, and set the new priors for the slopes
+  cl <- model@call
+  syntax <- tryCatch(eval(cl[[2]]), error = function(e) NULL)
+  if (!is.character(syntax)) {
+    insight::format_error("`sensitivity_to_prior()` requires a blavaan model fitted with lavaan model syntax.")
+  }
+  lavaan_args <- as.list(cl)[c(
+    "model.type", "int.ov.free", "int.lv.free", "auto.fix.first", "auto.fix.single",
+    "auto.var", "auto.cov.lv.x", "auto.cov.y", "auto.th", "auto.delta"
+  )]
+  lavaan_args <- lavaan_args[!vapply(lavaan_args, is.null, logical(1))]
+  pt_new <- do.call(lavaan::lavaanify, c(list(syntax), lavaan_args, list(meanstructure = TRUE)))
+  pt_new$prior <- ""
+  slopes_new <- pt_new$free > 0 & pt_new$op %in% c("=~", "~")
+  pt_new$prior[slopes_new] <- sprintf("normal(%.15g,%.15g)", new_priors$location, prior_sd)[
+    match(paste0(pt_new$lhs, pt_new$op, pt_new$rhs)[slopes_new], pt$Parameter[slopes])
+  ]
+  cl[[2]] <- pt_new
+  suppressMessages(suppressWarnings(utils::capture.output({
+    updated <- eval(cl)
+  })))
+  params_updated <- .extract_parameters(updated, index = index, ...)
   params_updated <- params_updated[match(params$Parameter, params_updated$Parameter), ]
 
   # Compute index
