@@ -5,7 +5,6 @@
 ^\.Rproj\.user$
 ^\_pkgdown.yml
 
-^LICENSE
 ^README.Rmd
 ^paper.*$
 ^WIP$
