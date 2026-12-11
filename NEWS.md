@@ -41,6 +41,11 @@
 
 ## Bug fixes
 
+* `sexit()` failed for models whose response has several columns, such as
+  *brms* meta-analysis models (`yi | se(sei) ~ 1`). It now works and uses the
+  thresholds from `sexit_thresholds()`, which are the default values for these
+  models (easystats/report#187).
+
 * `overlap()` extended each density estimate beyond its own range as a
   constant, so samples with different ranges got an inflated overlap that
   could exceed 1 (e.g. 1.13 for `overlap(41:60, 1:20)`). Densities are now
