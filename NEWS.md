@@ -11,6 +11,10 @@
 
 ## Changes
 
+* The `bayesfactor_models()` examples now use the same iris formulas for `lm`,
+  `rstanarm` and `brms` models. The `lmer` example no longer mixes in a
+  continuous grouping term (#623).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
