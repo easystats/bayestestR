@@ -122,7 +122,7 @@ Suggests:
     tinytable,
     tweedie,
     withr
-License: GPL-3
+License: MIT + file LICENSE
 URL: https://easystats.github.io/bayestestR/
 BugReports: https://github.com/easystats/bayestestR/issues
 VignetteBuilder:

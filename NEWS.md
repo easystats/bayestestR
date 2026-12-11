@@ -15,6 +15,8 @@
   `rstanarm` and `brms` models. The `lmer` example no longer mixes in a
   continuous grouping term (#623).
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
