@@ -11,6 +11,9 @@
 
 ## Changes
 
+* New web-only article "Analyzing an A/B Test". It shows superiority and
+  equivalence tests for a binary outcome (#454).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
