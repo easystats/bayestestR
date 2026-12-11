@@ -71,6 +71,7 @@ bf_rope(
   prior = NULL,
   direction = "two-sided",
   null = 0,
+  density_method = "logspline",
   ...,
   verbose = TRUE
 )
@@ -93,6 +94,7 @@ bf_rope(
   direction = "two-sided",
   null = 0,
   rvar_col = NULL,
+  density_method = "logspline",
   ...,
   verbose = TRUE
 )
@@ -102,7 +104,11 @@ bf_rope(
 \code{emmGrid} or a data frame - representing a posterior distribution(s)
 from (see 'Details').}
 
-\item{prior}{An object representing a prior distribution (see 'Details').}
+\item{prior}{An object representing a prior distribution (see 'Details').
+For numeric and data frame input, \code{prior} can also be a known (analytic)
+prior: a density function, a list with the density function \code{d} and the
+cumulative distribution function \code{p}, or, for data frames, a list of those
+with one element per column (see 'Obtaining prior samples').}
 
 \item{direction}{Test type (see 'Details'). One of \code{0},
 \code{"two-sided"} (default, two tailed), \code{-1}, \code{"left"} (left
@@ -115,6 +121,12 @@ tailed) or \code{1}, \code{"right"} (right tailed).}
 arguments to internal \code{\link[logspline:logspline]{logspline::logspline()}}.)}
 
 \item{verbose}{Toggle off warnings.}
+
+\item{density_method}{Method used to estimate the densities of posterior
+(and prior) samples. One of \code{"logspline"} (default, uses the
+\pkg{logspline} package) or \code{"kernel"} (uses \code{\link[stats:density]{stats::density()}}). Only
+used by the methods for numeric vectors and data frames, and passed on
+from the other methods via \code{...}.}
 
 \item{effects}{Should variables for fixed effects (\code{"fixed"}), random effects
 (\code{"random"}) or both (\code{"all"}) be returned? Only applies to mixed models. May
@@ -235,8 +247,18 @@ It is important to provide the correct \code{prior} for meaningful results,
 to match the \code{posterior}-type input:
 \itemize{
 \item \strong{A numeric vector} - \code{prior} should also be a \emph{numeric vector}, representing the prior-distribution
+\itemize{
+\item Alternatively, \code{prior} can be a known prior density: a function (such as
+\code{dnorm}, or \code{function(x) dnorm(x, 0, 2)}), or a list with the density
+function \code{d} and the cumulative distribution function \code{p}, such as
+\code{list(d = dnorm, p = pnorm)}. This skips the estimation of the prior
+density. A density function without \code{p} is integrated numerically when
+\code{direction} or an interval \code{null} is used.
+}
 \item \strong{A data frame} - \code{prior} should also be a \emph{data frame}, representing the prior-estimates, in matching column order.
 \itemize{
+\item \code{prior} can also be a list of known prior densities (see above), one per
+column, in matching column order or named after the columns.
 \item If \code{rvar_col} is specified, \code{prior} should be \emph{the name of an \code{rvar} column} that represents the prior-estimates.
 }
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
@@ -326,6 +348,9 @@ posterior <- distribution_normal(1000, mean = .5, sd = .3)
 (BF_pars <- bayesfactor_parameters(posterior, prior, verbose = FALSE))
 
 as.numeric(BF_pars)
+
+# known prior density instead of prior samples
+bayesfactor_parameters(posterior, prior = dnorm, verbose = FALSE)
 \dontshow{\}) # examplesIf}
 \dontshow{if (require("rstanarm") && require("emmeans") && require("logspline")) withAutoprint(\{ # examplesIf}
 \donttest{

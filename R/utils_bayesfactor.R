@@ -326,65 +326,77 @@
   null,
   extend_scale = 0.05,
   precision = 2^8,
+  density_method = "logspline",
   ...
 ) {
-  insight::check_if_installed("logspline")
+  .is_known_prior_list <- is.list(prior) && !is.data.frame(prior)
 
   estimate_samples_density <- function(samples) {
     nm <- insight::safe_deparse_symbol(substitute(samples))
     samples <- utils::stack(samples)
     samples <- split(samples, samples$ind)
 
+    ranges <- list()
     samples <- lapply(samples, function(data) {
       # 1. estimate density
       x <- data$values
-
-      x_range <- range(x)
-      x_rangex <- stats::median(x) + 7 * stats::mad(x) * c(-1, 1)
-      x_range <- c(
-        max(c(x_range[1], x_rangex[1])),
-        min(c(x_range[2], x_rangex[2]))
-      )
-      x_range <- range(c(x_range, null)[!is.infinite(c(x_range, null))])
-
-      extension_scale <- diff(x_range) * extend_scale
-      x_range <- x_range + c(-1, 1) * extension_scale
-
-      x_axis <- seq(x_range[1], x_range[2], length.out = precision)
-      # x_axis <- sort(unique(c(x_axis, null)))
-      f_x <- .logspline(x, ...)
-      y <- logspline::dlogspline(x_axis, f_x)
-      d_points <- data.frame(x = x_axis, y = y)
-
-      # 2. estimate points
-      d_null <- stats::approx(d_points$x, d_points$y, xout = null)
-      d_null$y[is.na(d_null$y)] <- 0
-
-      # 3. direction?
-      if (direction > 0) {
-        d_points <- d_points[d_points$x >= min(null), , drop = FALSE]
-        if (is.infinite(min(null))) {
-          norm_factor <- 1
-        } else {
-          norm_factor <- 1 - logspline::plogspline(min(null), f_x)
-        }
-        d_points$y <- d_points$y / norm_factor
-        d_null$y <- d_null$y / norm_factor
-      } else if (direction < 0) {
-        d_points <- d_points[d_points$x <= max(null), , drop = FALSE]
-        if (is.infinite(max(null))) {
-          norm_factor <- 1
-        } else {
-          norm_factor <- logspline::plogspline(max(null), f_x)
-        }
-        d_points$y <- d_points$y / norm_factor
-        d_null$y <- d_null$y / norm_factor
-      }
-
-      d_points$ind <- d_null$ind <- data$ind[1]
-      list(d_points, d_null)
+      model <- .density_model(x, method = density_method, ...)
+      ranges[[as.character(data$ind[1])]] <<- .plot_range(x, null)
+      .density_points(model, ranges[[as.character(data$ind[1])]], data$ind[1])
     })
+    attr(samples, "ranges") <- ranges
+    .organize_density_points(samples, nm)
+  }
 
+  .plot_range <- function(x, null) {
+    x_range <- range(x)
+    x_rangex <- stats::median(x) + 7 * stats::mad(x) * c(-1, 1)
+    x_range <- c(
+      max(c(x_range[1], x_rangex[1])),
+      min(c(x_range[2], x_rangex[2]))
+    )
+    range(c(x_range, null)[!is.infinite(c(x_range, null))])
+  }
+
+  .density_points <- function(model, x_range, ind) {
+    extension_scale <- diff(x_range) * extend_scale
+    x_range <- x_range + c(-1, 1) * extension_scale
+
+    x_axis <- seq(x_range[1], x_range[2], length.out = precision)
+    y <- model$d(x_axis)
+    d_points <- data.frame(x = x_axis, y = y)
+
+    # 2. estimate points
+    d_null <- stats::approx(d_points$x, d_points$y, xout = null)
+    d_null$y[is.na(d_null$y)] <- 0
+
+    # 3. direction?
+    if (direction > 0) {
+      d_points <- d_points[d_points$x >= min(null), , drop = FALSE]
+      if (is.infinite(min(null))) {
+        norm_factor <- 1
+      } else {
+        norm_factor <- 1 - model$p(min(null))
+      }
+      d_points$y <- d_points$y / norm_factor
+      d_null$y <- d_null$y / norm_factor
+    } else if (direction < 0) {
+      d_points <- d_points[d_points$x <= max(null), , drop = FALSE]
+      if (is.infinite(max(null))) {
+        norm_factor <- 1
+      } else {
+        norm_factor <- model$p(max(null))
+      }
+      d_points$y <- d_points$y / norm_factor
+      d_null$y <- d_null$y / norm_factor
+    }
+
+    d_points$ind <- d_null$ind <- ind
+    list(d_points, d_null)
+  }
+
+  .organize_density_points <- function(samples, nm) {
+    ranges <- attr(samples, "ranges")
     # 4a. organize
     point0 <- lapply(samples, function(.) as.data.frame(.[[2]]))
     point0 <- do.call("rbind", point0)
@@ -395,12 +407,32 @@
     samplesX$Distribution <- point0$Distribution <- nm
     rownames(samplesX) <- rownames(point0) <- NULL
 
-    list(samplesX, point0)
+    out <- list(samplesX, point0)
+    attr(out, "ranges") <- ranges
+    out
+  }
+
+  # known priors are drawn over the range of the posterior
+  estimate_known_density <- function(known, ranges) {
+    samples <- Map(
+      function(k, nm, rng) {
+        .density_points(.density_model(k), rng, factor(nm, levels = nm))
+      },
+      known,
+      names(ranges),
+      ranges
+    )
+    names(samples) <- names(ranges)
+    .organize_density_points(samples, "prior")
   }
 
   # 4b. orgenize
   posterior <- estimate_samples_density(posterior)
-  prior <- estimate_samples_density(prior)
+  if (.is_known_prior_list) {
+    prior <- estimate_known_density(prior, attr(posterior, "ranges"))
+  } else {
+    prior <- estimate_samples_density(prior)
+  }
 
   list(
     plot_data = rbind(posterior[[1]], prior[[1]]),
@@ -420,4 +452,105 @@
   in_args <- in_args[names(in_args) %in% arg_names]
   in_args <- c(list(x = x), in_args)
   suppressWarnings(do.call(logspline::logspline, in_args))
+}
+
+# density models ----------------------------------------------------------
+
+# A "density model" is a list with the density `d(x, log = FALSE)` and the
+# cumulative distribution function `p(q)` of one parameter. It is built from
+# samples (logspline or kernel estimate) or from a known distribution.
+
+# known prior: a function (density) or a list with elements `d` and `p`
+.is_known_prior <- function(x) {
+  is.function(x) || (is.list(x) && !is.data.frame(x) && all(c("d", "p") %in% names(x)))
+}
+
+# list of known priors, one per column of `posterior`
+.known_priors_list <- function(prior, posterior) {
+  if (.is_known_prior(prior)) {
+    prior <- rep(list(prior), ncol(posterior))
+  } else if (!is.list(prior) || !all(vapply(prior, .is_known_prior, logical(1)))) {
+    insight::format_error(
+      "`prior` must be a density function, a list with the elements `d` and `p`, or a list of those (one per parameter)."
+    )
+  }
+  if (length(prior) != ncol(posterior)) {
+    insight::format_error(
+      "The list of known priors must have one element per parameter of `posterior`."
+    )
+  }
+  prior_names <- names(prior)
+  if (!is.null(prior_names)) {
+    if (anyDuplicated(prior_names) || !setequal(prior_names, colnames(posterior))) {
+      insight::format_error("Names of known priors must match the columns of `posterior` exactly.")
+    }
+    prior <- prior[colnames(posterior)]
+  }
+  prior
+}
+
+.density_model <- function(x, method = "logspline", ...) {
+  if (.is_known_prior(x)) {
+    if (is.function(x)) {
+      d_fun <- x
+      p_fun <- function(q) {
+        vapply(
+          q,
+          function(.q) {
+            if (is.infinite(.q)) {
+              return(as.numeric(.q > 0))
+            }
+            lower <- stats::integrate(d_fun, lower = -Inf, upper = .q)$value
+            upper <- stats::integrate(d_fun, lower = .q, upper = Inf)$value
+            # Integrating an infinite interval can miss the mass of the prior.
+            if (!isTRUE(all.equal(lower + upper, 1, tolerance = .Machine$double.eps^0.25))) {
+              insight::format_error(
+                "Could not integrate the known prior density accurately.",
+                "Supply the known prior with its cumulative distribution function in `list(d = ..., p = ...)`."
+              )
+            }
+            if (lower <= upper) lower else 1 - upper
+          },
+          numeric(1)
+        )
+      }
+    } else {
+      d_fun <- x$d
+      p_fun <- x$p
+    }
+    return(list(
+      d = function(q, log = FALSE) {
+        out <- d_fun(q)
+        if (log) log(out) else out
+      },
+      p = p_fun
+    ))
+  }
+
+  if (method == "kernel") {
+    dens <- stats::density(x, n = 2^12, cut = 3)
+    cdf <- cumsum(c(0, diff(dens$x) * (utils::head(dens$y, -1) + utils::tail(dens$y, -1)) / 2))
+    cdf <- cdf / max(cdf)
+    d_fun <- stats::approxfun(dens$x, dens$y, yleft = 0, yright = 0)
+    p_fun <- stats::approxfun(dens$x, cdf, yleft = 0, yright = 1)
+    return(list(
+      d = function(q, log = FALSE) {
+        out <- d_fun(q)
+        if (log) log(out) else out
+      },
+      p = p_fun
+    ))
+  }
+
+  insight::check_if_installed("logspline")
+  f_x <- .logspline(x, ...)
+  list(
+    d = function(q, log = FALSE) logspline::dlogspline(q, f_x, log = log),
+    p = function(q) {
+      # The logspline CDF requires finite bounds.
+      infinite <- is.infinite(q)
+      q[infinite] <- sign(q[infinite]) * .Machine$double.xmax
+      logspline::plogspline(q, f_x)
+    }
+  )
 }

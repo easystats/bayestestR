@@ -11,6 +11,13 @@
 
 ## Changes
 
+* `bayesfactor_parameters()` accepts a known prior for numeric vectors and data
+  frames: a density function, or a list with the density function `d` and the
+  cumulative distribution function `p` (a list of those for data frames). This
+  skips the estimation of the prior density. The new argument `density_method`
+  chooses between `"logspline"` (default) and `"kernel"` density estimates
+  (#767).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
