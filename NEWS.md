@@ -11,6 +11,11 @@
 
 ## Changes
 
+* `rope_range()` gains the argument `method`. For models with an identity link,
+  `method = "conditional"` uses the residual standard deviation `sigma(model)`
+  instead of the standard deviation of the response. The default is unchanged
+  (#364).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
