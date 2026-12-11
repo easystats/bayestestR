@@ -11,6 +11,10 @@
 
 ## Changes
 
+* `sensitivity_to_prior()` gains a method for `blavaan` models. It moves the
+  `normal()` priors of loadings and regressions to the antagonistic location
+  and refits the model (#389).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
