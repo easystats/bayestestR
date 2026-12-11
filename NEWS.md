@@ -11,6 +11,10 @@
 
 ## Changes
 
+* `ci()` gains `method = "curve"`. It computes a joint band over the columns of
+  a data frame of draws (values along a curve) with `ggdist::curve_interval()`
+  (#455).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).

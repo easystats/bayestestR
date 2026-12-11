@@ -35,7 +35,14 @@ distribution.}
 to be estimated. Default to \code{0.95} (\verb{95\%}).}
 
 \item{method}{Can be \link[=eti]{"ETI"} (default), \link[=hdi]{"HDI"}, \link[=bci]{"BCI"},
-\code{"SPI"} (the \link[=hdi]{HDI} with \code{method = "density"}) or \link[=si]{"SI"}.}
+\code{"SPI"} (the \link[=hdi]{HDI} with \code{method = "density"}) or \link[=si]{"SI"}. With
+\code{method = "curve"}, a joint band for all parameters (columns) is computed
+with \code{ggdist::curve_interval()}. Use it when the parameters are values along
+a curve, such as predictions at an ordered sequence of \code{x} values. The columns
+must be in the order along the curve. The \code{ggdist} and \code{posterior} packages
+are required. Unlike the other methods, the band is simultaneous, so it is
+wider than the pointwise intervals and its limits do not depend on the
+parameters separately.}
 
 \item{verbose}{Toggle off warnings.}
 
