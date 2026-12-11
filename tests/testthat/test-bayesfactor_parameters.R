@@ -198,3 +198,47 @@ test_that("bayesfactor_parameters, kernel density method", {
     bayesfactor_parameters(posterior, prior_samples, density_method = "foo", verbose = FALSE)
   )
 })
+
+test_that("named known priors must identify all posterior columns", {
+  u <- ppoints(2000)
+  posterior <- data.frame(a = qnorm(u, 0.5, 0.3), b = qnorm(u, 1.1, 0.55))
+  alternative <- function(x) dnorm(x, sd = 2)
+  for (prior in list(
+    list(b = alternative, a_typo = dnorm),
+    setNames(list(alternative, dnorm), c("a", "a")),
+    list(b = alternative, dnorm)
+  )) {
+    expect_error(
+      bayesfactor_parameters(posterior, prior, density_method = "kernel", verbose = FALSE),
+      "Names of known priors must match"
+    )
+  }
+})
+
+test_that("a density-only prior needs a reliable cumulative integral", {
+  posterior <- qnorm(ppoints(2000), 100.5, 0.3)
+  expect_error(
+    bayesfactor_parameters(
+      posterior, dnorm, direction = -1,
+      null = 100, density_method = "kernel", verbose = FALSE
+    ),
+    "Supply the known prior with its cumulative distribution function"
+  )
+  exact <- bayesfactor_parameters(
+    posterior, list(d = dnorm, p = pnorm), direction = -1,
+    null = 100, density_method = "kernel", verbose = FALSE
+  )
+  expect_identical(as.numeric(exact), 0)
+
+  posterior <- qnorm(ppoints(2000), 0.5, 0.3)
+  for (null in list(c(-Inf, 0.1), c(0.1, Inf))) {
+    integrated <- bayesfactor_parameters(
+      posterior, dnorm, null = null, density_method = "kernel", verbose = FALSE
+    )
+    exact <- bayesfactor_parameters(
+      posterior, list(d = dnorm, p = pnorm),
+      null = null, density_method = "kernel", verbose = FALSE
+    )
+    expect_equal(as.numeric(integrated), as.numeric(exact), tolerance = 1e-6)
+  }
+})

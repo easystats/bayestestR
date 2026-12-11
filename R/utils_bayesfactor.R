@@ -479,7 +479,11 @@
       "The list of known priors must have one element per parameter of `posterior`."
     )
   }
-  if (!is.null(names(prior)) && all(colnames(posterior) %in% names(prior))) {
+  prior_names <- names(prior)
+  if (!is.null(prior_names)) {
+    if (anyDuplicated(prior_names) || !setequal(prior_names, colnames(posterior))) {
+      insight::format_error("Names of known priors must match the columns of `posterior` exactly.")
+    }
     prior <- prior[colnames(posterior)]
   }
   prior
@@ -496,7 +500,16 @@
             if (is.infinite(.q)) {
               return(as.numeric(.q > 0))
             }
-            stats::integrate(d_fun, lower = -Inf, upper = .q)$value
+            lower <- stats::integrate(d_fun, lower = -Inf, upper = .q)$value
+            upper <- stats::integrate(d_fun, lower = .q, upper = Inf)$value
+            # Integrating an infinite interval can miss the mass of the prior.
+            if (!isTRUE(all.equal(lower + upper, 1, tolerance = .Machine$double.eps^0.25))) {
+              insight::format_error(
+                "Could not integrate the known prior density accurately.",
+                "Supply the known prior with its cumulative distribution function in `list(d = ..., p = ...)`."
+              )
+            }
+            if (lower <= upper) lower else 1 - upper
           },
           numeric(1)
         )
@@ -533,6 +546,11 @@
   f_x <- .logspline(x, ...)
   list(
     d = function(q, log = FALSE) logspline::dlogspline(q, f_x, log = log),
-    p = function(q) logspline::plogspline(q, f_x)
+    p = function(q) {
+      # The logspline CDF requires finite bounds.
+      infinite <- is.infinite(q)
+      q[infinite] <- sign(q[infinite]) * .Machine$double.xmax
+      logspline::plogspline(q, f_x)
+    }
   )
 }

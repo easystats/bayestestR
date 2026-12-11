@@ -601,7 +601,6 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
     }
   } else if (length(null) == 2) {
     null <- sort(null)
-    null[is.infinite(null)] <- 1.797693e+308 * sign(null[is.infinite(null)])
 
     relative_loglikelihood <- function(samples) {
       f_samples <- .density_model(samples, method = density_method, ...)
