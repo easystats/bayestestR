@@ -11,6 +11,12 @@
 
 ## Changes
 
+* `bayesfactor_parameters()` gains a `use_prior_draws` argument for `brmsfit`
+  models. With `use_prior_draws = TRUE` and `prior = NULL`, the function uses
+  the prior draws of a model fitted with `sample_prior = "yes"` and does not
+  sample the priors again with `unupdate()`. The default `FALSE` keeps the
+  current behavior (#650).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).

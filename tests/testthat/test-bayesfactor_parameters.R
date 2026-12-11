@@ -115,3 +115,32 @@ test_that("bayesfactor_parameters BRMS", {
   brms_mixed_1 <- insight::download_model("brms_mixed_1")
   expect_error(bayesfactor_parameters(brms_mixed_1))
 })
+
+test_that("brms prior draws are matched to parameters", {
+  registerS3method("as.data.frame", "fake_brms", function(x, ...) x$draws)
+  set.seed(1)
+  n <- 50
+  draws <- data.frame(
+    b_Intercept = rnorm(n), b_x = rnorm(n), b_z = rnorm(n), sigma = rexp(n),
+    sd_g__Intercept = rexp(n), prior_Intercept = rnorm(n), prior_b = rnorm(n),
+    prior_sigma = rexp(n), prior_sd_g = rexp(n)
+  )
+  model <- structure(list(draws = draws), class = "fake_brms")
+  post <- draws[c("b_Intercept", "b_x", "b_z", "sigma", "sd_g__Intercept")]
+  out <- bayestestR:::.brms_prior_draws(model, post)
+  expect_identical(names(out), names(post))
+  expect_identical(out$b_Intercept, draws$prior_Intercept)
+  expect_identical(out$b_x, draws$prior_b)
+  expect_identical(out$sigma, draws$prior_sigma)
+  expect_identical(out$sd_g__Intercept, draws$prior_sd_g)
+  # b_z shares prior_b with b_x, but holds shuffled draws
+  expect_false(identical(out$b_z, out$b_x))
+  expect_identical(sort(out$b_z), sort(draws$prior_b))
+
+  # a parameter without a prior column (flat prior)
+  post$phi <- rnorm(n)
+  expect_null(bayestestR:::.brms_prior_draws(model, post))
+  # no prior draws at all
+  model$draws <- draws[names(post)[1:4]]
+  expect_null(bayestestR:::.brms_prior_draws(model, post[1:4]))
+})

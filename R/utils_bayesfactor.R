@@ -6,10 +6,29 @@
 }
 
 #' @keywords internal
-.clean_priors_and_posteriors.stanreg <- function(posterior, prior, verbose = TRUE, ...) {
+.clean_priors_and_posteriors.stanreg <- function(
+  posterior,
+  prior,
+  verbose = TRUE,
+  use_prior_draws = FALSE,
+  ...
+) {
   # Get Priors
   if (is.null(prior)) {
     prior <- posterior
+    # reuse prior draws stored in the model, if there are any
+    if (isTRUE(use_prior_draws) && inherits(posterior, "brmsfit")) {
+      posterior_draws <- insight::get_parameters(posterior, ...)
+      prior_draws <- .brms_prior_draws(posterior, posterior_draws)
+      if (!is.null(prior_draws)) {
+        return(list(posterior = posterior_draws, prior = prior_draws))
+      }
+      if (verbose) {
+        insight::format_alert(
+          "The model has no prior draws for all parameters, sampling the priors instead."
+        )
+      }
+    }
   }
 
   prior <- try(unupdate(prior, verbose = verbose), silent = TRUE)
@@ -37,6 +56,44 @@
 
 #' @keywords internal
 .clean_priors_and_posteriors.brmsfit <- .clean_priors_and_posteriors.stanreg
+
+
+# Prior draws that `brms` stores with `sample_prior = "yes"`. Returns a data
+# frame with one column per column of `posterior_draws`, or `NULL` if a
+# parameter has no prior draws (e.g., a flat prior).
+.brms_prior_draws <- function(model, posterior_draws) {
+  all_draws <- as.data.frame(model)
+  prior_draws <- all_draws[startsWith(names(all_draws), "prior_")]
+  if (!ncol(prior_draws)) {
+    return(NULL)
+  }
+  # the prior column of a parameter is its own prior, or the prior of its
+  # group (`sd_g`) or class (`b`, `sd`, `cor`)
+  source_column <- vapply(
+    names(posterior_draws),
+    function(nm) {
+      candidates <- paste0(
+        "prior_",
+        unique(c(nm, sub("__.*", "", nm), sub("_.*", "", nm)))
+      )
+      if (nm == "b_Intercept") {
+        candidates <- c("prior_Intercept", candidates)
+      }
+      candidates <- candidates[candidates %in% names(prior_draws)]
+      if (length(candidates)) candidates[1] else NA_character_
+    },
+    character(1)
+  )
+  if (anyNA(source_column)) {
+    return(NULL)
+  }
+  out <- prior_draws[source_column]
+  # parameters sharing a prior column get independent copies of its draws
+  duplicated_source <- duplicated(source_column)
+  out[duplicated_source] <- lapply(out[duplicated_source], sample)
+  names(out) <- names(posterior_draws)
+  out
+}
 
 
 #' @keywords internal
