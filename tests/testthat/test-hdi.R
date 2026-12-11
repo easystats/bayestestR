@@ -111,3 +111,38 @@ test_that("ci - BayesFactor", {
     tolerance = 0.1
   )
 })
+
+test_that("hdi(continuous = FALSE) returns disjoint intervals for bimodal draws", {
+  set.seed(1)
+  x <- c(rnorm(5000, -4, 0.5), rnorm(5000, 4, 0.5))
+  one <- hdi(x, ci = 0.9)
+  expect_identical(nrow(one), 1L)
+  out <- hdi(x, ci = 0.9, continuous = FALSE)
+  expect_identical(nrow(out), 2L)
+  expect_identical(out$CI, c(0.9, 0.9))
+  expect_lt(out$CI_high[1], 0)
+  expect_gt(out$CI_low[2], 0)
+  expect_gt(out$CI_low[2] - out$CI_high[1], 4)
+  # the kernel density estimate is wider than the draws, so the union holds
+  # at least the requested mass
+  inside <- (x >= out$CI_low[1] & x <= out$CI_high[1]) | (x >= out$CI_low[2] & x <= out$CI_high[2])
+  expect_gte(mean(inside), 0.9)
+})
+
+test_that("hdi(continuous = FALSE) equals the continuous interval for unimodal draws", {
+  set.seed(2)
+  x <- rnorm(1e4)
+  out <- hdi(x, ci = c(0.5, 0.95), continuous = FALSE)
+  expect_identical(nrow(out), 2L)
+  expect_equal(out$CI_low, hdi(x, ci = c(0.5, 0.95))$CI_low, tolerance = 0.1)
+  expect_equal(out$CI_high, hdi(x, ci = c(0.5, 0.95))$CI_high, tolerance = 0.1)
+})
+
+test_that("hdi(continuous = FALSE) works for data frames", {
+  set.seed(3)
+  d <- data.frame(a = c(rnorm(5000, -4, 0.5), rnorm(5000, 4, 0.5)), b = rnorm(10000))
+  out <- hdi(d, ci = 0.9, continuous = FALSE)
+  expect_identical(out$Parameter, c("a", "a", "b"))
+  expect_s3_class(out, "bayestestR_hdi")
+  expect_identical(nrow(hdi(d, ci = 0.9)), 2L)
+})

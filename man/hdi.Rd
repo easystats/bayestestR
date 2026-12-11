@@ -11,11 +11,19 @@
 \usage{
 hdi(x, ...)
 
-\method{hdi}{numeric}(x, ci = 0.95, verbose = TRUE, method = "samples", ...)
+\method{hdi}{numeric}(x, ci = 0.95, verbose = TRUE, method = "samples", continuous = TRUE, ...)
 
 \method{hdi}{density}(x, ci = 0.95, verbose = TRUE, ...)
 
-\method{hdi}{data.frame}(x, ci = 0.95, rvar_col = NULL, verbose = TRUE, method = "samples", ...)
+\method{hdi}{data.frame}(
+  x,
+  ci = 0.95,
+  rvar_col = NULL,
+  verbose = TRUE,
+  method = "samples",
+  continuous = TRUE,
+  ...
+)
 
 \method{hdi}{brmsfit}(
   x,
@@ -46,6 +54,13 @@ resemble the arguments of the \code{.numeric} or \code{.data.frame}methods.}
 
 \item{method}{The algorithm that finds the interval. Can be \code{"samples"}
 (default) or \code{"density"}. See section \emph{Algorithms}.}
+
+\item{continuous}{Logical. If \code{TRUE} (default), the interval is one
+continuous interval for each value of \code{ci}. If \code{FALSE}, the function
+returns the highest density region (HDR) of a kernel density estimate.
+The HDR can consist of several disjoint intervals, which are returned as
+separate rows with the same \code{CI} value. Only the methods for numeric
+vectors and data frames have this argument. See section \emph{Algorithms}.}
 
 \item{rvar_col}{A single character - the name of an \code{rvar} column in the data
 frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
@@ -182,7 +197,13 @@ here. See also \href{https://easystats.github.io/insight/reference/find_paramete
 
 Both methods return one continuous interval for each value of \code{ci}. For
 multimodal distributions, this interval can include values of low density
-between the modes.
+between the modes. With \code{continuous = FALSE}, \code{hdi()} returns the highest
+density region instead. It collects the grid points of
+\code{\link[stats:density]{stats::density()}} with the highest density until they hold the proportion
+\code{ci} of the density mass. Each run of neighboring grid points is one
+interval, and the bounds are its first and last grid point. A multimodal
+distribution can give several intervals, each in its own row. This setting
+ignores \code{method}.
 \itemize{
 \item \code{method = "samples"} (default) sorts the \code{n} draws and takes the
 narrowest window of \code{ceiling(ci * n) + 1} neighboring sorted draws. The
