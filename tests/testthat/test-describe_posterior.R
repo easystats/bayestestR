@@ -928,3 +928,23 @@ test_that("describe_posterior - correct CI column order for emmeans and pd-test"
   out <- describe_posterior(emm, ci = c(0.5, 0.8, 0.95), test = "pd")
   expect_equal(out$CI, c(0.5, 0.8, 0.95, 0.5, 0.8, 0.95, 0.5, 0.8, 0.95))
 })
+
+
+test_that("describe_posterior, contingency table without cells (#486)", {
+  skip_on_cran()
+  skip_if_not_or_load_if_installed("BayesFactor")
+
+  data(raceDolls, package = "BayesFactor")
+  m <- BayesFactor::contingencyTableBF(raceDolls, sampleType = "indepMulti", fixedMargin = "cols")
+  set.seed(123)
+
+  # default output keeps the cells
+  out <- describe_posterior(m, verbose = FALSE)
+  expect_identical(sum(startsWith(out$Parameter, "cell[")), 4L)
+
+  out <- describe_posterior(m, include_cells = FALSE, verbose = FALSE)
+  expect_identical(out$Parameter, "Ratio")
+  expect_true("BF" %in% names(out))
+  expect_true(any(grepl("Prior", names(out), fixed = TRUE)))
+  expect_equal(out$BF, 1.81, tolerance = 0.01)
+})

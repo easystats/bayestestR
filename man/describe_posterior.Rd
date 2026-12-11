@@ -171,6 +171,11 @@ that should be returned. Meta-parameters (like \code{lp__} or \code{prior_}) are
 filtered by default, so only parameters that typically appear in the
 \code{summary()} are returned. Use \code{parameters} to select specific parameters
 for the output.}
+
+\item{include_cells}{Only for contingency tables of class \code{BFBayesFactor}
+(see \code{BayesFactor::contingencyTableBF()}). If \code{FALSE}, the posterior cell
+proportions or counts are dropped and only the Bayes factor and the prior
+are returned.}
 }
 \description{
 Compute indices relevant to describe and characterize the posterior distributions.

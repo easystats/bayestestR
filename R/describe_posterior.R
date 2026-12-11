@@ -30,6 +30,10 @@
 #'   Bayes factors / SI. Used if the input is a posterior, otherwise (in the
 #'   case of models) ignored.
 #' @param priors Add the prior used for each parameter.
+#' @param include_cells Only for contingency tables of class `BFBayesFactor`
+#'   (see `BayesFactor::contingencyTableBF()`). If `FALSE`, the posterior cell
+#'   proportions or counts are dropped and only the Bayes factor and the prior
+#'   are returned.
 #'
 #' @inheritParams point_estimate
 #' @inheritParams ci
@@ -1471,6 +1475,7 @@ describe_posterior.BFBayesFactor <- function(
   rope_ci = 0.95,
   keep_iterations = FALSE,
   priors = TRUE,
+  include_cells = TRUE,
   verbose = TRUE,
   ...
 ) {
@@ -1494,24 +1499,35 @@ describe_posterior.BFBayesFactor <- function(
   }
 
   draws <- insight::get_parameters(posterior)
-  if (all(rope_range == "default")) {
-    rope_range <- rope_range(posterior, verbose = verbose)
+
+  # Contingency tables: optionally drop the cell proportions or counts
+  if (!isTRUE(include_cells)) {
+    draws <- draws[!startsWith(colnames(draws), "cell[")]
   }
 
-  # Describe posterior
-  out <- .describe_posterior(
-    draws,
-    centrality = centrality,
-    dispersion = dispersion,
-    ci = ci,
-    ci_method = ci_method,
-    test = test,
-    rope_range = rope_range,
-    rope_ci = rope_ci,
-    keep_iterations = keep_iterations,
-    verbose = verbose,
-    ...
-  )
+  if (ncol(draws) == 0L) {
+    # only the Bayes factor and the prior remain
+    out <- data.frame(Parameter = "Ratio", stringsAsFactors = FALSE)
+  } else {
+    if (all(rope_range == "default")) {
+      rope_range <- rope_range(posterior, verbose = verbose)
+    }
+
+    # Describe posterior
+    out <- .describe_posterior(
+      draws,
+      centrality = centrality,
+      dispersion = dispersion,
+      ci = ci,
+      ci_method = ci_method,
+      test = test,
+      rope_range = rope_range,
+      rope_ci = rope_ci,
+      keep_iterations = keep_iterations,
+      verbose = verbose,
+      ...
+    )
+  }
 
   if (is.null(out)) {
     return(NULL)
