@@ -26,6 +26,10 @@
 #'   `emmGrid` or a data frame - representing a posterior distribution(s)
 #'   from (see 'Details').
 #' @param prior An object representing a prior distribution (see 'Details').
+#'   For numeric and data frame input, `prior` can also be a known (analytic)
+#'   prior: a density function, a list with the density function `d` and the
+#'   cumulative distribution function `p`, or, for data frames, a list of those
+#'   with one element per column (see 'Obtaining prior samples').
 #' @param direction Test type (see 'Details'). One of `0`,
 #'   `"two-sided"` (default, two tailed), `-1`, `"left"` (left
 #'   tailed) or `1`, `"right"` (right tailed).
@@ -33,6 +37,11 @@
 #'   (for a interval-null).
 #' @param ... Arguments passed to and from other methods. (Can be used to pass
 #'   arguments to internal [logspline::logspline()].)
+#' @param density_method Method used to estimate the densities of posterior
+#'   (and prior) samples. One of `"logspline"` (default, uses the
+#'   \pkg{logspline} package) or `"kernel"` (uses [stats::density()]). Only
+#'   used by the methods for numeric vectors and data frames, and passed on
+#'   from the other methods via `...`.
 #' @inheritParams hdi
 #'
 #' @return A data frame containing the (log) Bayes factor representing evidence
@@ -84,7 +93,15 @@
 #' to match the `posterior`-type input:
 #'
 #' - **A numeric vector** - `prior` should also be a _numeric vector_, representing the prior-distribution
+#'   - Alternatively, `prior` can be a known prior density: a function (such as
+#'     `dnorm`, or `function(x) dnorm(x, 0, 2)`), or a list with the density
+#'     function `d` and the cumulative distribution function `p`, such as
+#'     `list(d = dnorm, p = pnorm)`. This skips the estimation of the prior
+#'     density. A density function without `p` is integrated numerically when
+#'     `direction` or an interval `null` is used.
 #' - **A data frame** - `prior` should also be a _data frame_, representing the prior-estimates, in matching column order.
+#'   - `prior` can also be a list of known prior densities (see above), one per
+#'     column, in matching column order or named after the columns.
 #'   - If `rvar_col` is specified, `prior` should be _the name of an `rvar` column_ that represents the prior-estimates.
 #' - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 #'   - `prior` should be _a model an equivalent model with MCMC samples from the priors **only**_. See [unupdate()].
@@ -108,6 +125,9 @@
 #' (BF_pars <- bayesfactor_parameters(posterior, prior, verbose = FALSE))
 #'
 #' as.numeric(BF_pars)
+#'
+#' # known prior density instead of prior samples
+#' bayesfactor_parameters(posterior, prior = dnorm, verbose = FALSE)
 #'
 #' @examplesIf require("rstanarm") && require("emmeans") && require("logspline")
 #' \donttest{
@@ -259,6 +279,7 @@ bayesfactor_parameters.numeric <- function(
   prior = NULL,
   direction = "two-sided",
   null = 0,
+  density_method = "logspline",
   ...,
   verbose = TRUE
 ) {
@@ -272,7 +293,11 @@ bayesfactor_parameters.numeric <- function(
       )
     }
   }
-  prior <- data.frame(X = prior)
+  if (.is_known_prior(prior)) {
+    prior <- list(X = prior)
+  } else {
+    prior <- data.frame(X = prior)
+  }
   posterior <- data.frame(X = posterior)
   # colnames(posterior) <- colnames(prior) <- nm
 
@@ -282,6 +307,7 @@ bayesfactor_parameters.numeric <- function(
     prior = prior,
     direction = direction,
     null = null,
+    density_method = density_method,
     verbose = verbose,
     ...
   )
@@ -432,9 +458,11 @@ bayesfactor_parameters.data.frame <- function(
   direction = "two-sided",
   null = 0,
   rvar_col = NULL,
+  density_method = "logspline",
   ...,
   verbose = TRUE
 ) {
+  density_method <- match.arg(density_method, c("logspline", "kernel"))
   x_rvar <- .possibly_extract_rvar_col(posterior, rvar_col)
   if (length(x_rvar) > 0L) {
     cl <- match.call()
@@ -465,7 +493,13 @@ bayesfactor_parameters.data.frame <- function(
     }
   }
 
-  if (verbose && length(null) == 1L && (nrow(posterior) < 4e4 || nrow(prior) < 4e4)) {
+  known_prior <- .is_known_prior(prior) || (is.list(prior) && !is.data.frame(prior))
+  if (known_prior) {
+    prior <- .known_priors_list(prior, posterior)
+  }
+
+  n_prior <- if (known_prior) Inf else nrow(prior)
+  if (verbose && length(null) == 1L && (nrow(posterior) < 4e4 || n_prior < 4e4)) {
     insight::format_warning(
       "Bayes factors might not be precise.",
       "For precise Bayes factors, sampling at least 40,000 posterior samples is recommended."
@@ -479,6 +513,7 @@ bayesfactor_parameters.data.frame <- function(
       prior[[par]],
       direction = direction,
       null = null,
+      density_method = density_method,
       ...
     )
   }
@@ -498,7 +533,14 @@ bayesfactor_parameters.data.frame <- function(
 
   attr(bf_val, "hypothesis") <- null # don't change the name of this attribute - it is used only internally for "see" and printing
   attr(bf_val, "direction") <- direction
-  attr(bf_val, "plot_data") <- .make_BF_plot_data(posterior, prior, direction, null, ...)
+  attr(bf_val, "plot_data") <- .make_BF_plot_data(
+    posterior,
+    prior,
+    direction,
+    null,
+    density_method = density_method,
+    ...
+  )
 
   bf_val
 }
@@ -528,24 +570,29 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
 
 
 #' @keywords internal
-.logbayesfactor_parameters <- function(posterior, prior, direction = 0, null = 0, ...) {
+.logbayesfactor_parameters <- function(
+  posterior,
+  prior,
+  direction = 0,
+  null = 0,
+  density_method = "logspline",
+  ...
+) {
   stopifnot(length(null) %in% c(1, 2))
 
-  if (isTRUE(all.equal(posterior, prior))) {
+  if (is.numeric(prior) && isTRUE(all.equal(posterior, prior))) {
     return(0)
   }
 
-  insight::check_if_installed("logspline")
-
   if (length(null) == 1) {
     relative_loglikelihood <- function(samples) {
-      f_samples <- .logspline(samples, ...)
-      d_samples <- logspline::dlogspline(null, f_samples, log = TRUE)
+      f_samples <- .density_model(samples, method = density_method, ...)
+      d_samples <- f_samples$d(null, log = TRUE)
 
       if (direction < 0) {
-        norm_samples <- logspline::plogspline(null, f_samples)
+        norm_samples <- f_samples$p(null)
       } else if (direction > 0) {
-        norm_samples <- 1 - logspline::plogspline(null, f_samples)
+        norm_samples <- 1 - f_samples$p(null)
       } else {
         norm_samples <- 1
       }
@@ -557,13 +604,13 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
     null[is.infinite(null)] <- 1.797693e+308 * sign(null[is.infinite(null)])
 
     relative_loglikelihood <- function(samples) {
-      f_samples <- .logspline(samples, ...)
-      p_samples <- diff(logspline::plogspline(null, f_samples))
+      f_samples <- .density_model(samples, method = density_method, ...)
+      p_samples <- diff(f_samples$p(null))
 
       if (direction < 0) {
-        norm_samples <- logspline::plogspline(min(null), f_samples)
+        norm_samples <- f_samples$p(min(null))
       } else if (direction > 0) {
-        norm_samples <- 1 - logspline::plogspline(max(null), f_samples)
+        norm_samples <- 1 - f_samples$p(max(null))
       } else {
         norm_samples <- 1 - p_samples
       }
