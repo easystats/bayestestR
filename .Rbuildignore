@@ -49,3 +49,4 @@ tests\^spelling
 ^vignettes/web_only
 
 air.toml
+^pkgdown$
