@@ -11,6 +11,11 @@
 
 ## Changes
 
+* `describe_posterior()` for `BFBayesFactor` objects gains an `include_cells`
+  argument. With `include_cells = FALSE`, the posterior cell proportions or
+  counts of a contingency table are dropped and only the Bayes factor and the
+  prior are returned. The default `TRUE` keeps the output (#486).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
