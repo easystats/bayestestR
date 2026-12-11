@@ -11,6 +11,10 @@
 
 ## Changes
 
+* `estimate_density()` gains the arguments `ci_method` and `ci_iterations`. With
+  `ci_method = "bootstrap"`, `ci` is a pointwise percentile bootstrap interval of
+  the kernel density estimate, which cannot be negative (#373).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).

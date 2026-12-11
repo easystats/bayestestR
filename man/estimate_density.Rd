@@ -2,11 +2,26 @@
 % Please edit documentation in R/estimate_density.R
 \name{estimate_density}
 \alias{estimate_density}
+\alias{estimate_density.numeric}
 \alias{estimate_density.data.frame}
 \alias{estimate_density.brmsfit}
 \title{Density Estimation}
 \usage{
 estimate_density(x, ...)
+
+\method{estimate_density}{numeric}(
+  x,
+  method = "kernel",
+  precision = 2^10,
+  extend = FALSE,
+  extend_scale = 0.1,
+  bw = "SJ",
+  ci = NULL,
+  ci_method = "analytic",
+  ci_iterations = 500,
+  by = NULL,
+  ...
+)
 
 \method{estimate_density}{data.frame}(
   x,
@@ -60,13 +75,23 @@ changed for \code{"SJ"}, which is recommended.}
 \item{ci}{The confidence interval threshold. Only used when \code{method = "kernel"}.
 This feature is experimental, use with caution.}
 
-\item{select}{Character vector of column names. If \code{NULL} (the default), all
-numeric variables will be selected. Other arguments from
-\code{datawizard::extract_column_names()} (such as \code{exclude}) can also be used.}
+\item{ci_method}{Method to compute the interval for \code{ci}. \code{"analytic"}
+(default) uses a pointwise normal approximation of the kernel density
+estimate, which can be negative in the tails. \code{"bootstrap"} resamples \code{x}
+with replacement \code{ci_iterations} times, re-estimates the density on the same
+grid with the bandwidth of the original estimate, and uses the pointwise
+percentiles of the bootstrapped densities. Only used when \code{ci} is not \code{NULL}
+and \code{method = "kernel"}.}
+
+\item{ci_iterations}{Number of bootstrap samples when \code{ci_method = "bootstrap"}.}
 
 \item{by}{Optional character vector. If not \code{NULL} and input is a data frame,
 density estimation is performed for each group (subsets) indicated by \code{by}.
 See examples.}
+
+\item{select}{Character vector of column names. If \code{NULL} (the default), all
+numeric variables will be selected. Other arguments from
+\code{datawizard::extract_column_names()} (such as \code{exclude}) can also be used.}
 
 \item{rvar_col}{A single character - the name of an \code{rvar} column in the data
 frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
