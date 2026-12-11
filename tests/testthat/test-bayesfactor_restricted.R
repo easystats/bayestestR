@@ -25,7 +25,7 @@ test_that("bayesfactor_restricted df", {
   expect_equal(bfr$log_BF, c(0.43, 0.69), tolerance = 0.1)
   expect_equal(exp(bfr$log_BF), bfr$p_posterior / bfr$p_prior, tolerance = 0.1)
 
-  expect_error(bayesfactor_restricted(posterior, prior, hypothesis = "Y < 0"))
+  expect_error(bayesfactor_restricted(posterior, prior, hypothesis = "Y < 0"), regexp = "Available parameters")
 })
 
 test_that("bayesfactor_restricted | bayesfactor_matrix", {
