@@ -64,6 +64,7 @@ Morey
 Multicollinearity
 ORCID
 Ozer
+PWS
 Parmigiani
 Pawel
 Piironen
@@ -93,10 +94,13 @@ Wickham
 Wookies
 Yamamoto
 Ying
+Yu
+Zeng
 Zheng
 al
 arxiv
 autocorrelated
+bayesAB
 bayesQR
 bcplm
 behavioural
@@ -104,6 +108,7 @@ bmatrix
 bmj
 brms
 brmsfit
+cauchy
 characterisation
 characterises
 ci
@@ -131,6 +136,7 @@ ing
 interpretability
 jmp
 joss
+laplace
 lavaan
 lm
 marginaleffects
@@ -147,6 +153,7 @@ operationalizing
 pre
 preprint
 ps
+quadprog
 rOpenSci
 reconceptualisation
 replicability
