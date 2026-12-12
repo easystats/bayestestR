@@ -1,0 +1,79 @@
+---
+title: "Describe and understand Bayesian models and posteriors using bayestestR"
+---
+
+Authors: Makowski, D. and Lüdecke, D.
+
+Date: April 15, 2019
+
+This post was first published on the easystats blog on April 15, 2019. Code and output show the package versions of that time; see the current documentation for today's syntax.
+
+![](bayestestR_presentation_files/logo.png)
+
+The **Bayesian framework** is quickly gaining popularity among scientists, leading to the growing popularity of packages to fit Bayesian models, such as [`rstanarm`](https://github.com/stan-dev/rstanarm) or [`brms`](https://github.com/paul-buerkner/brms). However, extracting summary indices from these models to report them in your manuscript can be quite challenging, especially for new users.
+
+***To address this, please let us introduce*** [**`bayestestR`**](https://github.com/easystats/bayestestR)**!**
+
+## bayestestR
+
+[We](https://github.com/orgs/easystats/people) have recently decided to collaborate around the new [**easystats**](https://github.com/easystats) **project**, a set of packages designed to make your life *easier* (currently very WIP). As we are also Bayesian enthusiasts, we decided to focus on the development of a package devoted to Bayesian post-processing.
+
+The goal of [`bayestestR`](https://github.com/easystats/bayestestR) is to provide lightweight tools to help **processing and understanding Bayesian models and posterior distributions**. It includes several functions used to report and characterise them, such as [**Highest Density Interval (`hdi`)**](https://github.com/easystats/bayestestR#highest-density-interval-hdi---the-credible-interval-ci), the [**highest Maximum A Posteriori (`MAP`)**](https://github.com/easystats/bayestestR#map-estimate) or functions to find a suitable [**ROPE range**](https://github.com/easystats/bayestestR#find-ropes-appropriate-range), compute the [**ROPE percentage**](https://github.com/easystats/bayestestR#rope) or do an [**Equivalence Test**](https://github.com/easystats/bayestestR#equivalence-test). It also includes more exploratory indices, such as the [**Probability of Direction (`pd`)**](https://github.com/easystats/bayestestR#probability-of-direction-pd), a [numeric *equivalent*](https://easystats.github.io/bayestestR/articles/guidelines.html) of the frequentist *p* value.
+
+`bayestestR` can be installed as follows:
+
+```r
+install.packages("bayestestR")  # Install the package
+library(bayestestR)  # Load it
+```
+
+## Example
+
+Let’s check whether the effects of my Bayesian regression can be considered as non-negligible. This can be done via the [**equivalence test**](https://easystats.github.io/bayestestR/reference/equivalence_test.html#details).
+
+```r
+# Load the rstanarm package
+library(rstanarm)
+
+# Fit a Bayesian model
+model <- stan_glm(mpg ~ wt + cyl + gear + am + hp, data = mtcars)
+```
+
+```r
+# Do the test
+equivalence_test(model)
+```
+
+```
+## # Test for Practical Equivalence
+## 
+##   ROPE: [-0.60 0.60]
+## 
+## Parameter   |        H0 | inside ROPE |       89% HDI
+## -----------------------------------------------------
+## (Intercept) |  Rejected |      0.00 % | [27.11 47.28]
+## wt          |  Rejected |      0.00 % | [-4.21 -1.05]
+## cyl         | Undecided |     37.29 % | [-1.92  0.29]
+## gear        | Undecided |     41.56 % | [-2.30  1.74]
+## am          | Undecided |     20.13 % | [-1.29  4.73]
+## hp          |  Accepted |    100.00 % | [-0.05  0.00]
+```
+
+Results can also be plotted, to get a better impression of the posterior distributions and the ROPE-coverage.
+
+```r
+# Do the test and plot results
+plot(equivalence_test(model))
+```
+
+![](bayestestR_presentation_files/unnamed-chunk-8-1.png)
+
+* **Don’t forget to check out the** [**documentation here**](https://github.com/easystats/bayestestR#documentation) **for more!**
+
+More details about `bayestestR`’s features are comming soon, stay tuned ;)
+
+## Get Involved
+
+There is definitely room for improvement, and some new exciting features are already planned (BayesFactor objects support, better visualisation methods, etc.). Feel free to let us know how we could further improve this package!
+
+To conclude, note that *easystats* is a new project in active development. Thus, do not hesitate to contact us if **you want to get involved :)**

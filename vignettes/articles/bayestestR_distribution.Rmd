@@ -1,0 +1,13 @@
+---
+title: "A perfectly normally distributed sample: another post?"
+---
+
+Authors: easystats
+
+Date: May 13, 2019
+
+This post was first published on the easystats blog on May 13, 2019.
+
+This post followed [How to easily generate a perfectly normal distribution](bayestestR_rnorm_perfect.html). It explained that `rnorm_perfect()` was renamed to `distribution_normal()`, because the generated values are a deterministic sample and the prefix `r` of `rnorm()` stands for random. The same release added further deterministic samples from other distributions, such as `distribution_beta()`. The post also answered a reader question on what a perfectly normal sample is: an empirical sample whose characteristics are as close as possible to a canonical Gaussian distribution.
+
+The rename is listed in the [bayestestR 0.2.0 section of the NEWS](https://easystats.github.io/bayestestR/news/index.html#bayestestr-020). The current function is documented in [`distribution_normal()`](https://easystats.github.io/bayestestR/reference/distribution.html).

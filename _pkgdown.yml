@@ -71,6 +71,34 @@ reference:
       - model_to_priors
       - disgust
 
+articles:
+  - title: "Articles"
+    navbar: ~
+    contents:
+      - bayes_factors
+      - credible_interval
+      - example1
+      - example2
+      - example3
+      - guidelines
+      - indicesExistenceComparison
+      - mediation
+      - overview_of_vignettes
+      - probability_of_direction
+      - region_of_practical_equivalence
+      - web_only/indicesEstimationComparison
+  - title: "From the easystats blog"
+    navbar: ~
+    contents:
+      - articles/bayestestR_95
+      - articles/bayestestR_pd
+      - articles/bayestestR_evidence_ani
+      - articles/bayestestR_emmeans
+      - articles/bayestestR_presentation
+      - articles/bayestestR_v2
+      - articles/bayestestR_distribution
+      - articles/bayestestR_rnorm_perfect
+
 # Keep articles organized
 navbar:
   left:

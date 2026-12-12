@@ -45,6 +45,7 @@ tests\^spelling
 ^vignettes/m.
 ^vignettes/p.
 ^vignettes/r.
+^vignettes/articles$
 ^vignettes/web_only
 
 air.toml

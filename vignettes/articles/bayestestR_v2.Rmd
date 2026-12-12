@@ -1,0 +1,13 @@
+---
+title: "Become a Bayesian master with bayestestR (0.2)"
+---
+
+Authors: easystats
+
+Date: June 3, 2019
+
+This post was first published on the easystats blog on June 3, 2019.
+
+This post announced bayestestR 0.2.0. The release added several types of Bayes factors, plotting methods in the see package, and the meta-function `describe_posterior()`, which computes several indices at once. It also added tutorials and articles on credible intervals, the probability of direction, the region of practical equivalence, Bayes factors, and reporting guidelines. The release contained breaking changes, such as a default credible interval width of 0.89 and the renaming of the `estimate` argument to `centrality`.
+
+See the [bayestestR 0.2.0 section of the NEWS](https://easystats.github.io/bayestestR/news/index.html#bayestestr-020) for the full list of changes.
