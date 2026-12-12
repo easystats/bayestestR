@@ -44,6 +44,7 @@ All package vignettes are available at [https://easystats.github.io/bayestestR/]
 * [Region of Practical Equivalence (ROPE)](https://easystats.github.io/bayestestR/articles/region_of_practical_equivalence.html)
 * [Probability of Direction (pd)](https://easystats.github.io/bayestestR/articles/probability_of_direction.html)
 * [Bayes Factors](https://easystats.github.io/bayestestR/articles/bayes_factors.html)
+* [Overview of Indices and Tests by Hypothesis](https://easystats.github.io/bayestestR/articles/tests_overview.html)
 * [Using bayestestR with Non-Bayesian Draws](https://easystats.github.io/bayestestR/articles/non_bayesian_draws.html)
 
 ## In-Depths
