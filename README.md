@@ -93,6 +93,8 @@ these vignettes:
 - [Reporting
   Guidelines](https://easystats.github.io/bayestestR/articles/guidelines.html)
 
+Plotting functions are available through the [**see** package](https://easystats.github.io/see/articles/bayestestR.html).
+
 # Features
 
 In the Bayesian framework, parameters are estimated in a probabilistic

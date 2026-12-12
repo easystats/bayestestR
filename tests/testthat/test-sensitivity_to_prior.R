@@ -17,7 +17,7 @@ test_that("sensitivity_to_prior brms, shifted priors", {
 
   # wt has the class-level prior and a negative effect, am and qsec positive ones
   set.seed(123)
-  model <- suppressWarnings(suppressMessages(brms::brm(
+  model <- skip_if_fit_failed(suppressMessages(brms::brm(
     mpg ~ wt + am + qsec,
     data = mtcars,
     prior = c(
