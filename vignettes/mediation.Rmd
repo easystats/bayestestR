@@ -30,10 +30,10 @@ knitr::opts_chunk$set(
 options(width = 80)
 
 pkgs <- c("brms", "curl", "httr2", "insight", "lavaan", "mediation", "rstanarm")
-if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
-  knitr::opts_chunk$set(eval = FALSE)
-} else {
+if (all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = curl::has_internet())
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
 }
 ```
 
