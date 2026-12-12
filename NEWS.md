@@ -2,7 +2,8 @@
 
 ## Breaking Changes
 
-* `citation("bayestestR")` returns an entry for the package in addition to the entry for the JOSS paper (easystats/easystats#319).
+* `citation("bayestestR")` returns an entry for the package in addition to the
+  entry for the JOSS paper (easystats/easystats#319).
 
 * The `resp` argument of `bayesian_as_frequentist()` is renamed to `response`.
   `resp =` still works by partial matching.
@@ -11,9 +12,15 @@
   interval (#719). `spi()` is no longer an S3 generic, so its methods (such as
   `spi.numeric()`) are gone.
 
+* `bayesian_as_frequentist()` with `REML = FALSE` returned a REML fit for models
+  refit with `lme4::lmer()` or `gamm4::gamm4()`. It now returns a maximum
+  likelihood fit.
+
 ## Changes
 
-* New vignette "Using bayestestR with Non-Bayesian Draws". It shows `eti()`, `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws and simulated draws (#316).
+* New vignette "Using bayestestR with Non-Bayesian Draws". It shows `eti()`,
+  `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws
+  and simulated draws (#316).
 
 * The package license changed from GPL-3 to MIT (#368).
 
@@ -23,9 +30,9 @@
 
 * The `bayesfactor_models()` methods for `brmsfit`, `stanreg`, `stanfit`, and
   `CmdStanFit` models gain a `bridge_options` argument. It is a named list of
-  arguments for `bridgesampling::bridge_sampler()`. If `repetitions` is
-  larger than 1, `bayesfactor_models()` uses the median of the repeated log
-  marginal likelihood estimates (#574).
+  arguments for `bridgesampling::bridge_sampler()`. If `repetitions` is larger
+  than 1, `bayesfactor_models()` uses the median of the repeated log marginal
+  likelihood estimates (#574).
 
 * `hdi()` gains a `method` argument. `method = "samples"` (default) keeps
   the current algorithm, and `method = "density"` uses the SPIn algorithm of
@@ -42,6 +49,16 @@
 
 * `bayesian_as_frequentist()` now extracts *brms* `shape` and `phi`
   formulas as `dispformula`.
+
+* `mediation()` now gives informative errors for unsupported input, such as
+  more than one centrality index, or more than two model formulas for
+  *rstanarm* models.
+
+* `mediation()` no longer recommends rescaling predictors when a mediator or
+  outcome uses a binomial model (#431).
+
+* If `bayesian_as_frequentist()` cannot refit a model, the error message now
+  includes the reason.
 
 ## Bug fixes
 
@@ -61,22 +78,8 @@
   density estimates were calculated using one-sided instead of two-sided normal
   quantiles.
 
-* `mediation()` now gives informative errors for unsupported input, such as
-  more than one centrality index, or more than two model formulas for
-  *rstanarm* models.
-
-* `mediation()` no longer recommends rescaling predictors when a mediator or
-  outcome uses a binomial model (#431).
-
 * `bayesian_as_frequentist()` now drops the same rows with missing values as
   *brms* when `data` is given for multivariate models.
-
-* If `bayesian_as_frequentist()` cannot refit a model, the error message now
-  includes the reason.
-
-* `bayesian_as_frequentist()` with `REML = FALSE` returned a REML fit for models
-  refit with `lme4::lmer()` or `gamm4::gamm4()`. It now returns a maximum
-  likelihood fit.
 
 * `bayesian_as_frequentist()` refit *brms* models with family `negbinomial()`
   as `glmmTMB::nbinom1()` models, which have another variance function, so the
