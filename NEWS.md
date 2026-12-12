@@ -2,6 +2,8 @@
 
 ## Breaking Changes
 
+* `citation("bayestestR")` returns an entry for the package in addition to the entry for the JOSS paper (easystats/easystats#319).
+
 * The `resp` argument of `bayesian_as_frequentist()` is renamed to `response`.
   `resp =` still works by partial matching.
 
