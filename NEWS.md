@@ -13,6 +13,8 @@
 
 ## Changes
 
+* New vignette "Using bayestestR with Non-Bayesian Draws". It shows `eti()`, `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws and simulated draws (#316).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
