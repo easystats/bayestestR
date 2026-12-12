@@ -43,6 +43,7 @@ tests\^spelling
 ^vignettes/g.
 ^vignettes/i.
 ^vignettes/m.
+^vignettes/n.
 ^vignettes/p.
 ^vignettes/r.
 ^vignettes/web_only
