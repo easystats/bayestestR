@@ -1473,8 +1473,9 @@ describe_posterior.inla <- function(
   verbose = TRUE,
   ...
 ) {
-  # the model is passed on, so that all indices use the same posterior draws
-  # and `test = "bf"` can use the priors of the model
+  # `.describe_posterior()` draws once from the posterior for all indices. It
+  # gets the model, so that the default ROPE depends on the model, and Bayes
+  # factors and support intervals can use the priors of the model.
   out <- .describe_posterior(
     posterior,
     centrality = centrality,

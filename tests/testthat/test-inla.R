@@ -119,3 +119,27 @@ test_that("inla, Savage-Dickey Bayes factor matches the exact density ratio", {
   expect_length(bf, 1)
   expect_equal(bf, exact, tolerance = 0.1)
 })
+
+
+test_that("inla, support intervals and restricted Bayes factors", {
+  set.seed(123)
+  out <- suppressMessages(si(m_joint, iterations = 4000))
+  expect_identical(out$Parameter, "group2")
+  expect_lt(out$CI_low, out$CI_high)
+  expect_identical(
+    suppressMessages(ci(m_joint, method = "si", iterations = 4000))$Parameter,
+    "group2"
+  )
+  out <- describe_posterior(m_joint, ci_method = "si", test = NULL, verbose = FALSE)
+  expect_identical(out$Parameter, nm)
+  expect_true(is.na(out$CI_low[1]))
+
+  out <- suppressMessages(
+    bayesfactor_restricted(m_joint, hypothesis = "group2 > 0", iterations = 40000)
+  )
+  # prior probability is 0.5; posterior probability from the marginal of INLA
+  post <- 1 - INLA::inla.pmarginal(0, m_joint$marginals.fixed[["group2"]])
+  expect_equal(out$p_prior, 0.5, tolerance = 0.01)
+  expect_equal(exp(out$log_BF), post / 0.5, tolerance = 0.02)
+})
+
