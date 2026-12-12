@@ -97,6 +97,8 @@ navbar:
           href: articles/probability_of_direction.html
         - text: "Bayes Factors (BF)"
           href: articles/bayes_factors.html
+        - text: "Overview of Indices and Tests by Hypothesis"
+          href: articles/overview_of_tests.html
         - text: "Comparison of Point-Estimates"
           href: articles/web_only/indicesEstimationComparison.html
         - text: "Comparison of Indices of Effect Existence"
