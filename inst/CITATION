@@ -1,3 +1,5 @@
+citation(auto = meta)
+
 bibentry(
     bibtype="Article",
 	title="bayestestR: Describing Effects and their Uncertainty, Existence and Significance within the Bayesian Framework.",

@@ -88,6 +88,8 @@ Access the package [documentation](https://easystats.github.io/bayestestR/) and 
 - [Comparison of Indices of Effect Existence](https://doi.org/10.3389/fpsyg.2019.02767)
 - [Reporting Guidelines](https://easystats.github.io/bayestestR/articles/guidelines.html)
 
+Plotting functions are available through the [**see** package](https://easystats.github.io/see/articles/bayestestR.html).
+
 # Features
 
 In the Bayesian framework, parameters are estimated in a probabilistic fashion as *distributions*. These distributions can be summarised and described by reporting four types of indices:

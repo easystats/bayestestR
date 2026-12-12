@@ -5,7 +5,6 @@
 ^\.Rproj\.user$
 ^\_pkgdown.yml
 
-^LICENSE
 ^README.Rmd
 ^paper.*$
 ^WIP$
@@ -49,3 +48,4 @@ tests\^spelling
 ^vignettes/web_only
 
 air.toml
+^pkgdown$

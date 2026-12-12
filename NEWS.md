@@ -2,6 +2,8 @@
 
 ## Breaking Changes
 
+* `citation("bayestestR")` returns an entry for the package in addition to the entry for the JOSS paper (easystats/easystats#319).
+
 * The `resp` argument of `bayesian_as_frequentist()` is renamed to `response`.
   `resp =` still works by partial matching.
 
@@ -12,6 +14,8 @@
 ## Changes
 
 * New vignette "Using bayestestR with Non-Bayesian Draws". It shows `eti()`, `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws and simulated draws (#316).
+
+* The package license changed from GPL-3 to MIT (#368).
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
@@ -40,6 +44,13 @@
   formulas as `dispformula`.
 
 ## Bug fixes
+
+* The printed output of `describe_posterior()`, `bayesfactor_parameters()` and
+  related functions for models with several responses (multivariate *brms*
+  models, or the response levels of categorical *brms* models) shows the
+  response in a `Response` column of one table. Before, the output was split
+  into one table per response: the first table had the response in parentheses
+  after its caption, and the other tables were titled "Fixed effects".
 
 * `overlap()` extended each density estimate beyond its own range as a
   constant, so samples with different ranges got an inflated overlap that
