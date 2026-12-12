@@ -312,12 +312,12 @@ And indeed both models 1 and 2's posteriors reflect this difference:
 
 ```{r, echo=FALSE}
 plots(
-  plot(hdi(mod_H1)) +
+  plot(hdi(mod_H1), data = mod_H1) +
     labs(y = NULL, title = "Model 1") +
     coord_cartesian(xlim = c(-20, 20)) +
     scale_y_discrete(expand = expansion(0.1, 0)) +
     guides(fill = "none"),
-  plot(hdi(mod_H2)) +
+  plot(hdi(mod_H2), data = mod_H2) +
     coord_cartesian(xlim = c(-20, 20)) +
     scale_y_discrete(expand = expansion(0.1, 0)) +
     labs(y = NULL, title = "Model 2"),
