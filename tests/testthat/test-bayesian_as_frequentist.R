@@ -18,6 +18,7 @@ test_that("rstanarm to freq", {
 test_that("rstanarm to freq", {
   skip_if_not_or_load_if_installed("rstanarm")
   skip_if_not_or_load_if_installed("lme4")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   set.seed(333)
   m <- insight::download_model("stanreg_lmerMod_1")
@@ -32,6 +33,7 @@ test_that("rstanarm to freq, REML reaches lmer() and gamm4()", {
   skip_if_not_or_load_if_installed("rstanarm")
   skip_if_not_or_load_if_installed("lme4")
   skip_if_not_or_load_if_installed("gamm4")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   m <- insight::download_model("stanreg_lmerMod_1")
   skip_if(is.null(m))
@@ -89,6 +91,7 @@ test_that("ordbetareg to freq", {
 
 test_that("brms 0 + Intercept to freq", {
   skip_if_not_or_load_if_installed("brms")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   set.seed(333)
   data(mtcars)
@@ -102,6 +105,7 @@ test_that("brms 0 + Intercept to freq", {
 
 test_that("brms Interaction terms to freq", {
   skip_if_not_or_load_if_installed("brms")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   set.seed(333)
   m <- skip_if_fit_failed(brm(qsec ~ mpg * as.factor(am), data = mtcars, refresh = 0))
@@ -205,6 +209,7 @@ test_that("brms glmmTMB refits use REML only with random effects or smooths", {
 
 test_that("brms multivariate to freq, one response", {
   skip_if_not_or_load_if_installed("brms")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   m <- insight::download_model("brms_mv_1")
   skip_if(is.null(m))
@@ -234,6 +239,7 @@ test_that("brms multivariate to freq, one response", {
 
 test_that("brms univariate to freq, response is ignored", {
   skip_if_not_or_load_if_installed("brms")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   m <- insight::download_model("brms_1")
   skip_if(is.null(m))
@@ -246,6 +252,7 @@ test_that("brms univariate to freq, response is ignored", {
 
 test_that("brms multivariate to freq, user data drops the rows brms dropped", {
   skip_if_not_or_load_if_installed("brms")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   # NA in the other response, in its predictor, and in an unused column
   d <- mtcars
@@ -271,6 +278,7 @@ test_that("brms multivariate to freq, user data drops the rows brms dropped", {
 
 test_that("brms multivariate to freq, user data keeps rows with mi() terms", {
   skip_if_not_or_load_if_installed("brms")
+  skip_if_not_or_load_if_installed("glmmTMB")
 
   d <- mtcars
   d$qsec[1:4] <- NA
