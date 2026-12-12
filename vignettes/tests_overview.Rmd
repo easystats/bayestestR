@@ -1,0 +1,208 @@
+---
+title: "Overview of Indices and Tests by Hypothesis"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+tags: [r, bayesian, posterior, test, bayes factor]
+vignette: >
+  \usepackage[utf8]{inputenc}
+  %\VignetteIndexEntry{Overview of Indices and Tests by Hypothesis}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(knitr)
+options(knitr.kable.NA = "")
+knitr::opts_chunk$set(comment = ">", dpi = 75, out.width = "100%")
+options(digits = 2)
+set.seed(333)
+```
+
+The package offers many indices and tests of an effect.
+Each one answers a different question.
+This vignette groups them by the hypothesis they address and names the argument that defines that hypothesis.
+The comparison of the indices is in the [indices of existence and significance](indicesExistenceComparison.html) vignette.
+Recommendations for reporting are in the [guidelines](guidelines.html).
+The [Bayes factors](bayes_factors.html), [ROPE](region_of_practical_equivalence.html) and [probability of direction](probability_of_direction.html) vignettes describe single indices in detail.
+
+All examples use simulated draws, so no model needs to be fitted.
+
+```{r}
+library(bayestestR)
+
+posterior <- distribution_normal(40000, mean = 0.5, sd = 0.2)
+prior <- distribution_normal(40000, mean = 0, sd = 1)
+```
+
+## Summary Table
+
+| Hypothesis | Index or test | Argument that defines it | Bayes factor counterpart |
+|:---|:---|:---|:---|
+| Point null | `p_map()` | `null` | `bayesfactor_pointnull()` |
+| ROPE | `rope()`, `p_rope()`, `equivalence_test()` | `range`, `ci` | `bayesfactor_rope()` |
+| Direction | `p_direction()` | `null` | `bayesfactor_parameters(direction = )` |
+| Practical significance | `p_significance()` | `threshold` | none |
+| Order restriction | none | `hypothesis` | `bayesfactor_restricted()` |
+| Models | none | `denominator` | `bayesfactor_models()`, `bayesfactor_inclusion()` |
+
+## Against a Point Null
+
+A point null states that the effect is exactly equal to one value, usually zero.
+`p_map()` returns the Maximum A Posteriori based p-value.
+It is the ratio of the posterior density at the null to the density at the mode.
+The null is set with `null`.
+`p_pointnull()` is an alias of `p_map()` and returns the same values.
+
+```{r}
+p_map(posterior)
+p_map(posterior, null = 0.2)
+```
+
+`bayesfactor_pointnull()` computes the Savage-Dickey Bayes factor for a point null.
+It compares the prior density with the posterior density at the null.
+It needs the prior draws, which are passed with `prior`.
+The value is the evidence against the null, so values above 1 support an effect.
+The null is set with `null`, and a single value is a point null.
+
+```{r}
+bayesfactor_pointnull(posterior, prior = prior, null = 0)
+```
+
+## Against a ROPE
+
+A region of practical equivalence (ROPE) is an interval of values treated as equal to the null.
+The interval is set with `range`.
+The default is `rope_range()`, which gives -0.1 to 0.1 standard deviations of the outcome for a model, and -0.1 to 0.1 for a plain vector of draws.
+
+`rope()` returns the proportion of the credible interval inside the ROPE.
+The `ci` argument sets the credible interval and `ci_method` sets its type.
+
+```{r}
+rope(posterior, range = c(-0.1, 0.1), ci = 0.95)
+```
+
+`p_rope()` returns the proportion of the whole posterior inside the ROPE.
+It estimates the probability that the effect is negligible.
+
+```{r}
+p_rope(posterior, range = c(-0.1, 0.1))
+```
+
+`equivalence_test()` applies the decision rule of Kruschke.
+It rejects the null if the credible interval lies fully outside the ROPE.
+It accepts the null if the interval lies fully inside.
+It withholds a decision otherwise.
+The arguments are `range` and `ci`.
+
+```{r}
+equivalence_test(posterior, range = c(-0.1, 0.1), ci = 0.95)
+```
+
+`bayesfactor_rope()` compares the prior and posterior mass inside the ROPE.
+If `null` is a single value, it returns the point null Bayes factor.
+
+```{r}
+bayesfactor_rope(posterior, prior = prior, null = c(-0.1, 0.1))
+```
+
+## Against Direction
+
+The probability of direction, `p_direction()`, is the proportion of the posterior that has the sign of the median.
+It ranges from 0.5 to 1.
+The argument `null` sets the value that separates the two directions.
+It is close to the frequentist p-value, and `as_p = TRUE` converts it to a two-sided p-value.
+
+```{r}
+p_direction(posterior)
+p_direction(posterior, null = 0.2, as_p = TRUE)
+```
+
+The Bayes factor for a directional hypothesis uses `bayesfactor_parameters()` with `direction`.
+The values are `"two-sided"` (default), `"left"` (or `-1`) and `"right"` (or `1`).
+A one-sided test compares the evidence in the given direction only.
+
+```{r}
+bayesfactor_parameters(posterior, prior = prior, direction = "right", null = 0)
+```
+
+## Against a Region of Practical Significance
+
+`p_significance()` returns the probability that the effect is larger than a threshold in the direction of the median.
+It is a one-sided counterpart of `p_rope()`.
+The threshold is set with `threshold`.
+A single number defines a symmetric interval around zero, and a vector of length two defines an asymmetric interval.
+
+```{r}
+p_significance(posterior, threshold = 0.1)
+p_significance(posterior, threshold = c(-0.2, 0.1))
+```
+
+## Other Bayes Factors
+
+The following functions do not test one parameter against a null.
+
+`bayesfactor_restricted()` compares a model with an order restriction against the unrestricted model.
+The restriction is a logical condition set with `hypothesis`.
+Use it for confirmatory analyses.
+
+```{r}
+# Independent random draws; deterministic quantile draws are perfectly ordered.
+posterior_df <- data.frame(
+  effect_a = rnorm(40000, 0.5, 0.2),
+  effect_b = rnorm(40000, 0.1, 0.2)
+)
+prior_df <- data.frame(
+  effect_a = rnorm(40000, 0, 1),
+  effect_b = rnorm(40000, 0, 1)
+)
+
+bayesfactor_restricted(
+  posterior_df,
+  hypothesis = c("effect_a > effect_b", "effect_a > 0 & effect_b > 0"),
+  prior = prior_df
+)
+```
+
+`bayesfactor_models()` compares fitted models and takes the models as arguments.
+The denominator model is set with `denominator`.
+`bayesfactor_inclusion()` takes the output of `bayesfactor_models()` and returns the evidence for including a predictor, averaged over models.
+Both need fitted models and are not run here.
+See the [Bayes factors vignette](bayes_factors.html) for examples.
+
+`si()` computes support intervals.
+These are the parameter values whose Bayes factor against the observed data exceeds a threshold given by `BF`.
+It needs the prior as well.
+
+```{r}
+si(posterior, prior = prior, BF = 1)
+```
+
+## Aliases
+
+Each `bayesfactor_*` function has a `bf_*` alias.
+The alias is the same function under a shorter name.
+The pairs are:
+
+- `bf_parameters()` for `bayesfactor_parameters()`
+- `bf_pointnull()` for `bayesfactor_pointnull()`
+- `bf_rope()` for `bayesfactor_rope()`
+- `bf_restricted()` for `bayesfactor_restricted()`
+- `bf_models()` for `bayesfactor_models()`
+- `bf_inclusion()` for `bayesfactor_inclusion()`
+
+Two more aliases exist.
+`pd()` is the alias of `p_direction()`, and `p_pointnull()` is the alias of `p_map()`.
+
+```{r}
+identical(bf_pointnull, bayesfactor_pointnull)
+identical(pd, p_direction)
+identical(p_pointnull, p_map)
+```
+
+`bayesfactor_pointnull()` and `bayesfactor_rope()` call `bayesfactor_parameters()`.
+They differ in the default of `null`.
+A point null is the default of `bayesfactor_pointnull()`, and `rope_range()` is the default of `bayesfactor_rope()`.
+`bayesfactor()` is a generic that selects the method from the input.
