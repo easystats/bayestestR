@@ -112,7 +112,7 @@ test_that("rope_range (multivariate, ordinal with weights)", {
     y_2 = factor(sample(1:3, 60, TRUE), ordered = TRUE),
     n = sample(1:3, 60, TRUE)
   )
-  model <- suppressWarnings(
+  model <- skip_if_fit_failed(
     brms::brm(
       brms::bf(mvbind(y_1, y_2) | resp_weights(n) ~ 1, family = brms::cumulative()) +
         brms::set_rescor(FALSE),
