@@ -1,0 +1,97 @@
+---
+title: "Using bayestestR with Non-Bayesian Draws"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+tags: [r, bootstrap, draws, ci, equivalence]
+vignette: >
+  \usepackage[utf8]{inputenc}
+  %\VignetteIndexEntry{Using bayestestR with Non-Bayesian Draws}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(knitr)
+options(knitr.kable.NA = "")
+knitr::opts_chunk$set(comment = ">", eval = TRUE)
+options(digits = 2)
+
+if (!requireNamespace("parameters", quietly = TRUE)) {
+  knitr::opts_chunk$set(eval = FALSE)
+}
+
+set.seed(123)
+```
+
+The functions of *bayestestR* describe a distribution of numeric draws.
+They do not check where the draws come from.
+This vignette applies them to bootstrap draws and to simulated draws.
+No Stan model is needed.
+
+## Draws from a bootstrap
+
+`parameters::bootstrap_model()` refits a model to resampled data.
+It returns one row per resample and one column per parameter.
+
+```{r}
+library(bayestestR)
+
+model <- lm(mpg ~ wt + hp, data = mtcars)
+draws <- parameters::bootstrap_model(model, iterations = 500, verbose = FALSE)
+head(draws, 3)
+```
+
+## Intervals and point estimates
+
+`eti()` returns percentile intervals of the draws.
+`hdi()` returns the narrowest interval that contains the requested share of the draws.
+
+```{r}
+eti(draws, ci = 0.95)
+hdi(draws, ci = 0.95)
+```
+
+`describe_posterior()` combines point estimates, intervals and indices.
+
+```{r}
+describe_posterior(
+  draws,
+  centrality = c("median", "mean", "map"),
+  ci = 0.95,
+  ci_method = "eti",
+  test = c("p_direction", "equivalence_test"),
+  rope_range = c(-0.5, 0.5)
+)
+```
+
+## Equivalence test
+
+`equivalence_test()` compares the interval to a region of practical equivalence (ROPE).
+The ROPE is a range of effects that you consider negligible.
+It applies on the scale of each parameter.
+
+```{r}
+equivalence_test(draws, range = c(-0.5, 0.5), ci = 0.95)
+```
+
+## Simulated draws
+
+Any numeric vector or data frame works as input.
+The next example uses draws from a normal distribution.
+
+```{r}
+x <- rnorm(2000, mean = 1, sd = 2)
+hdi(x, ci = 0.9)
+p_direction(x)
+```
+
+## Interpretation
+
+Bootstrap draws describe the sampling variability of an estimate.
+They do not contain a prior, so they are no posterior distribution.
+The intervals are confidence intervals of the bootstrap distribution.
+The probability of direction is the share of bootstrap draws with the sign of the median.
+Prior-based indices, such as Bayes factors, require a prior and a likelihood.
+They have no meaning for bootstrap draws.
