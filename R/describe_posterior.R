@@ -1463,6 +1463,7 @@ describe_posterior.bamlss <- function(
 
 # BayesFactor --------------------
 
+#' @rdname describe_posterior
 #' @export
 describe_posterior.BFBayesFactor <- function(
   posterior,
