@@ -155,6 +155,10 @@ There are many hypothesis we might have about this difference. Let's start by ex
 Let's plot these:
 
 ```{r, echo=FALSE, fig.height = 12}
+#| fig.alt: >-
+#|   Three stacked panels showing priors on the difference in IQ. H0 is a
+#|   point mass at 0, H1 is a normal density centered at 20 with SD 10, and
+#|   H2 is a normal density centered at 0 with SD 5.
 p_prior0 <- ggplot() +
   geom_vline(xintercept = 0, linetype = "dashed") +
   geom_segment(
@@ -301,6 +305,9 @@ print(as.matrix(bfs), show_names = TRUE)
 Overall, we can see that both models that allow for some non-0 difference are much more supported by the data compared to the 0-difference model. Let's take a look at the data:
 
 ```{r, echo=FALSE}
+#| fig.alt: >-
+#|   Violin and dot plot of kids' IQ scores by whether the mother completed
+#|   high school (no or yes), with a box plot nudged beside each violin.
 ggplot(kidiq, aes(mom_hs, kid_score, fill = mom_hs, color = mom_hs)) +
   geom_violindot() +
   geom_boxplot(fill = NA, position = position_nudge(-0.2), width = 0.1) +
@@ -311,6 +318,10 @@ ggplot(kidiq, aes(mom_hs, kid_score, fill = mom_hs, color = mom_hs)) +
 And indeed both models 1 and 2's posteriors reflect this difference:
 
 ```{r, echo=FALSE}
+#| fig.alt: >-
+#|   Two stacked panels, Model 1 and Model 2, each showing the posterior
+#|   density of the group difference with its HDI shaded. The two posteriors
+#|   look very similar.
 plots(
   plot(hdi(mod_H1)) +
     labs(y = NULL, title = "Model 1") +
@@ -397,6 +408,9 @@ Similar to how we can average evidence for a predictor across models, we can
 also average the **posterior estimate** across models.
 
 ```{r}
+#| fig.alt: >-
+#|   Posterior density of the group difference from the model-averaged
+#|   posterior, with its HDI shaded and the x axis limited to -20 to 20.
 ppp <- weighted_posteriors(mod_H0, mod_H1, mod_H2)
 
 plot(hdi(ppp$mom_hsyes)) +
@@ -725,6 +739,9 @@ has increased (and likewise the credibility of all the values outside this
 interval has decreased):
 
 ```{r}
+#| fig.alt: >-
+#|   Plot of the prior and posterior densities of the group difference with
+#|   the BF = 1 support interval shaded in blue. The interval excludes 0.
 plot(my_first_si)
 ```
 

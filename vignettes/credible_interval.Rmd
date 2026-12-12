@@ -99,6 +99,10 @@ credible intervals, the **Highest Density Interval (HDI)** (`hdi()`) and the
 the `method` argument of the `ci()` function. What is the difference? Let's see:
 
 ```{r warning=FALSE, message=FALSE}
+#| fig.alt: >-
+#|   Orange density plot of a normal posterior with thick blue vertical lines
+#|   at the HDI limits and thin red lines at the ETI limits. The two
+#|   intervals coincide.
 library(bayestestR)
 library(ggplot2)
 
@@ -127,6 +131,10 @@ ggplot(out, aes(x = x, y = y)) +
 But is it also the case for other types of distributions?
 
 ```{r warning=FALSE, message=FALSE}
+#| fig.alt: >-
+#|   Orange density plot of a left-skewed beta posterior with thick blue
+#|   vertical lines at the HDI limits and thin red lines at the ETI limits.
+#|   The limits differ between the two intervals.
 # Generate a beta distribution
 posterior <- distribution_beta(1000, 6, 2)
 
@@ -178,6 +186,10 @@ indicates which values of a parameter have gained support by the observed
 data by some factor greater or equal to *k* [@wagenmakers2018SI].
 
 ```{r warning=FALSE, message=FALSE}
+#| fig.alt: >-
+#|   Orange posterior density with a dashed black outline of the wider prior
+#|   density. Blue vertical lines mark the BF = 1 support interval and red
+#|   lines the BF = 3 support interval.
 prior <- distribution_normal(40000, mean = 0, sd = 1)
 posterior <- distribution_normal(40000, mean = 0.5, sd = 0.3)
 

@@ -177,6 +177,10 @@ there is one exception: pizza charts.
 It is an intuitive way of interpreting the strength of evidence provided by BFs as an amount of surprise.
 
 ```{r echo=FALSE, fig.cap="Wagenmakers' pizza poking analogy. From the great <www.bayesianspectacles.org> blog.", fig.align='center', out.width="80%"}
+#| fig.alt: >-
+#|   Six-panel comic of a cartoon pizza chef explaining a Bayes factor of 3:1
+#|   as a pizza with three parts pepperoni and one part mozzarella. It asks
+#|   how surprised you would be by a blind poke that hits mozzarella.
 knitr::include_graphics("../man/figures/LetsPokeAPizza.jpg")
 ```
 
@@ -185,6 +189,10 @@ Such "pizza plots" can be directly created through the
 `easystats` (you can install it by running `install.packages("see")`):
 
 ```{r }
+#| fig.alt: >-
+#|   Pizza plot, a pie chart with a slice for the alternative model and a
+#|   slice for the null model, sized by their posterior probabilities. Slices
+#|   use pizza topping colors.
 library(see)
 
 plot(bayesfactor_models(result)) +
@@ -208,6 +216,10 @@ observations corresponding to the *setosa* specie, and we will then visualise
 the observations and the distribution of the `Sepal.Width` variable.
 
 ```{r }
+#| fig.alt: >-
+#|   Violin and dot plot of Sepal.Width for versicolor and virginica, with
+#|   one colored half violin and black dots for the observations per species.
+#|   Virginica appears to have slightly wider sepals.
 library(datawizard)
 library(ggplot2)
 
@@ -279,6 +291,9 @@ ggplot(vizdata, aes(x = Sepal.Width, y = Predicted)) +
 ```
 
 ```{r echo=FALSE}
+#| fig.alt: >-
+#|   Line plot of the predicted probability of being virginica against
+#|   Sepal.Width, with a grey ribbon for the interval around the predictions.
 library(modelbased)
 
 vizdata <- suppressWarnings(estimate_relation(model))
@@ -317,6 +332,9 @@ plot(rope(result))
 ```
 
 ```{r echo = FALSE}
+#| fig.alt: >-
+#|   Density plot of the posterior distribution of the correlation between
+#|   Sepal.Width and Sepal.Length with the ROPE range shaded.
 library(see)
 
 suppressWarnings(plot(rope(result), data = result))

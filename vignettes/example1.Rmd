@@ -94,6 +94,9 @@ visualized by plotting the predictor values on the `x` axis and the response
 values as `y` using the `ggplot2` package:
 
 ```{r }
+#| fig.alt: >-
+#|   Scatter plot of Sepal.Length against Petal.Length for the iris data with
+#|   a linear regression line and confidence band. The line slopes upward.
 library(ggplot2) # Load the package
 
 # The ggplot function takes the data as argument, and then the variables
@@ -205,6 +208,10 @@ will start by visualizing the posterior distribution of our parameter of
 interest, the effect of `Petal.Length`.
 
 ```{r }
+#| fig.alt: >-
+#|   Orange density plot of the posterior distribution of the Petal.Length
+#|   effect. The distribution ranges from about 0.35 to 0.50 and peaks near
+#|   0.41.
 ggplot(posteriors, aes(x = Petal.Length)) +
   geom_density(fill = "orange")
 ```
@@ -273,6 +280,10 @@ map_estimate(posteriors$Petal.Length)
 Let's visualize these values on the posterior distribution:
 
 ```{r }
+#| fig.alt: >-
+#|   The orange posterior density of the Petal.Length effect with vertical
+#|   lines for the mean (blue), median (red) and MAP estimate (purple). The
+#|   three lines lie very close together.
 ggplot(posteriors, aes(x = Petal.Length)) +
   geom_density(fill = "orange") +
   # The mean in blue
@@ -364,6 +375,10 @@ model <- stan_glm(weight ~ feed, data = data, chains = 10, iter = 5000, warmup =
 
 
 ```{r }
+#| fig.alt: >-
+#|   Red density plot of the posterior distribution of the weight difference
+#|   between sunflower and meatmeal feed. Most of the density lies to the
+#|   right of 0.
 posteriors <- get_parameters(model)
 
 ggplot(posteriors, aes(x = feedsunflower)) +
@@ -420,6 +435,10 @@ don't really trust **his definition of ROPE**. Is there a more **objective** way
 of defining it?
 
 ```{r echo=FALSE, fig.cap="Prof. Sanders giving default values to define the Region of Practical Equivalence (ROPE).", fig.align='center', out.width="75%"}
+#| fig.alt: >-
+#|   Edited image of an older man in a white suit and black bow tie holding a
+#|   bucket labeled ROPE RANGE. Three ranges are written on the lid: [-0.1,
+#|   0.1], [-.055, .055] and [-0.05, 0.05].
 knitr::include_graphics("../man/figures/profsanders.jpg")
 ```
 

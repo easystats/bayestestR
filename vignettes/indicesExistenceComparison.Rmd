@@ -40,6 +40,10 @@ But, in case you don't wish to read the full article, the following table
 summarizes the key takeaways!
 
 ```{r, echo=FALSE}
+#| fig.alt: >-
+#|   Table summarizing key properties of Bayesian indices of effect existence
+#|   and significance, such as the probability of direction, ROPE and Bayes
+#|   factors, from Makowski et al. (2019).
 knitr::include_graphics("https://www.frontiersin.org/files/Articles/498833/fpsyg-10-02767-HTML/image_m/fpsyg-10-02767-t003.jpg")
 ```
 
