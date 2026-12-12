@@ -74,6 +74,9 @@ simulate_prior.bcplm <- function(model, n = 1000, verbose = TRUE, ...) {
   .simulate_prior(insight::get_priors(model, verbose = verbose), n = n, verbose = verbose)
 }
 
+#' @export
+simulate_prior.inla <- simulate_prior.bcplm
+
 
 #' @keywords internal
 .simulate_prior <- function(priors, n = 1000, verbose = TRUE) {

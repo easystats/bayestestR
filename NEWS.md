@@ -18,6 +18,15 @@
 
 ## Changes
 
+* Support for `inla` models (*INLA*), based on the posterior draws of
+  `insight::get_parameters()`. `describe_posterior()`, `p_direction()`,
+  `hdi()`, `eti()`, `ci()`, `bci()`, `point_estimate()`, `map_estimate()`,
+  `rope()`, `p_rope()`, `p_map()`, `equivalence_test()`, `p_significance()`,
+  `estimate_density()`, `describe_prior()` and `simulate_prior()` have `inla`
+  methods. `bayesfactor_parameters()` simulates prior draws from the normal
+  priors of the model and drops parameters with flat priors with a message.
+  This needs an *insight* version with `inla` support (#457).
+
 * New vignette "Using bayestestR with Non-Bayesian Draws". It shows `eti()`,
   `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws
   and simulated draws (#316).

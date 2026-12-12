@@ -1457,6 +1457,51 @@ describe_posterior.bamlss <- function(
 }
 
 
+#' @export
+describe_posterior.inla <- function(
+  posterior,
+  centrality = "median",
+  dispersion = FALSE,
+  ci = 0.95,
+  ci_method = "eti",
+  test = c("p_direction", "rope"),
+  rope_range = "default",
+  rope_ci = 0.95,
+  keep_iterations = FALSE,
+  priors = TRUE,
+  parameters = NULL,
+  verbose = TRUE,
+  ...
+) {
+  # the model is passed on, so that all indices use the same posterior draws
+  # and `test = "bf"` can use the priors of the model
+  out <- .describe_posterior(
+    posterior,
+    centrality = centrality,
+    dispersion = dispersion,
+    ci = ci,
+    ci_method = ci_method,
+    test = test,
+    rope_range = rope_range,
+    rope_ci = rope_ci,
+    keep_iterations = keep_iterations,
+    effects = "fixed",
+    parameters = parameters,
+    verbose = verbose,
+    ...
+  )
+  if (isTRUE(priors)) {
+    priors_data <- describe_prior(posterior, parameters = out$Parameter, ...)
+    out <- .merge_and_sort(out, priors_data, by = "Parameter", all = TRUE)
+  }
+
+  attr(out, "ci_method") <- ci_method
+  attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(posterior))
+  class(out) <- c("describe_posterior", "see_describe_posterior", class(out))
+  out
+}
+
+
 # BayesFactor --------------------
 
 #' @export

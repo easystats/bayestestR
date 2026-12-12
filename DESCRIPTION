@@ -96,6 +96,7 @@ Suggests:
     ggplot2,
     glmmTMB,
     httr2,
+    INLA,
     KernSmooth,
     knitr,
     lavaan,
@@ -122,6 +123,7 @@ Suggests:
     tinytable,
     tweedie,
     withr
+Additional_repositories: https://inla.r-inla-download.org/R/stable
 License: MIT + file LICENSE
 URL: https://easystats.github.io/bayestestR/
 BugReports: https://github.com/easystats/bayestestR/issues

@@ -407,4 +407,7 @@ ci.mcmc.list <- ci.bcplm
 ci.BGGM <- ci.bcplm
 
 #' @export
+ci.inla <- ci.bcplm
+
+#' @export
 ci.get_predicted <- ci.data.frame
