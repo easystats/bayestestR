@@ -928,3 +928,45 @@ test_that("describe_posterior - correct CI column order for emmeans and pd-test"
   out <- describe_posterior(emm, ci = c(0.5, 0.8, 0.95), test = "pd")
   expect_equal(out$CI, c(0.5, 0.8, 0.95, 0.5, 0.8, 0.95, 0.5, 0.8, 0.95))
 })
+
+
+test_that("print shows several responses in one table", {
+  set.seed(123)
+  x <- data.frame(
+    b_mu4_Intercept = rnorm(500, -11),
+    b_mu5_Intercept = rnorm(500, -9),
+    b_mu4_mpg = rnorm(500, 0.6),
+    b_mu5_mpg = rnorm(500, 0.4)
+  )
+  cp <- data.frame(
+    Parameter = colnames(x),
+    Effects = "fixed",
+    Component = "conditional",
+    Response = c("4", "5", "4", "5"),
+    Cleaned_Parameter = c("(Intercept)", "(Intercept)", "mpg", "mpg"),
+    stringsAsFactors = FALSE
+  )
+  class(cp) <- c("clean_parameters", "data.frame")
+
+  out <- describe_posterior(x, test = "pd", verbose = FALSE)
+  attr(out, "clean_parameters") <- cp
+  printed <- capture.output(print(out))
+  expect_identical(
+    sum(grepl("Summary of Posterior Distribution", printed, fixed = TRUE)),
+    1L
+  )
+  expect_false(any(grepl("Fixed effects", printed, fixed = TRUE)))
+  expect_false(any(grepl("(4)", printed, fixed = TRUE)))
+  expect_true(any(grepl("| Response |", printed, fixed = TRUE)))
+  expect_identical(sum(grepl("^(\\(Intercept\\)|mpg) ", printed)), 4L)
+
+  # the same for Bayes factors
+  prior <- as.data.frame(lapply(x, function(i) rnorm(500, 0, 5)))
+  out <- bayesfactor_parameters(x, prior, verbose = FALSE)
+  attr(out, "clean_parameters") <- cp
+  printed <- capture.output(print(out))
+  expect_identical(sum(grepl("Bayes Factor", printed, fixed = TRUE)), 1L)
+  expect_false(any(grepl("Fixed effects", printed, fixed = TRUE)))
+  expect_true(any(grepl("| Response |", printed, fixed = TRUE)))
+  expect_identical(sum(grepl("^(\\(Intercept\\)|mpg) ", printed)), 4L)
+})

@@ -34,6 +34,7 @@ format.describe_posterior <- function(
     out <- insight::print_parameters(
       cp,
       out,
+      by = .split_tables_by(cp),
       keep_parameter_column = FALSE,
       remove_empty_column = TRUE,
       titles = caption,
@@ -330,6 +331,7 @@ format.bayesfactor_parameters <- function(
     out <- insight::print_parameters(
       cp,
       out,
+      by = .split_tables_by(cp),
       keep_parameter_column = FALSE,
       remove_empty_column = TRUE,
       format = format
@@ -342,4 +344,20 @@ format.bayesfactor_parameters <- function(
   }
 
   out
+}
+
+
+# helper ------------------------
+
+# Columns of the cleaned parameter names by which the printed output is split
+# into several tables. Models with several responses (multivariate models, or
+# the response levels of categorical models) show the response in a column
+# instead. Splitting by response would only put the first response after the
+# caption of the first table, and title all other tables "Fixed effects".
+.split_tables_by <- function(cp) {
+  split_by <- c("Effects", "Component", "Group", "Response")
+  if (insight::n_unique(cp$Response, remove_na = TRUE) > 1) {
+    split_by <- setdiff(split_by, "Response")
+  }
+  split_by
 }

@@ -208,3 +208,26 @@ test_that("brms standard, 2", {
   expect_equal(as.vector(s$fixed[, 1, drop = TRUE]), out$Mean, tolerance = 1e-3)
   expect_equal(as.vector(s$fixed[, 5, drop = TRUE]), out$Rhat, tolerance = 1e-1)
 })
+
+
+test_that("describe_posterior prints the response levels of categorical models", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_or_load_if_installed("brms")
+
+  model <- insight::download_model("brms_categorical_1_fct")
+  skip_if(is.null(model))
+  # older insight versions return no response levels
+  skip_if_not("Response" %in% colnames(insight::clean_parameters(model)))
+
+  out <- describe_posterior(model, test = "pd", diagnostic = NULL, verbose = FALSE)
+  printed <- capture.output(print(out))
+  expect_identical(
+    sum(grepl("Summary of Posterior Distribution", printed, fixed = TRUE)),
+    1L
+  )
+  expect_false(any(grepl("Fixed effects", printed, fixed = TRUE)))
+  expect_identical(sum(grepl("^\\(Intercept\\) +\\| +[45] ", printed)), 2L)
+  expect_identical(sum(grepl("^mpg +\\| +[45] ", printed)), 2L)
+})

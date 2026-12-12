@@ -41,6 +41,13 @@
 
 ## Bug fixes
 
+* The printed output of `describe_posterior()`, `bayesfactor_parameters()` and
+  related functions for models with several responses (multivariate *brms*
+  models, or the response levels of categorical *brms* models) shows the
+  response in a `Response` column of one table. Before, the output was split
+  into one table per response: the first table had the response in parentheses
+  after its caption, and the other tables were titled "Fixed effects".
+
 * `overlap()` extended each density estimate beyond its own range as a
   constant, so samples with different ranges got an inflated overlap that
   could exceed 1 (e.g. 1.13 for `overlap(41:60, 1:20)`). Densities are now
