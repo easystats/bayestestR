@@ -36,6 +36,7 @@ tests\^spelling
 
 ^vignettes/2019_frontiers/.
 ^vignettes/a.
+^vignettes/articles$
 ^vignettes/b.
 ^vignettes/c.
 ^vignettes/d.
@@ -43,9 +44,11 @@ tests\^spelling
 ^vignettes/g.
 ^vignettes/i.
 ^vignettes/m.
+^vignettes/n.
 ^vignettes/p.
 ^vignettes/r.
-^vignettes/articles$
+^vignettes/t.
 ^vignettes/web_only
 
 air.toml
+^pkgdown$
