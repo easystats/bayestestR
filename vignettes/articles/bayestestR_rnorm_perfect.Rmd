@@ -1,0 +1,13 @@
+---
+title: "How to easily generate a perfectly normal distribution"
+---
+
+Authors: easystats
+
+Date: April 24, 2019
+
+This post was first published on the easystats blog on April 24, 2019.
+
+This post introduced `rnorm_perfect()`, a function that takes the same arguments as `rnorm()` and returns a sample whose distribution matches the requested normal distribution as closely as possible. The post used it to plot a density curve and to color the observations beyond two standard deviations. The function was later renamed to `distribution_normal()`.
+
+The first CRAN release is listed in the [bayestestR 0.1.0 section of the NEWS](https://easystats.github.io/bayestestR/news/index.html#bayestestr-010). The current function is documented in [`distribution_normal()`](https://easystats.github.io/bayestestR/reference/distribution.html).
