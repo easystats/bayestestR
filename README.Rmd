@@ -181,6 +181,10 @@ library(see)
 plot(centrality)
 ```
 ```{r centrality-2, message=FALSE, warning=FALSE, echo=FALSE}
+#| fig.alt: >-
+#|   Density plot of a right-skewed posterior distribution with vertical
+#|   lines at its median, mean and MAP estimate. The three centrality indices
+#|   fall at different values.
 library(ggplot2)
 library(see)
 
@@ -215,6 +219,10 @@ eti(posterior)
 ```
 
 ```{r uncertainty-plot, message=FALSE, warning=FALSE, echo=FALSE}
+#| fig.alt: >-
+#|   Two density plots of the same right-skewed posterior, tagged A and B.
+#|   Panel A shades the 95% HDI in pink and panel B the 95% ETI in blue, with
+#|   the tails in yellow.
 posterior <- distribution_chisquared(10000, 4)
 
 dat <- as.data.frame(density(posterior))
@@ -269,6 +277,10 @@ p_direction(posterior)
 ```
 
 ```{r tests-plot, message=FALSE, warning=FALSE, echo=FALSE}
+#| fig.alt: >-
+#|   Density plot of a normal posterior with mean 0.4 and SD 0.2 and a dotted
+#|   vertical line at 0. The area above 0 is yellow and the area below 0 is
+#|   pink.
 posterior <- distribution_normal(10000, 0.4, 0.2)
 
 dat3 <- as.data.frame(density(posterior))
@@ -303,6 +315,10 @@ rope(posterior, range = c(-0.1, 0.1))
 ```
 
 ```{r rope-2, message=FALSE, warning=FALSE, echo=FALSE}
+#| fig.alt: >-
+#|   Density plot of a normal posterior with mean 0.4 and SD 0.2 and a dotted
+#|   line at 0. The area between -0.1 and 0.1 is pink and marks the ROPE. The
+#|   tails are yellow.
 posterior <- distribution_normal(10000, 0.4, 0.2)
 
 dat4 <- as.data.frame(density(posterior))
@@ -340,6 +356,10 @@ bayesfactor_parameters(posterior, prior, direction = "two-sided", null = 0, verb
 ```
 
 ```{r message=FALSE, warning=FALSE, echo=FALSE}
+#| fig.alt: >-
+#|   Yellow posterior density centered at 1 with a dotted prior density
+#|   centered at 0. At the null value 0, a blue point marks the prior density
+#|   and a lower pink point marks the posterior density.
 posterior <- as.data.frame(density(distribution_normal(10000, mean = 1, sd = 0.7)))
 prior <- as.data.frame(density(distribution_normal(10000, mean = 0, sd = 1)))
 

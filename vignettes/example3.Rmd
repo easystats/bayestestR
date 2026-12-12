@@ -38,6 +38,10 @@ set.seed(333)
 ```
 
 ```{r echo=FALSE, fig.cap="Yoda Bayes (896 BBY - 4 ABY).", fig.align='center', out.width="80%"}
+#| fig.alt: >-
+#|   Image of Yoda with overlaid text: A Master's strength flows from the
+#|   Bayes, but beware of the dark side. Assumptions, p-values and degrees of
+#|   freedom easily flow and join you in a manuscript submission.
 knitr::include_graphics("../man/figures/YodaBayes.jpg")
 ```
 
