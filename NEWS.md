@@ -18,6 +18,10 @@
 
 ## Changes
 
+* The print method of `mediation()` adds a note whenever the proportion mediated
+  or its interval is outside 0% to 100%. Previously, the note appeared only for
+  negative estimates (#690).
+
 * New vignette "Using bayestestR with Non-Bayesian Draws". It shows `eti()`,
   `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws
   and simulated draws (#316).
