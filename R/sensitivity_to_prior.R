@@ -232,26 +232,26 @@ sensitivity_to_prior.blavaan <- function(model, index = "Median", magnitude = 10
   insight::check_if_installed("blavaan")
 
   # Priors of loadings and regressions are in the parameter table
-  pt <- as.data.frame(model@ParTable, stringsAsFactors = FALSE)
-  slopes <- pt$free > 0 & pt$op %in% c("=~", "~")
+  par_table <- as.data.frame(model@ParTable, stringsAsFactors = FALSE)
+  slopes <- par_table$free > 0 & par_table$op %in% c("=~", "~")
   if (!any(slopes)) {
     insight::format_error("`sensitivity_to_prior()` requires a model with at least one loading or regression.")
   }
-  if (any(nzchar(pt$label[slopes]))) {
+  if (any(nzchar(par_table$label[slopes]))) {
     insight::format_error("`sensitivity_to_prior()` does not support labelled parameters of blavaan models.")
   }
-  is_normal <- grepl("^normal[(].+,.+[)]$", pt$prior)
-  if (any(!is_normal[slopes])) {
+  is_normal <- grepl("^normal[(].+,.+[)]$", par_table$prior)
+  if (!all(is_normal[slopes])) {
     insight::format_error(
       "`sensitivity_to_prior()` requires `normal()` priors on all loadings and regressions of blavaan models."
     )
   }
-  prior_sd <- as.numeric(sub("[)]$", "", sub("^.*,", "", pt$prior[slopes])))
-  pt$Parameter <- paste0(pt$lhs, pt$op, pt$rhs)
+  prior_sd <- as.numeric(sub("[)]$", "", sub("^.*,", "", par_table$prior[slopes])))
+  par_table$Parameter <- paste0(par_table$lhs, par_table$op, par_table$rhs)
 
   # Original
   params <- .extract_parameters(model, index = index, ...)
-  params <- params[match(pt$Parameter[slopes], params$Parameter), ]
+  params <- params[match(par_table$Parameter[slopes], params$Parameter), ]
   if (anyNA(params$Parameter)) {
     insight::format_error("Could not summarize the posterior of all loadings and regressions.")
   }
@@ -279,7 +279,7 @@ sensitivity_to_prior.blavaan <- function(model, index = "Median", magnitude = 10
   pt_new$prior <- ""
   slopes_new <- pt_new$free > 0 & pt_new$op %in% c("=~", "~")
   pt_new$prior[slopes_new] <- sprintf("normal(%.15g,%.15g)", new_priors$location, prior_sd)[
-    match(paste0(pt_new$lhs, pt_new$op, pt_new$rhs)[slopes_new], pt$Parameter[slopes])
+    match(paste0(pt_new$lhs, pt_new$op, pt_new$rhs)[slopes_new], par_table$Parameter[slopes])
   ]
   cl[[2]] <- pt_new
   suppressMessages(suppressWarnings(utils::capture.output({
