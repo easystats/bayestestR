@@ -62,6 +62,10 @@
 
 ## Bug fixes
 
+* `sexit_thresholds()` failed for multivariate *brms* and *rstanarm* models
+  with "unused arguments". It now returns a list with the thresholds for each
+  response, as `rope_range()` does.
+
 * The printed output of `describe_posterior()`, `bayesfactor_parameters()` and
   related functions for models with several responses (multivariate *brms*
   models, or the response levels of categorical *brms* models) shows the
