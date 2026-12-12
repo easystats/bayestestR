@@ -55,8 +55,8 @@ test_that("inla, indices of existence and significance", {
 
   # the default ROPE and threshold depend on the model
   range <- rope_range(m_joint)
-  expect_equal(rope(m_joint)$ROPE_low, rep(range[1], 2))
-  expect_equal(equivalence_test(m_joint)$ROPE_low, rep(range[1], 2))
+  expect_identical(rope(m_joint)$ROPE_low, rep(range[1], 2))
+  expect_identical(equivalence_test(m_joint)$ROPE_low, rep(range[1], 2))
   expect_identical(attr(p_significance(m_joint), "threshold"), range[2])
 })
 
