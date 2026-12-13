@@ -86,6 +86,11 @@
 #' - **A numeric vector** - `prior` should also be a _numeric vector_, representing the prior-distribution
 #' - **A data frame** - `prior` should also be a _data frame_, representing the prior-estimates, in matching column order.
 #'   - If `rvar_col` is specified, `prior` should be _the name of an `rvar` column_ that represents the prior-estimates.
+#' - **INLA models (`inla`)** - If `prior` is `NULL`, the priors are simulated
+#'   from the normal priors that [insight::get_priors()] returns, with the same
+#'   number of draws as the posterior. Parameters with a flat (improper) prior,
+#'   such as the default intercept of INLA, are dropped with a message, because
+#'   Bayes factors are not defined for them.
 #' - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 #'   - `prior` should be _a model an equivalent model with MCMC samples from the priors **only**_. See [unupdate()].
 #'   - If `prior` is set to `NULL`, [unupdate()] is called internally (not supported for `brmsfit_multiple` model).
@@ -380,6 +385,37 @@ bayesfactor_parameters.blavaan <- function(
   attr(bf_val, "plot_data") <- attr(temp, "plot_data")
 
   bf_val
+}
+
+
+#' @rdname bayesfactor_parameters
+#' @param iterations Number of posterior draws for models of class `inla`. The
+#'   same number of draws is simulated from the priors.
+#' @export
+bayesfactor_parameters.inla <- function(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  iterations = 40000,
+  ...,
+  verbose = TRUE
+) {
+  samps <- .clean_priors_and_posteriors(
+    posterior,
+    prior,
+    iterations = iterations,
+    verbose = verbose
+  )
+
+  bayesfactor_parameters.data.frame(
+    posterior = samps$posterior,
+    prior = samps$prior,
+    direction = direction,
+    null = null,
+    verbose = verbose,
+    ...
+  )
 }
 
 
