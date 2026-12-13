@@ -39,6 +39,18 @@
 Source:
 [`inst/CITATION`](https://github.com/easystats/bayestestR/blob/main/inst/CITATION)
 
+Makowski D, Lüdecke D, Ben-Shachar M, Patil I, Wilson M, Wiernik B
+(????). *bayestestR: Understand and Describe Bayesian Models and
+Posterior Distributions*. R package version 0.20.0.18,
+<https://easystats.github.io/bayestestR/>.
+
+@Manual{,\
+  title = {bayestestR: Understand and Describe Bayesian Models and Posterior Distributions},\
+  author = {Dominique Makowski and Daniel Lüdecke and Mattan S. Ben-Shachar and Indrajeet Patil and Micah K. Wilson and Brenton M. Wiernik},\
+  note = {R package version 0.20.0.18},\
+  url = {https://easystats.github.io/bayestestR/},\
+}
+
 Makowski, D., Ben-Shachar, M., & Lüdecke, D. (2019). bayestestR:
 Describing Effects and their Uncertainty, Existence and Significance
 within the Bayesian Framework. Journal of Open Source Software, 4(40),

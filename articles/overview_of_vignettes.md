@@ -32,6 +32,10 @@ All package vignettes are available at
   (pd)](https://easystats.github.io/bayestestR/articles/probability_of_direction.html)
 - [Bayes
   Factors](https://easystats.github.io/bayestestR/articles/bayes_factors.html)
+- [Overview of Indices and Tests by
+  Hypothesis](https://easystats.github.io/bayestestR/articles/tests_overview.html)
+- [Using bayestestR with Non-Bayesian
+  Draws](https://easystats.github.io/bayestestR/articles/non_bayesian_draws.html)
 
 ## In-Depths
 

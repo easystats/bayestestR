@@ -12,10 +12,12 @@ articles:
   web_only/indicesEstimationComparison: web_only/indicesEstimationComparison.html
   indicesExistenceComparison: indicesExistenceComparison.html
   mediation: mediation.html
+  non_bayesian_draws: non_bayesian_draws.html
   overview_of_vignettes: overview_of_vignettes.html
   probability_of_direction: probability_of_direction.html
   region_of_practical_equivalence: region_of_practical_equivalence.html
-last_built: 2026-12-13T04:11Z
+  tests_overview: tests_overview.html
+last_built: 2026-12-13T22:22Z
 urls:
   reference: https://easystats.github.io/bayestestR/reference
   article: https://easystats.github.io/bayestestR/articles

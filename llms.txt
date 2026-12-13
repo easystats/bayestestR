@@ -93,6 +93,9 @@ these vignettes:
 - [Reporting
   Guidelines](https://easystats.github.io/bayestestR/articles/guidelines.html)
 
+Plotting functions are available through the [**see**
+package](https://easystats.github.io/see/articles/bayestestR.html).
+
 # Features
 
 In the Bayesian framework, parameters are estimated in a probabilistic
@@ -692,9 +695,13 @@ Functions for Bayesian Inference
   Significance](https://easystats.github.io/bayestestR/articles/indicesExistenceComparison.md):
 - [Mediation Analysis using Bayesian Regression
   Models](https://easystats.github.io/bayestestR/articles/mediation.md):
+- [Using bayestestR with Non-Bayesian
+  Draws](https://easystats.github.io/bayestestR/articles/non_bayesian_draws.md):
 - [Overview of
   Vignettes](https://easystats.github.io/bayestestR/articles/overview_of_vignettes.md):
 - [Probability of Direction
   (pd)](https://easystats.github.io/bayestestR/articles/probability_of_direction.md):
 - [Region of Practical Equivalence
   (ROPE)](https://easystats.github.io/bayestestR/articles/region_of_practical_equivalence.md):
+- [Overview of Indices and Tests by
+  Hypothesis](https://easystats.github.io/bayestestR/articles/tests_overview.md):

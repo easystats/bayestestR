@@ -22,9 +22,13 @@
   Significance](https://easystats.github.io/bayestestR/articles/indicesExistenceComparison.md):
 - [Mediation Analysis using Bayesian Regression
   Models](https://easystats.github.io/bayestestR/articles/mediation.md):
+- [Using bayestestR with Non-Bayesian
+  Draws](https://easystats.github.io/bayestestR/articles/non_bayesian_draws.md):
 - [Overview of
   Vignettes](https://easystats.github.io/bayestestR/articles/overview_of_vignettes.md):
 - [Probability of Direction
   (pd)](https://easystats.github.io/bayestestR/articles/probability_of_direction.md):
 - [Region of Practical Equivalence
   (ROPE)](https://easystats.github.io/bayestestR/articles/region_of_practical_equivalence.md):
+- [Overview of Indices and Tests by
+  Hypothesis](https://easystats.github.io/bayestestR/articles/tests_overview.md):
