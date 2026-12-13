@@ -9,6 +9,7 @@
 \alias{bf_rope}
 \alias{bayesfactor_parameters.numeric}
 \alias{bayesfactor_parameters.stanreg}
+\alias{bayesfactor_parameters.inla}
 \alias{bayesfactor_parameters.data.frame}
 \title{Bayes Factors (BF) for a Single Parameter}
 \usage{
@@ -88,6 +89,16 @@ bf_rope(
   verbose = TRUE
 )
 
+\method{bayesfactor_parameters}{inla}(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  iterations = 40000,
+  ...,
+  verbose = TRUE
+)
+
 \method{bayesfactor_parameters}{data.frame}(
   posterior,
   prior = NULL,
@@ -163,6 +174,8 @@ is \code{NULL}. If \code{TRUE}, the function uses the prior draws stored in the
 model (fitted with \code{sample_prior = "yes"}) and does not sample the priors
 again with \code{\link[=unupdate]{unupdate()}}. See 'Details'. If the model does not contain
 prior draws for all parameters, the function falls back to \code{\link[=unupdate]{unupdate()}}.}
+\item{iterations}{Number of posterior draws for models of class \code{inla}. The
+same number of draws is simulated from the priors.}
 
 \item{rvar_col}{A single character - the name of an \code{rvar} column in the data
 frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
@@ -246,6 +259,11 @@ to match the \code{posterior}-type input:
 \itemize{
 \item If \code{rvar_col} is specified, \code{prior} should be \emph{the name of an \code{rvar} column} that represents the prior-estimates.
 }
+\item \strong{INLA models (\code{inla})} - If \code{prior} is \code{NULL}, the priors are simulated
+from the normal priors that \code{\link[insight:get_priors]{insight::get_priors()}} returns, with the same
+number of draws as the posterior. Parameters with a flat (improper) prior,
+such as the default intercept of INLA, are dropped with a message, because
+Bayes factors are not defined for them.
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
 \itemize{
 \item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.

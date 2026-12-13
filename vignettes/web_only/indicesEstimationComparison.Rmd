@@ -110,6 +110,10 @@ df <- read.csv("https://raw.github.com/easystats/circus/main/data/bayesSim_study
 #### Sensitivity to Noise
 
 ```{r, message=FALSE, warning=FALSE}
+#| fig.alt: >-
+#|   Box plots of point estimates (coefficient, MAP, mean, median) against
+#|   noise level, faceted by outcome type (linear, logistic) and true effect
+#|   (0, 1).
 dat <- df
 dat <- data_select(
   dat,
@@ -171,6 +175,10 @@ ggplot(
 #### Sensitivity to Sample Size
 
 ```{r, message=FALSE, warning=FALSE}
+#| fig.alt: >-
+#|   Box plots of point estimates (coefficient, MAP, mean, median) against
+#|   sample size, faceted by outcome type (linear, logistic) and true effect
+#|   (0, 1).
 dat <- df
 dat <- data_select(
   dat,
@@ -305,6 +313,9 @@ df <- read.csv("https://raw.github.com/easystats/circus/main/data/bayesSim_study
 #### Sensitivity to number of iterations
 
 ```{r, message=FALSE, warning=FALSE}
+#| fig.alt: >-
+#|   Box plots of point estimates (beta, MAP, mean, median) of a true value
+#|   against number of iterations, faceted by outcome type and true effect.
 dat <- df
 dat <- data_select(
   dat,
@@ -354,6 +365,9 @@ ggplot(
 #### Sensitivity to warmup ratio
 
 ```{r, message=FALSE, warning=FALSE}
+#| fig.alt: >-
+#|   Box plots of point estimates (beta, MAP, mean, median) of a true value
+#|   against warmup ratio, faceted by outcome type and true effect.
 dat <- df
 dat$warmup <- dat$warmup / dat$iterations
 dat <- data_select(

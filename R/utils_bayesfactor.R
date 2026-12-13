@@ -97,6 +97,52 @@
 
 
 #' @keywords internal
+.clean_priors_and_posteriors.inla <- function(posterior, prior, iterations = 40000, verbose = TRUE, ...) {
+  posterior_draws <- insight::get_parameters(posterior, iterations = iterations, verbose = FALSE)
+
+  # prior draws can be provided by the user
+  if (!is.null(prior) && !inherits(prior, "inla")) {
+    return(list(posterior = posterior_draws, prior = prior))
+  }
+
+  # priors of the model, or of a second `inla` model
+  prior_model <- prior
+  if (is.null(prior_model)) {
+    prior_model <- posterior
+  }
+  priors <- insight::get_priors(prior_model, verbose = FALSE)
+  # flat priors are improper and give no prior density
+  flat <- is.na(priors$Scale) | priors$Distribution == "uniform"
+  if (all(flat)) {
+    insight::format_error(
+      "All parameters have flat (improper) priors.",
+      paste(
+        "Bayes factors inform about the relative likelihood of two 'hypotheses',",
+        "and flat priors provide no likelihood.",
+        "Set proper priors with `control.fixed` in `INLA::inla()`."
+      )
+    )
+  }
+  if (any(flat) && verbose) {
+    insight::format_alert(
+      paste0(
+        "Dropped parameters with flat (improper) priors: ",
+        toString(priors$Parameter[flat]),
+        ". Bayes factors are not defined for them."
+      ),
+      "Set proper priors with `control.fixed` in `INLA::inla()` to include them."
+    )
+  }
+  priors <- priors[!flat, , drop = FALSE]
+
+  prior_draws <- .simulate_prior(priors, n = nrow(posterior_draws), verbose = verbose)
+  posterior_draws <- posterior_draws[, priors$Parameter, drop = FALSE]
+
+  list(posterior = posterior_draws, prior = prior_draws[priors$Parameter])
+}
+
+
+#' @keywords internal
 .clean_priors_and_posteriors.blavaan <- function(posterior, prior, verbose = TRUE, ...) {
   # Get Priors
   if (is.null(prior)) {
