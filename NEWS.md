@@ -32,6 +32,10 @@
   `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws
   and simulated draws (#316).
 
+* New web-only article "Sensitivity of Indices to the Prior". It shows with a
+  closed-form normal model how the prior location and scale change `pd`, the
+  percentage in the ROPE and the Bayes factor (#437).
+
 * New function `p_wald()`, the posterior-based Wald-type statistic of Liu et al.
   (2022) to test point null values of one or several parameters (#360).
 
