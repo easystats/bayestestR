@@ -88,7 +88,9 @@ plotting the predictor values on the `x` axis and the response values as
 `  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`` ``# This adds the points`\
 `  `[`geom_smooth`](https://ggplot2.tidyverse.org/reference/geom_smooth.html)`(``method ``=`` ``"lm"``)`` ``# This adds a regression line`
 
-![](example1_files/figure-html/unnamed-chunk-5-1.png)
+![Scatter plot of Sepal.Length against Petal.Length for the iris data
+with a linear regression line and confidence band. The line slopes
+upward.](example1_files/figure-html/unnamed-chunk-5-1.png)
 
 Now let’s fit a **Bayesian version** of the model by using the
 `stan_glm` function in the `rstanarm` package:
@@ -185,7 +187,9 @@ parameter of interest, the effect of `Petal.Length`.
 [`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``posteriors``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``x ``=`` ``Petal.Length``)``)`` ``+`\
 `  `[`geom_density`](https://ggplot2.tidyverse.org/reference/geom_density.html)`(``fill ``=`` ``"orange"``)`
 
-![](example1_files/figure-html/unnamed-chunk-13-1.png)
+![Orange density plot of the posterior distribution of the Petal.Length
+effect. The distribution ranges from about 0.35 to 0.50 and peaks near
+0.41.](example1_files/figure-html/unnamed-chunk-13-1.png)
 
 This distribution represents the
 [probability](https://en.wikipedia.org/wiki/Probability_density_function)
@@ -278,7 +282,10 @@ Let’s visualize these values on the posterior distribution:
 `    linewidth ``=`` ``1`\
 `  ``)`
 
-![](example1_files/figure-html/unnamed-chunk-17-1.png)
+![The orange posterior density of the Petal.Length effect with vertical
+lines for the mean (blue), median (red) and MAP estimate (purple). The
+three lines lie very close
+together.](example1_files/figure-html/unnamed-chunk-17-1.png)
 
 Well, all these values give very similar results. Thus, **we will choose
 the median**, as this value has a direct meaning from a probabilistic
@@ -372,7 +379,9 @@ Let’s run another Bayesian regression to predict the **weight** with the
 [`ggplot`](https://ggplot2.tidyverse.org/reference/ggplot.html)`(``posteriors``, `[`aes`](https://ggplot2.tidyverse.org/reference/aes.html)`(``x ``=`` ``feedsunflower``)``)`` ``+`\
 `  `[`geom_density`](https://ggplot2.tidyverse.org/reference/geom_density.html)`(``fill ``=`` ``"red"``)`
 
-![](example1_files/figure-html/unnamed-chunk-23-1.png)
+![Red density plot of the posterior distribution of the weight
+difference between sunflower and meatmeal feed. Most of the density lies
+to the right of 0.](example1_files/figure-html/unnamed-chunk-23-1.png)
 
 This represents the **posterior distribution of the difference** between
 `meatmeal` and `sunflowers`. It seems that the difference is
@@ -447,8 +456,10 @@ That said, to be honest, I have **some doubts about this
 Prof. Sanders**. I don’t really trust **his definition of ROPE**. Is
 there a more **objective** way of defining it?
 
-![Prof. Sanders giving default values to define the Region of Practical
-Equivalence (ROPE).](../reference/figures/profsanders.jpg)
+![Edited image of an older man in a white suit and black bow tie holding
+a bucket labeled ROPE RANGE. Three ranges are written on the lid:
+\[-0.1, 0.1\], \[-.055, .055\] and \[-0.05,
+0.05\].](../reference/figures/profsanders.jpg)
 
 Prof. Sanders giving default values to define the Region of Practical
 Equivalence (ROPE).

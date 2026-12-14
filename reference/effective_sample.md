@@ -187,7 +187,7 @@ model <- suppressWarnings(brms::brm(
 #> Start sampling
 effective_sample(model)
 #>     Parameter ESS_bulk ESS_tail
-#> 1 b_Intercept      120      129
-#> 2        b_wt      112       98
+#> 1 b_Intercept      127       67
+#> 2        b_wt      104       79
 # }
 ```

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -245,7 +245,7 @@ hypothesis that the difference, if it exists, is probably no more than
 about 5 point in either direction.</li>
 </ul>
 <p>Let’s plot these:</p>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="Three stacked panels showing priors on the difference in IQ. H0 is a point mass at 0, H1 is a normal density centered at 20 with SD 10, and H2 is a normal density centered at 0 with SD 5." width="100%"></p>
 <p>We can build models with these different priors with
 <a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a> or <a href="https://mc-stan.org/rstanarm/" class="external-link">rstanarm</a>:<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;We will be using &lt;a href=&quot;https://mc-stan.org/rstanarm/&quot; class=&quot;external-link&quot;&gt;rstanarm&lt;/a&gt; throughout this
 vignette, but &lt;code&gt;bayestestR&lt;/code&gt; also supports &lt;a href=&quot;https://github.com/paul-buerkner/brms&quot; class=&quot;external-link&quot;&gt;brms&lt;/a&gt;,
@@ -354,10 +354,10 @@ comparisons:</p>
 <p>Overall, we can see that both models that allow for some non-0
 difference are much more supported by the data compared to the
 0-difference model. Let’s take a look at the data:</p>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="Violin and dot plot of kids' IQ scores by whether the mother completed high school (no or yes), with a box plot nudged beside each violin." width="100%"></p>
 <p>And indeed both models 1 and 2’s posteriors reflect this
 difference:</p>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="Two stacked panels, Model 1 and Model 2, each showing the posterior density of the group difference with its HDI shaded. The two posteriors look very similar." width="100%"></p>
 <p>Note that these posterior distributions are <em>very</em> similar,
 but BFs do not compare posterior models - only <em>a-priori</em>
 models!</p>
@@ -463,7 +463,7 @@ models.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/hdi.html">hdi</a></span><span class="op">(</span><span class="va">ppp</span><span class="op">$</span><span class="va">mom_hsyes</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Posterior density of the group difference from the model-averaged posterior, with its HDI shaded and the x axis limited to -20 to 20." width="100%"></p>
 <p>This looks a lot like the posterior obtained from the second model,
 which shouldn’t be surprising since about 80% of the averaged posterior
 comes from the second model.</p>
@@ -874,7 +874,7 @@ this interval has increased (and likewise the credibility of all the
 values outside this interval has decreased):</p>
 <div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">my_first_si</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-29-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-29-1.png" class="r-plt" alt="Plot of the prior and posterior densities of the group difference with the BF = 1 support interval shaded in blue. The interval excludes 0." width="100%"></p>
 <p>We can also see the this support interval excludes the point null (0)
 - whose credibility we’ve already seen has decreased by the observed
 data. This emphasizes the relationship between the support interval and

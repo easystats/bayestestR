@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -220,7 +220,7 @@ see:</p>
 <span>  <span class="co"># Quantile in red</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ci_eti</span><span class="op">$</span><span class="va">CI_low</span>, color <span class="op">=</span> <span class="st">"red"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ci_eti</span><span class="op">$</span><span class="va">CI_high</span>, color <span class="op">=</span> <span class="st">"red"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="credible_interval_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="credible_interval_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="Orange density plot of a normal posterior with thick blue vertical lines at the HDI limits and thin red lines at the ETI limits. The two intervals coincide." width="700"></p>
 <blockquote>
 <p><strong>These are exactly the same…</strong></p>
 </blockquote>
@@ -244,7 +244,7 @@ see:</p>
 <span>  <span class="co"># ETI in red</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ci_eti</span><span class="op">$</span><span class="va">CI_low</span>, color <span class="op">=</span> <span class="st">"red"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">ci_eti</span><span class="op">$</span><span class="va">CI_high</span>, color <span class="op">=</span> <span class="st">"red"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="credible_interval_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="credible_interval_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="Orange density plot of a left-skewed beta posterior with thick blue vertical lines at the HDI limits and thin red lines at the ETI limits. The limits differ between the two intervals." width="700"></p>
 <blockquote>
 <p><strong>The difference is strong with this one.</strong></p>
 </blockquote>
@@ -306,7 +306,7 @@ to <em>k</em> <span class="citation">(Wagenmakers, Gronau, Dablander,
 <span>  <span class="co"># BF = 3 SI in red</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">si_3</span><span class="op">$</span><span class="va">CI_low</span>, color <span class="op">=</span> <span class="st">"red"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">si_3</span><span class="op">$</span><span class="va">CI_high</span>, color <span class="op">=</span> <span class="st">"red"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="credible_interval_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="credible_interval_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="Orange posterior density with a dashed black outline of the wider prior density. Blue vertical lines mark the BF = 1 support interval and red lines the BF = 3 support interval." width="700"></p>
 <p>Between the blue lines are values that received <em>some</em> support
 by the data (this is a <span class="math inline">BF = 1~SI</span>),
 while between the red lines are values that received at least

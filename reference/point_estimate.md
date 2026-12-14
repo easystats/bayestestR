@@ -204,41 +204,41 @@ library(bayestestR)
 point_estimate(rnorm(1000))
 #> Point Estimate
 #> 
-#> Median |  Mean |  MAP
-#> ---------------------
-#> -0.02  | -0.03 | 0.07
+#> Median    |      Mean |   MAP
+#> -----------------------------
+#> -8.19e-03 | -9.16e-03 | -0.13
 point_estimate(rnorm(1000), centrality = "all", dispersion = TRUE)
 #> Point Estimate
 #> 
-#> Median |  MAD | Mean |   SD |  MAP
-#> ----------------------------------
-#> 0.04   | 0.94 | 0.03 | 0.99 | 0.01
+#> Median |  MAD |  Mean |   SD |  MAP
+#> -----------------------------------
+#> -0.03  | 1.00 | -0.03 | 1.00 | 0.09
 point_estimate(rnorm(1000), centrality = c("median", "MAP"))
 #> Point Estimate
 #> 
 #> Median |   MAP
 #> --------------
-#> -0.03  | -0.06
+#> 0.03   | -0.04
 
 df <- data.frame(replicate(4, rnorm(100)))
 point_estimate(df, centrality = "all", dispersion = TRUE)
 #> Point Estimate
 #> 
-#> Parameter | Median |  MAD |  Mean |   SD |      MAP
-#> ---------------------------------------------------
-#> X1        |  -0.04 | 0.93 | -0.08 | 0.90 |     0.07
-#> X2        |  -0.08 | 0.94 | -0.03 | 0.92 | 1.42e-03
-#> X3        |   0.18 | 1.08 |  0.22 | 0.97 |     0.10
-#> X4        |  -0.12 | 1.06 | -0.03 | 0.97 |    -0.33
+#> Parameter | Median |  MAD |  Mean |   SD |   MAP
+#> ------------------------------------------------
+#> X1        |  -0.10 | 0.83 |  0.05 | 0.93 | -0.28
+#> X2        |  -0.15 | 1.07 | -0.24 | 1.15 |  0.04
+#> X3        |   0.12 | 1.14 |  0.08 | 1.04 |  0.39
+#> X4        |  -0.08 | 1.06 | -0.17 | 1.04 | -0.01
 point_estimate(df, centrality = c("median", "MAP"))
 #> Point Estimate
 #> 
-#> Parameter | Median |      MAP
-#> -----------------------------
-#> X1        |  -0.04 |     0.07
-#> X2        |  -0.08 | 1.42e-03
-#> X3        |   0.18 |     0.10
-#> X4        |  -0.12 |    -0.33
+#> Parameter | Median |   MAP
+#> --------------------------
+#> X1        |  -0.10 | -0.28
+#> X2        |  -0.15 |  0.04
+#> X3        |   0.12 |  0.39
+#> X4        |  -0.08 | -0.01
 # \donttest{
 # rstanarm models
 # -----------------------------------------------
@@ -246,8 +246,8 @@ model <- rstanarm::stan_glm(mpg ~ wt + cyl, data = mtcars)
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 2.2e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.22 seconds.
+#> Chain 1: Gradient evaluation took 2.6e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.26 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -264,15 +264,15 @@ model <- rstanarm::stan_glm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.022 seconds (Warm-up)
-#> Chain 1:                0.018 seconds (Sampling)
-#> Chain 1:                0.04 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.027 seconds (Warm-up)
+#> Chain 1:                0.025 seconds (Sampling)
+#> Chain 1:                0.052 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 6e-06 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.06 seconds.
+#> Chain 2: Gradient evaluation took 9e-06 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.09 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -289,15 +289,15 @@ model <- rstanarm::stan_glm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.022 seconds (Warm-up)
-#> Chain 2:                0.02 seconds (Sampling)
-#> Chain 2:                0.042 seconds (Total)
+#> Chain 2:  Elapsed Time: 0.023 seconds (Warm-up)
+#> Chain 2:                0.021 seconds (Sampling)
+#> Chain 2:                0.044 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 3).
 #> Chain 3: 
-#> Chain 3: Gradient evaluation took 5e-06 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.05 seconds.
+#> Chain 3: Gradient evaluation took 1e-05 seconds
+#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.1 seconds.
 #> Chain 3: Adjust your expectations accordingly!
 #> Chain 3: 
 #> Chain 3: 
@@ -314,15 +314,15 @@ model <- rstanarm::stan_glm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.021 seconds (Warm-up)
+#> Chain 3:  Elapsed Time: 0.023 seconds (Warm-up)
 #> Chain 3:                0.022 seconds (Sampling)
-#> Chain 3:                0.043 seconds (Total)
+#> Chain 3:                0.045 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 4).
 #> Chain 4: 
-#> Chain 4: Gradient evaluation took 5e-06 seconds
-#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.05 seconds.
+#> Chain 4: Gradient evaluation took 9e-06 seconds
+#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.09 seconds.
 #> Chain 4: Adjust your expectations accordingly!
 #> Chain 4: 
 #> Chain 4: 
@@ -339,26 +339,26 @@ model <- rstanarm::stan_glm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.02 seconds (Warm-up)
-#> Chain 4:                0.021 seconds (Sampling)
-#> Chain 4:                0.041 seconds (Total)
+#> Chain 4:  Elapsed Time: 0.023 seconds (Warm-up)
+#> Chain 4:                0.029 seconds (Sampling)
+#> Chain 4:                0.052 seconds (Total)
 #> Chain 4: 
 point_estimate(model, centrality = "all", dispersion = TRUE)
 #> Point Estimate 
 #> 
 #> Parameter   | Median |  MAD |  Mean |   SD |   MAP
 #> --------------------------------------------------
-#> (Intercept) |  39.70 | 1.73 | 39.65 | 1.77 | 39.91
-#> wt          |  -3.18 | 0.74 | -3.18 | 0.77 | -3.14
-#> cyl         |  -1.51 | 0.41 | -1.51 | 0.42 | -1.52
+#> (Intercept) |  39.70 | 1.71 | 39.69 | 1.75 | 39.73
+#> wt          |  -3.21 | 0.77 | -3.20 | 0.78 | -3.27
+#> cyl         |  -1.51 | 0.43 | -1.51 | 0.44 | -1.56
 point_estimate(model, centrality = c("median", "MAP"))
 #> Point Estimate 
 #> 
 #> Parameter   | Median |   MAP
 #> ----------------------------
-#> (Intercept) |  39.70 | 39.91
-#> wt          |  -3.18 | -3.14
-#> cyl         |  -1.51 | -1.52
+#> (Intercept) |  39.70 | 39.73
+#> wt          |  -3.21 | -3.27
+#> cyl         |  -1.51 | -1.56
 
 
 # emmeans estimates
@@ -371,7 +371,7 @@ point_estimate(
 #> 
 #> X1      | Median |   MAP
 #> ------------------------
-#> overall |  -3.18 | -3.14
+#> overall |  -3.21 | -3.27
 
 # brms models
 # -----------------------------------------------
@@ -381,8 +381,8 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 9e-06 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.09 seconds.
+#> Chain 1: Gradient evaluation took 1e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.1 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -399,15 +399,15 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.009 seconds (Warm-up)
-#> Chain 1:                0.008 seconds (Sampling)
+#> Chain 1:  Elapsed Time: 0.01 seconds (Warm-up)
+#> Chain 1:                0.007 seconds (Sampling)
 #> Chain 1:                0.017 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 1e-06 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.01 seconds.
+#> Chain 2: Gradient evaluation took 3e-06 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -425,14 +425,14 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
 #> Chain 2:  Elapsed Time: 0.009 seconds (Warm-up)
-#> Chain 2:                0.006 seconds (Sampling)
-#> Chain 2:                0.015 seconds (Total)
+#> Chain 2:                0.007 seconds (Sampling)
+#> Chain 2:                0.016 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 3).
 #> Chain 3: 
-#> Chain 3: Gradient evaluation took 2e-06 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.02 seconds.
+#> Chain 3: Gradient evaluation took 3e-06 seconds
+#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
 #> Chain 3: Adjust your expectations accordingly!
 #> Chain 3: 
 #> Chain 3: 
@@ -449,15 +449,15 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.009 seconds (Warm-up)
-#> Chain 3:                0.008 seconds (Sampling)
-#> Chain 3:                0.017 seconds (Total)
+#> Chain 3:  Elapsed Time: 0.008 seconds (Warm-up)
+#> Chain 3:                0.007 seconds (Sampling)
+#> Chain 3:                0.015 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 4).
 #> Chain 4: 
-#> Chain 4: Gradient evaluation took 1e-06 seconds
-#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.01 seconds.
+#> Chain 4: Gradient evaluation took 3e-06 seconds
+#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
 #> Chain 4: Adjust your expectations accordingly!
 #> Chain 4: 
 #> Chain 4: 
@@ -474,26 +474,26 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.008 seconds (Warm-up)
+#> Chain 4:  Elapsed Time: 0.009 seconds (Warm-up)
 #> Chain 4:                0.006 seconds (Sampling)
-#> Chain 4:                0.014 seconds (Total)
+#> Chain 4:                0.015 seconds (Total)
 #> Chain 4: 
 point_estimate(model, centrality = "all", dispersion = TRUE)
 #> Point Estimate 
 #> 
 #> Parameter   | Median |  MAD |  Mean |   SD |   MAP
 #> --------------------------------------------------
-#> (Intercept) |  39.59 | 1.80 | 39.63 | 1.81 | 39.40
-#> wt          |  -3.16 | 0.81 | -3.16 | 0.80 | -3.07
-#> cyl         |  -1.52 | 0.43 | -1.52 | 0.44 | -1.49
+#> (Intercept) |  39.67 | 1.76 | 39.65 | 1.77 | 39.86
+#> wt          |  -3.19 | 0.78 | -3.19 | 0.79 | -3.39
+#> cyl         |  -1.50 | 0.43 | -1.50 | 0.44 | -1.52
 point_estimate(model, centrality = c("median", "MAP"))
 #> Point Estimate 
 #> 
 #> Parameter   | Median |   MAP
 #> ----------------------------
-#> (Intercept) |  39.59 | 39.40
-#> wt          |  -3.16 | -3.07
-#> cyl         |  -1.52 | -1.49
+#> (Intercept) |  39.67 | 39.86
+#> wt          |  -3.19 | -3.39
+#> cyl         |  -1.50 | -1.52
 
 # BayesFactor objects
 # -----------------------------------------------
@@ -503,12 +503,12 @@ point_estimate(bf, centrality = "all", dispersion = TRUE)
 #> 
 #> Parameter  | Median |  MAD | Mean |   SD |  MAP
 #> -----------------------------------------------
-#> Difference |   1.03 | 0.11 | 1.03 | 0.11 | 1.03
+#> Difference |   1.01 | 0.09 | 1.01 | 0.09 | 1.00
 point_estimate(bf, centrality = c("median", "MAP"))
 #> Point Estimate
 #> 
 #> Parameter  | Median |  MAP
 #> --------------------------
-#> Difference |   1.04 | 1.05
+#> Difference |   1.00 | 1.00
 # }
 ```

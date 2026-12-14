@@ -234,12 +234,12 @@ mediation(m2, centrality = "mean", ci = 0.95)
 #> 
 #> Effect                 | Estimate |          95% ETI
 #> ----------------------------------------------------
-#> Direct Effect (ADE)    |   -0.040 | [-0.123,  0.043]
-#> Indirect Effect (ACME) |   -0.016 | [-0.041,  0.008]
-#> Mediator Effect        |   -0.240 | [-0.296, -0.186]
-#> Total Effect           |   -0.056 | [-0.143,  0.031]
+#> Direct Effect (ADE)    |   -0.040 | [-0.126,  0.046]
+#> Indirect Effect (ACME) |   -0.016 | [-0.040,  0.008]
+#> Mediator Effect        |   -0.240 | [-0.294, -0.187]
+#> Total Effect           |   -0.055 | [-0.144,  0.032]
 #> 
-#> Proportion mediated: 28.55% [-187.80%, 244.91%]
+#> Proportion mediated: 28.43% [-206.06%, 262.92%]
 #> 
 mediation(m3, centrality = "mean", ci = 0.95)
 #> # Causal Mediation Analysis for Stan Model
@@ -283,16 +283,16 @@ mediation(m4, treatment = "x", mediator = c("m1", "m2"))
 #> 
 #> Effect                           | Estimate |        95% ETI
 #> ------------------------------------------------------------
-#> Direct Effect (ADE)              |    0.200 | [0.029, 0.367]
-#> Indirect Effect (ACME): m1       |    0.311 | [0.200, 0.450]
-#> Indirect Effect (ACME): m2       |    0.168 | [0.089, 0.271]
-#> Indirect Effect (ACME): m1 -> m2 |    0.091 | [0.047, 0.153]
-#> Total Indirect Effect            |    0.576 | [0.415, 0.750]
-#> Mediator Effect: m1              |    0.664 | [0.503, 0.831]
-#> Mediator Effect: m2              |    0.438 | [0.278, 0.593]
-#> Total Effect                     |    0.774 | [0.571, 0.976]
+#> Direct Effect (ADE)              |    0.197 | [0.028, 0.369]
+#> Indirect Effect (ACME): m1       |    0.310 | [0.195, 0.445]
+#> Indirect Effect (ACME): m2       |    0.170 | [0.090, 0.273]
+#> Indirect Effect (ACME): m1 -> m2 |    0.090 | [0.049, 0.153]
+#> Total Indirect Effect            |    0.575 | [0.409, 0.754]
+#> Mediator Effect: m1              |    0.663 | [0.504, 0.824]
+#> Mediator Effect: m2              |    0.440 | [0.292, 0.583]
+#> Total Effect                     |    0.776 | [0.566, 0.979]
 #> 
-#> Proportion mediated: 74.45% [55.14%, 93.76%]
+#> Proportion mediated: 74.16% [55.06%, 93.25%]
 #> 
 # }
 ```

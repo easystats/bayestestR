@@ -124,7 +124,10 @@ frequentist models. The code used for generation is available
 `  `[`xlab`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"Noise"``)`` ``+`\
 `  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~`` ``outcome_type`` ``*`` ``true_effect``, scales ``=`` ``"free"``)`
 
-![](indicesEstimationComparison_files/figure-html/unnamed-chunk-3-1.png)
+![Box plots of point estimates (coefficient, MAP, mean, median) against
+noise level, faceted by outcome type (linear, logistic) and true effect
+(0,
+1).](indicesEstimationComparison_files/figure-html/unnamed-chunk-3-1.png)
 
 ##### Sensitivity to Sample Size
 
@@ -185,7 +188,10 @@ frequentist models. The code used for generation is available
 `  `[`xlab`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"Sample size"``)`` ``+`\
 `  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~`` ``outcome_type`` ``*`` ``true_effect``, scales ``=`` ``"free"``)`
 
-![](indicesEstimationComparison_files/figure-html/unnamed-chunk-4-1.png)
+![Box plots of point estimates (coefficient, MAP, mean, median) against
+sample size, faceted by outcome type (linear, logistic) and true effect
+(0,
+1).](indicesEstimationComparison_files/figure-html/unnamed-chunk-4-1.png)
 
 ##### Statistical Modelling
 
@@ -319,7 +325,9 @@ frequentist models. The code used for generation is available
 `  `[`xlab`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"\nNumber of Iterations"``)`` ``+`\
 `  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~`` ``outcome_type`` ``*`` ``true_effect``, scales ``=`` ``"free"``)`
 
-![](indicesEstimationComparison_files/figure-html/unnamed-chunk-7-1.png)
+![Box plots of point estimates (beta, MAP, mean, median) of a true value
+against number of iterations, faceted by outcome type and true
+effect.](indicesEstimationComparison_files/figure-html/unnamed-chunk-7-1.png)
 
 ##### Sensitivity to warmup ratio
 
@@ -370,7 +378,9 @@ frequentist models. The code used for generation is available
 `  `[`xlab`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"\nNumber of Iterations"``)`` ``+`\
 `  `[`facet_wrap`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)`(``~`` ``outcome_type`` ``*`` ``true_effect``, scales ``=`` ``"free"``)`
 
-![](indicesEstimationComparison_files/figure-html/unnamed-chunk-8-1.png)
+![Box plots of point estimates (beta, MAP, mean, median) of a true value
+against warmup ratio, faceted by outcome type and true
+effect.](indicesEstimationComparison_files/figure-html/unnamed-chunk-8-1.png)
 
 ### Discussion
 

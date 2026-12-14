@@ -507,6 +507,8 @@ Functions for Bayesian Inference
   : Practical Significance (ps)
 - [`p_to_bf()`](https://easystats.github.io/bayestestR/reference/p_to_bf.md)
   : Convert p-values to (pseudo) Bayes Factors
+- [`p_wald()`](https://easystats.github.io/bayestestR/reference/p_wald.md)
+  : Posterior-based Wald-type Statistic
 - [`pd_to_p()`](https://easystats.github.io/bayestestR/reference/pd_to_p.md)
   [`p_to_pd()`](https://easystats.github.io/bayestestR/reference/pd_to_p.md)
   [`convert_p_to_pd()`](https://easystats.github.io/bayestestR/reference/pd_to_p.md)

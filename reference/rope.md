@@ -338,7 +338,7 @@ rope(x = rnorm(1000, 0, 1), range = c(-0.1, 0.1))
 #> 
 #> Inside ROPE
 #> -----------
-#> 8.53 %     
+#> 8.42 %     
 #> 
 rope(x = rnorm(1000, 1, 0.01), range = c(-0.1, 0.1))
 #> # Proportion of samples inside the ROPE [-0.10, 0.10]:
@@ -354,14 +354,14 @@ rope(x = rnorm(1000, 1, 1), ci = c(0.90, 0.95))
 #> 
 #> Inside ROPE
 #> -----------
-#> 6.22 %     
+#> 6.00 %     
 #> 
 #> 
 #> ROPE for the 95% HDI:
 #> 
 #> Inside ROPE
 #> -----------
-#> 5.89 %     
+#> 5.68 %     
 #> 
 #> 
 # \donttest{
@@ -375,7 +375,7 @@ rope(model)
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |     43.68 %
+#> gear        |     44.21 %
 #> 
 rope(model, ci = c(0.90, 0.95))
 #> # Proportions of samples inside the ROPE [-0.60, 0.60]:
@@ -386,7 +386,7 @@ rope(model, ci = c(0.90, 0.95))
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |     46.11 %
+#> gear        |     46.67 %
 #> 
 #> 
 #> ROPE for the 95% HDI:
@@ -395,7 +395,7 @@ rope(model, ci = c(0.90, 0.95))
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |     43.68 %
+#> gear        |     44.21 %
 #> 
 #> 
 
@@ -407,7 +407,7 @@ rope(model, range = list(c(-10, 5), c(-0.2, 0.2), "default"))
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |      5.79 %
+#> gear        |      7.37 %
 #> 
 
 # named ROPE ranges
@@ -443,7 +443,7 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars, refresh = 0)
 #> Compiling Stan program...
 #> Start sampling
 rope(model)
-#> Possible multicollinearity between b_cyl and b_wt (r = 0.77). This might
+#> Possible multicollinearity between b_cyl and b_wt (r = 0.79). This might
 #>   lead to inappropriate results. See 'Details' in '?rope'.
 #> # Proportion of samples inside the ROPE [-0.60, 0.60]:
 #> 
@@ -454,7 +454,7 @@ rope(model)
 #> cyl       |      0.00 %
 #> 
 rope(model, ci = c(0.90, 0.95))
-#> Possible multicollinearity between b_cyl and b_wt (r = 0.77). This might
+#> Possible multicollinearity between b_cyl and b_wt (r = 0.79). This might
 #>   lead to inappropriate results. See 'Details' in '?rope'.
 #> # Proportions of samples inside the ROPE [-0.60, 0.60]:
 #> 
@@ -485,8 +485,8 @@ model <- brms::brm(
 #> Compiling Stan program...
 #> Start sampling
 rope(model)
-#> Possible multicollinearity between b_mpg_cyl and b_mpg_wt (r = 0.77),
-#>   b_disp_cyl and b_disp_wt (r = 0.77). This might lead to inappropriate
+#> Possible multicollinearity between b_mpg_cyl and b_mpg_wt (r = 0.78),
+#>   b_disp_cyl and b_disp_wt (r = 0.78). This might lead to inappropriate
 #>   results. See 'Details' in '?rope'.
 #> # Proportion of samples inside the ROPE.
 #> ROPE with depends on outcome variable.
@@ -501,8 +501,8 @@ rope(model)
 #> disp_cyl       |      0.00 % | [-12.39, 12.39]
 #> 
 rope(model, ci = c(0.90, 0.95))
-#> Possible multicollinearity between b_mpg_cyl and b_mpg_wt (r = 0.77),
-#>   b_disp_cyl and b_disp_wt (r = 0.77). This might lead to inappropriate
+#> Possible multicollinearity between b_mpg_cyl and b_mpg_wt (r = 0.78),
+#>   b_disp_cyl and b_disp_wt (r = 0.78). This might lead to inappropriate
 #>   results. See 'Details' in '?rope'.
 #> # Proportions of samples inside the ROPE.
 #> ROPE with depends on outcome variable.
@@ -542,8 +542,8 @@ rope(
     disp = list(b_disp_wt = c(-5, 5), b_disp_cyl = c(-4, 4))
   )
 )
-#> Possible multicollinearity between b_mpg_cyl and b_mpg_wt (r = 0.77),
-#>   b_disp_cyl and b_disp_wt (r = 0.77). This might lead to inappropriate
+#> Possible multicollinearity between b_mpg_cyl and b_mpg_wt (r = 0.78),
+#>   b_disp_cyl and b_disp_wt (r = 0.78). This might lead to inappropriate
 #>   results. See 'Details' in '?rope'.
 #> # Proportion of samples inside the ROPE.
 #> ROPE with depends on outcome variable.
@@ -552,7 +552,7 @@ rope(
 #> --------------------------------------------
 #> mpg_Intercept  |      0.00 % | [-0.10, 0.10]
 #> mpg_wt         |      0.00 % | [-1.00, 1.00]
-#> mpg_cyl        |     88.79 % | [-2.00, 2.00]
+#> mpg_cyl        |     90.39 % | [-2.00, 2.00]
 #> disp_Intercept |      0.00 % | [-0.10, 0.10]
 #> disp_wt        |      0.00 % | [-5.00, 5.00]
 #> disp_cyl       |      0.00 % | [-4.00, 4.00]
@@ -560,14 +560,14 @@ rope(
 
 bf <- BayesFactor::ttestBF(x = rnorm(100, 1, 1))
 rope(bf)
-#> # Proportion of samples inside the ROPE [-0.09, 0.09]:
+#> # Proportion of samples inside the ROPE [-0.10, 0.10]:
 #> 
 #> Parameter  | Inside ROPE
 #> ------------------------
 #> Difference |      0.00 %
 #> 
 rope(bf, ci = c(0.90, 0.95))
-#> # Proportions of samples inside the ROPE [-0.09, 0.09]:
+#> # Proportions of samples inside the ROPE [-0.10, 0.10]:
 #> 
 #> ROPE for the 90% HDI:
 #> 

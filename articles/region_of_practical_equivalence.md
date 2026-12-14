@@ -141,7 +141,10 @@ represent the growth **by year**). The coefficient will now be around
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``percentage_in_rope``)`\
 `percentage_in_rope`
 
-![](region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-1.png)
+![Density plot of the posterior of the Sepal.Width coefficient colored
+by direction of the effect, showing the probability of direction of
+about
+93%.](region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-1.png)
 
     > Probability of Direction
     > 
@@ -150,7 +153,9 @@ represent the growth **by year**). The coefficient will now be around
     > (Intercept) |   100%
     > Sepal.Width | 91.65%
 
-![](region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-2.png)
+![Density plot of the posterior of the Sepal.Width coefficient with the
+ROPE region shaded, showing about 16% of the posterior inside the
+ROPE.](region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-2.png)
 
     > # Proportion of samples inside the ROPE [-0.08, 0.08]:
     > 
@@ -182,7 +187,10 @@ our predictor?
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``percentage_in_rope``)`\
 `percentage_in_rope`
 
-![](region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-1.png)
+![Density plot of the posterior of the rescaled Sepal.Width_scaled
+coefficient colored by direction of the effect, showing the probability
+of
+direction.](region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-1.png)
 
     > Probability of Direction
     > 
@@ -191,7 +199,10 @@ our predictor?
     > (Intercept)        |   100%
     > Sepal.Width_scaled | 91.65%
 
-![](region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-2.png)
+![Density plot of the posterior of the Sepal.Width_scaled coefficient
+with the ROPE region shaded. Almost none of the posterior lies inside
+the
+ROPE.](region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-2.png)
 
     > # Proportion of samples inside the ROPE [-0.08, 0.08]:
     > 

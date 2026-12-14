@@ -47,7 +47,7 @@ For more info, see the Bayes factors vignette."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -214,6 +214,17 @@ functions are aliases of the main functions.
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'inla'</span></span>
+<span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">posterior</span>,</span>
+<span>  prior <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
+<span>  null <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  iterations <span class="op">=</span> <span class="fl">40000</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'data.frame'</span></span>
 <span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">posterior</span>,</span>
@@ -302,6 +313,11 @@ filtered by default, so only parameters that typically appear in the
 for the output.</p></dd>
 
 
+<dt id="arg-iterations">iterations<a class="anchor" aria-label="anchor" href="#arg-iterations"></a></dt>
+<dd><p>Number of posterior draws for models of class <code>inla</code>. The
+same number of draws is simulated from the priors.</p></dd>
+
+
 <dt id="arg-rvar-col">rvar_col<a class="anchor" aria-label="anchor" href="#arg-rvar-col"></a></dt>
 <dd><p>A single character - the name of an <code>rvar</code> column in the data
 frame to be processed. See example in <code><a href="p_direction.html">p_direction()</a></code>.</p></dd>
@@ -364,6 +380,11 @@ implemented in the
 to match the <code>posterior</code>-type input:</p><ul><li><p><strong>A numeric vector</strong> - <code>prior</code> should also be a <em>numeric vector</em>, representing the prior-distribution</p></li>
 <li><p><strong>A data frame</strong> - <code>prior</code> should also be a <em>data frame</em>, representing the prior-estimates, in matching column order.</p><ul><li><p>If <code>rvar_col</code> is specified, <code>prior</code> should be <em>the name of an <code>rvar</code> column</em> that represents the prior-estimates.</p></li>
 </ul></li>
+<li><p><strong>INLA models (<code>inla</code>)</strong> - If <code>prior</code> is <code>NULL</code>, the priors are simulated
+from the normal priors that <code><a href="https://easystats.github.io/insight/reference/get_priors.html" class="external-link">insight::get_priors()</a></code> returns, with the same
+number of draws as the posterior. Parameters with a flat (improper) prior,
+such as the default intercept of INLA, are dropped with a message, because
+Bayes factors are not defined for them.</p></li>
 <li><p><strong>Supported Bayesian model (<code>stanreg</code>, <code>brmsfit</code>, etc.)</strong></p><ul><li><p><code>prior</code> should be <em>a model an equivalent model with MCMC samples from the priors <strong>only</strong></em>. See <code><a href="unupdate.html">unupdate()</a></code>.</p></li>
 <li><p>If <code>prior</code> is set to <code>NULL</code>, <code><a href="unupdate.html">unupdate()</a></code> is called internally (not supported for <code>brmsfit_multiple</code> model).</p></li>
 </ul></li>
@@ -553,10 +574,10 @@ Science, 6(3), 291–298. <a href="https://doi.org/10.1177/1745691611406923" cla
 <span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">brms_model</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |   BF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 6.46</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 9.52</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |    BF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  7.54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 11.13</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

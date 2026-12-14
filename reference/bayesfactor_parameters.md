@@ -104,6 +104,17 @@ bayesfactor_parameters(
   verbose = TRUE
 )
 
+# S3 method for class 'inla'
+bayesfactor_parameters(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  iterations = 40000,
+  ...,
+  verbose = TRUE
+)
+
 # S3 method for class 'data.frame'
 bayesfactor_parameters(
   posterior,
@@ -201,6 +212,11 @@ bayesfactor_parameters(
   [`summary()`](https://rdrr.io/r/base/summary.html) are returned. Use
   `parameters` to select specific parameters for the output.
 
+- iterations:
+
+  Number of posterior draws for models of class `inla`. The same number
+  of draws is simulated from the priors.
+
 - rvar_col:
 
   A single character - the name of an `rvar` column in the data frame to
@@ -268,6 +284,14 @@ to match the `posterior`-type input:
 
   - If `rvar_col` is specified, `prior` should be *the name of an `rvar`
     column* that represents the prior-estimates.
+
+- **INLA models (`inla`)** - If `prior` is `NULL`, the priors are
+  simulated from the normal priors that
+  [`insight::get_priors()`](https://easystats.github.io/insight/reference/get_priors.html)
+  returns, with the same number of draws as the posterior. Parameters
+  with a flat (improper) prior, such as the default intercept of INLA,
+  are dropped with a message, because Bayes factors are not defined for
+  them.
 
 - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 
@@ -483,10 +507,10 @@ brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
 bayesfactor_parameters(brms_model, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio) 
 #> 
-#> Parameter   |   BF
-#> ------------------
-#> (Intercept) | 6.46
-#> group1      | 9.52
+#> Parameter   |    BF
+#> -------------------
+#> (Intercept) |  7.54
+#> group1      | 11.13
 #> 
 #> * Evidence Against The Null: 0
 #> 

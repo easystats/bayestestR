@@ -135,7 +135,10 @@ start by examining:
 
 Let’s plot these:
 
-![](bayes_factors_files/figure-html/unnamed-chunk-2-1.png)
+![Three stacked panels showing priors on the difference in IQ. H0 is a
+point mass at 0, H1 is a normal density centered at 20 with SD 10, and
+H2 is a normal density centered at 0 with SD
+5.](bayes_factors_files/figure-html/unnamed-chunk-2-1.png)
 
 We can build models with these different priors with
 [brms](https://github.com/paul-buerkner/brms) or
@@ -261,11 +264,16 @@ Overall, we can see that both models that allow for some non-0
 difference are much more supported by the data compared to the
 0-difference model. Let’s take a look at the data:
 
-![](bayes_factors_files/figure-html/unnamed-chunk-7-1.png)
+![Violin and dot plot of kids' IQ scores by whether the mother completed
+high school (no or yes), with a box plot nudged beside each
+violin.](bayes_factors_files/figure-html/unnamed-chunk-7-1.png)
 
 And indeed both models 1 and 2’s posteriors reflect this difference:
 
-![](bayes_factors_files/figure-html/unnamed-chunk-8-1.png)
+![Two stacked panels, Model 1 and Model 2, each showing the posterior
+density of the group difference with its HDI shaded. The two posteriors
+look very
+similar.](bayes_factors_files/figure-html/unnamed-chunk-8-1.png)
 
 Note that these posterior distributions are *very* similar, but BFs do
 not compare posterior models - only *a-priori* models!
@@ -381,7 +389,9 @@ can also average the **posterior estimate** across models.
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(`[`hdi`](https://easystats.github.io/bayestestR/reference/hdi.md)`(``ppp``$``mom_hsyes``)``)`` ``+`\
 `  `[`coord_cartesian`](https://ggplot2.tidyverse.org/reference/coord_cartesian.html)`(``xlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``20``, ``20``)``)`
 
-![](bayes_factors_files/figure-html/unnamed-chunk-11-1.png)
+![Posterior density of the group difference from the model-averaged
+posterior, with its HDI shaded and the x axis limited to -20 to
+20.](bayes_factors_files/figure-html/unnamed-chunk-11-1.png)
 
 This looks a lot like the posterior obtained from the second model,
 which shouldn’t be surprising since about 80% of the averaged posterior
@@ -867,7 +877,9 @@ outside this interval has decreased):
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``my_first_si``)`
 
-![](bayes_factors_files/figure-html/unnamed-chunk-29-1.png)
+![Plot of the prior and posterior densities of the group difference with
+the BF = 1 support interval shaded in blue. The interval excludes
+0.](bayes_factors_files/figure-html/unnamed-chunk-29-1.png)
 
 We can also see the this support interval excludes the point null (0) -
 whose credibility we’ve already seen has decreased by the observed data.

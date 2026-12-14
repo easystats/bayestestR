@@ -113,7 +113,10 @@ function. What is the difference? Let’s see:
 `  `[`geom_vline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``xintercept ``=`` ``ci_eti``$``CI_low``, color ``=`` ``"red"``, linewidth ``=`` ``1``)`` ``+`\
 `  `[`geom_vline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``xintercept ``=`` ``ci_eti``$``CI_high``, color ``=`` ``"red"``, linewidth ``=`` ``1``)`
 
-![](credible_interval_files/figure-html/unnamed-chunk-2-1.png)
+![Orange density plot of a normal posterior with thick blue vertical
+lines at the HDI limits and thin red lines at the ETI limits. The two
+intervals
+coincide.](credible_interval_files/figure-html/unnamed-chunk-2-1.png)
 
 > **These are exactly the same…**
 
@@ -139,7 +142,10 @@ But is it also the case for other types of distributions?
 `  `[`geom_vline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``xintercept ``=`` ``ci_eti``$``CI_low``, color ``=`` ``"red"``, linewidth ``=`` ``1``)`` ``+`\
 `  `[`geom_vline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``xintercept ``=`` ``ci_eti``$``CI_high``, color ``=`` ``"red"``, linewidth ``=`` ``1``)`
 
-![](credible_interval_files/figure-html/unnamed-chunk-3-1.png)
+![Orange density plot of a left-skewed beta posterior with thick blue
+vertical lines at the HDI limits and thin red lines at the ETI limits.
+The limits differ between the two
+intervals.](credible_interval_files/figure-html/unnamed-chunk-3-1.png)
 
 > **The difference is strong with this one.**
 
@@ -203,7 +209,10 @@ Gronau, Dablander, & Etz, 2018).
 `  `[`geom_vline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``xintercept ``=`` ``si_3``$``CI_low``, color ``=`` ``"red"``, linewidth ``=`` ``1``)`` ``+`\
 `  `[`geom_vline`](https://ggplot2.tidyverse.org/reference/geom_abline.html)`(``xintercept ``=`` ``si_3``$``CI_high``, color ``=`` ``"red"``, linewidth ``=`` ``1``)`
 
-![](credible_interval_files/figure-html/unnamed-chunk-4-1.png)
+![Orange posterior density with a dashed black outline of the wider
+prior density. Blue vertical lines mark the BF = 1 support interval and
+red lines the BF = 3 support
+interval.](credible_interval_files/figure-html/unnamed-chunk-4-1.png)
 
 Between the blue lines are values that received *some* support by the
 data (this is a BF = 1~SI), while between the red lines are values that

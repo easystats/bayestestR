@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -181,7 +181,7 @@ would correspond approximately to a <em>pd</em> of <strong>95%</strong>,
 <strong>97.5%</strong>, <strong>99.5%</strong> and
 <strong>99.95%</strong> .</p>
 <div class="figure" style="text-align: center">
-<img src="probability_of_direction_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="Correlation between the frequentist p-value and the probability of direction (pd)" width="700"><p class="caption">
+<img src="probability_of_direction_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="Scatter plot of the frequentist p-value (reversed axis) against the probability of direction in percent, colored by presence (green) or absence (red) of a true effect. Dashed lines mark pd = 95% at p = 0.1 and pd = 97.5% at p = 0.05." width="700"><p class="caption">
 Correlation between the frequentist p-value and the probability of
 direction (pd)
 </p>
@@ -237,7 +237,7 @@ density estimation algorithm (see <a href="https://easystats.github.io/bayestest
 </h3>
 <p>Let’s start by testing the proximity and similarity of the results
 obtained by different methods.</p>
-<p><img src="probability_of_direction_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="700" style="display: block; margin: auto;"></p>
+<p><img src="probability_of_direction_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="Three scatter plots side by side with regression lines, each correlating the directly computed probability of direction with the kernel, logspline or KernSmooth estimate." width="700" style="display: block; margin: auto;"></p>
 <p>All methods give are highly correlated and give very similar results.
 That means that the method choice is not a drastic game changer and
 cannot be used to tweak the results too much.</p>
@@ -288,7 +288,7 @@ better.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_classic</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">xlab</a></span><span class="op">(</span><span class="st">"\nDistribution Size"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="probability_of_direction_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="700" style="display: block; margin: auto;"></p>
+<p><img src="probability_of_direction_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="Scatter plot of the difference between estimated and true probability of direction against distribution size, one color per method, with smoothed trend lines and a horizontal line at 0." width="700" style="display: block; margin: auto;"></p>
 <p>The “Kernel” based density methods seems to consistently
 underestimate the <em>pd</em>. Interestingly, the “direct” method
 appears as being the more reliable, even in the case of small number of

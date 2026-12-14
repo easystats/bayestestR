@@ -66,8 +66,9 @@ originally do not cover the null might cover it after transformation
 
 #### **Existence**
 
-![Reviewer 2 (circa a long time ago in a galaxy far
-away).](../reference/figures/watto.jpg)
+![Meme image of an alien from Star Wars raising one hand, captioned:
+Your Bayesian tricks don't work on me, only p \<
+.05.](../reference/figures/watto.jpg)
 
 Reviewer 2 (circa a long time ago in a galaxy far away).
 

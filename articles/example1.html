@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -196,7 +196,7 @@ package:</p>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">iris</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">Petal.Length</span>, y <span class="op">=</span> <span class="va">Sepal.Length</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="co"># This adds the points</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html" class="external-link">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span> <span class="co"># This adds a regression line</span></span></code></pre></div>
-<p><img src="example1_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="example1_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="Scatter plot of Sepal.Length against Petal.Length for the iris data with a linear regression line and confidence band. The line slopes upward." width="100%"></p>
 <p>Now let’s fit a <strong>Bayesian version</strong> of the model by
 using the <code>stan_glm</code> function in the <code>rstanarm</code>
 package:</p>
@@ -283,7 +283,7 @@ parameter of interest, the effect of <code>Petal.Length</code>.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">posteriors</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">Petal.Length</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html" class="external-link">geom_density</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"orange"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example1_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="example1_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="Orange density plot of the posterior distribution of the Petal.Length effect. The distribution ranges from about 0.35 to 0.50 and peaks near 0.41." width="100%"></p>
 <p>This distribution represents the <a href="https://en.wikipedia.org/wiki/Probability_density_function" class="external-link">probability</a>
 (the <code>y</code> axis) of different effects (the <code>x</code>
 axis). The central values are more probable than the extreme values. As
@@ -369,7 +369,7 @@ distribution? In the Bayesian framework, this value is called the
 <span>    color <span class="op">=</span> <span class="st">"purple"</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<p><img src="example1_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="example1_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="The orange posterior density of the Petal.Length effect with vertical lines for the mean (blue), median (red) and MAP estimate (purple). The three lines lie very close together." width="100%"></p>
 <p>Well, all these values give very similar results. Thus, <strong>we
 will choose the median</strong>, as this value has a direct meaning from
 a probabilistic perspective: <strong>there is 50% chance that the true
@@ -457,7 +457,7 @@ type</strong>.</p>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">posteriors</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">feedsunflower</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html" class="external-link">geom_density</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example1_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="example1_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="Red density plot of the posterior distribution of the weight difference between sunflower and meatmeal feed. Most of the density lies to the right of 0." width="100%"></p>
 <p>This represents the <strong>posterior distribution of the
 difference</strong> between <code>meatmeal</code> and
 <code>sunflowers</code>. It seems that the difference is
@@ -523,7 +523,7 @@ Prof. Sanders</strong>. I don’t really trust <strong>his definition of
 ROPE</strong>. Is there a more <strong>objective</strong> way of
 defining it?</p>
 <div class="figure" style="text-align: center">
-<img src="../reference/figures/profsanders.jpg" class="r-plt" alt="Prof. Sanders giving default values to define the Region of Practical Equivalence (ROPE)." width="75%"><p class="caption">
+<img src="../reference/figures/profsanders.jpg" class="r-plt" alt="Edited image of an older man in a white suit and black bow tie holding a bucket labeled ROPE RANGE. Three ranges are written on the lid: [-0.1, 0.1], [-.055, .055] and [-0.05, 0.05]." width="75%"><p class="caption">
 Prof. Sanders giving default values to define the Region of Practical
 Equivalence (ROPE).
 </p>

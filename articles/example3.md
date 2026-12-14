@@ -9,7 +9,10 @@ This vignette can be referred to by citing the package:
 
 ------------------------------------------------------------------------
 
-![Yoda Bayes (896 BBY - 4 ABY).](../reference/figures/YodaBayes.jpg)
+![Image of Yoda with overlaid text: A Master's strength flows from the
+Bayes, but beware of the dark side. Assumptions, p-values and degrees of
+freedom easily flow and join you in a manuscript
+submission.](../reference/figures/YodaBayes.jpg)
 
 Yoda Bayes (896 BBY - 4 ABY).
 

@@ -102,8 +102,9 @@ say that:
   or [other
   indices](https://easystats.github.io/bayestestR/articles/guidelines.html).
 
-![Accurate depiction of a regular Bayesian user estimating a credible
-interval.](../reference/figures/bayesianMaster.jpg)
+![Photograph of a shirtless martial artist in orange trousers performing
+a side split in front of a waterfall. An orange to yellow ribbon is
+stretched between his hands.](../reference/figures/bayesianMaster.jpg)
 
 Accurate depiction of a regular Bayesian user estimating a credible
 interval.

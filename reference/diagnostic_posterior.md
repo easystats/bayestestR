@@ -253,14 +253,14 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
 #> Chain 2:  Elapsed Time: 0.009 seconds (Warm-up)
-#> Chain 2:                0.008 seconds (Sampling)
-#> Chain 2:                0.017 seconds (Total)
+#> Chain 2:                0.007 seconds (Sampling)
+#> Chain 2:                0.016 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 3).
 #> Chain 3: 
-#> Chain 3: Gradient evaluation took 1e-06 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.01 seconds.
+#> Chain 3: Gradient evaluation took 2e-06 seconds
+#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.02 seconds.
 #> Chain 3: Adjust your expectations accordingly!
 #> Chain 3: 
 #> Chain 3: 
@@ -284,8 +284,8 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 4).
 #> Chain 4: 
-#> Chain 4: Gradient evaluation took 1e-06 seconds
-#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.01 seconds.
+#> Chain 4: Gradient evaluation took 3e-06 seconds
+#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
 #> Chain 4: Adjust your expectations accordingly!
 #> Chain 4: 
 #> Chain 4: 
@@ -302,15 +302,15 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.008 seconds (Warm-up)
+#> Chain 4:  Elapsed Time: 0.009 seconds (Warm-up)
 #> Chain 4:                0.007 seconds (Sampling)
-#> Chain 4:                0.015 seconds (Total)
+#> Chain 4:                0.016 seconds (Total)
 #> Chain 4: 
 diagnostic_posterior(model)
-#>     Parameter     Rhat ESS_tail ESS_bulk       MCSE
-#> 1 b_Intercept 1.001008     3240     4832 0.03106380
-#> 2       b_cyl 1.001012     2089     1878 0.01087638
-#> 3        b_wt 1.000896     2353     1945 0.02151837
+#>     Parameter      Rhat ESS_tail ESS_bulk       MCSE
+#> 1 b_Intercept 0.9999125     2704     5103 0.03121384
+#> 2       b_cyl 1.0006492     2077     1895 0.01156590
+#> 3        b_wt 0.9999332     2068     1810 0.02241032
 # }
 set.seed(101)
 mkdata <- function(nrow = 1000, ncol = 2, parnm = LETTERS[1:ncol]) {

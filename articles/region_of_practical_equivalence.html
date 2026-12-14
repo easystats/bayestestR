@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -259,14 +259,14 @@ would now consider as <strong>significant</strong>.</p>
 <span><span class="co"># Visualise the percentage in ROPE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">percentage_in_rope</span><span class="op">)</span></span>
 <span><span class="va">percentage_in_rope</span></span></code></pre></div>
-<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="Density plot of the posterior of the Sepal.Width coefficient colored by direction of the effect, showing the probability of direction of about 93%." width="700"></p>
 <pre><code>&gt; Probability of Direction
 &gt; 
 &gt; Parameter   |     pd
 &gt; --------------------
 &gt; (Intercept) |   100%
 &gt; Sepal.Width | 91.65%</code></pre>
-<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-2.png" class="r-plt" alt="" width="700"></p>
+<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-2.png" class="r-plt" alt="Density plot of the posterior of the Sepal.Width coefficient with the ROPE region shaded, showing about 16% of the posterior inside the ROPE." width="700"></p>
 <pre><code>&gt; # Proportion of samples inside the ROPE [-0.08, 0.08]:
 &gt; 
 &gt; Parameter   | Inside ROPE
@@ -294,14 +294,14 @@ What happens if we scale our predictor?</p>
 <span><span class="co"># Visualise the percentage in ROPE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">percentage_in_rope</span><span class="op">)</span></span>
 <span><span class="va">percentage_in_rope</span></span></code></pre></div>
-<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="Density plot of the posterior of the rescaled Sepal.Width_scaled coefficient colored by direction of the effect, showing the probability of direction." width="700"></p>
 <pre><code>&gt; Probability of Direction
 &gt; 
 &gt; Parameter          |     pd
 &gt; ---------------------------
 &gt; (Intercept)        |   100%
 &gt; Sepal.Width_scaled | 91.65%</code></pre>
-<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-2.png" class="r-plt" alt="" width="700"></p>
+<p><img src="region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-2.png" class="r-plt" alt="Density plot of the posterior of the Sepal.Width_scaled coefficient with the ROPE region shaded. Almost none of the posterior lies inside the ROPE." width="700"></p>
 <pre><code>&gt; # Proportion of samples inside the ROPE [-0.08, 0.08]:
 &gt; 
 &gt; Parameter          | Inside ROPE

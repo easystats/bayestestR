@@ -179,8 +179,10 @@ charts.
 It is an intuitive way of interpreting the strength of evidence provided
 by BFs as an amount of surprise.
 
-![Wagenmakers' pizza poking analogy. From the great
-blog.](../reference/figures/LetsPokeAPizza.jpg)
+![Six-panel comic of a cartoon pizza chef explaining a Bayes factor of
+3:1 as a pizza with three parts pepperoni and one part mozzarella. It
+asks how surprised you would be by a blind poke that hits
+mozzarella.](../reference/figures/LetsPokeAPizza.jpg)
 
 Wagenmakers’ pizza poking analogy. From the great
 \<www.bayesianspectacles.org\> blog.
@@ -196,7 +198,10 @@ package for `easystats` (you can install it by running
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(`[`bayesfactor_models`](https://easystats.github.io/bayestestR/reference/bayesfactor_models.md)`(``result``)``)`` ``+`\
 `  `[`scale_fill_pizza`](https://easystats.github.io/see/reference/scale_color_pizza.html)`(``)`
 
-![](example2_files/figure-html/unnamed-chunk-7-1.png)
+![Pizza plot, a pie chart with a slice for the alternative model and a
+slice for the null model, sized by their posterior probabilities. Slices
+use pizza topping
+colors.](example2_files/figure-html/unnamed-chunk-7-1.png)
 
 So, after seeing this pizza, how much would you be surprised by the
 outcome of a blinded poke?
@@ -230,7 +235,10 @@ distribution of the `Sepal.Width` variable.
 `  `[`scale_fill_material`](https://easystats.github.io/see/reference/scale_color_material.html)`(``)`` ``+`\
 `  `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`
 
-![](example2_files/figure-html/unnamed-chunk-8-1.png)
+![Violin and dot plot of Sepal.Width for versicolor and virginica, with
+one colored half violin and black dots for the observations per species.
+Virginica appears to have slightly wider
+sepals.](example2_files/figure-html/unnamed-chunk-8-1.png)
 
 It *seems* (visually) that *virgnica* flowers have, on average, a
 slightly higher width of sepals. Let’s assess this difference
@@ -307,7 +315,9 @@ package.
 `  `[`ylab`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"Probability of being virginica"``)`` ``+`\
 `  `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`
 
-![](example2_files/figure-html/unnamed-chunk-12-1.png)
+![Line plot of the predicted probability of being virginica against
+Sepal.Width, with a grey ribbon for the interval around the
+predictions.](example2_files/figure-html/unnamed-chunk-12-1.png)
 
 ### Performance and Parameters
 
@@ -354,7 +364,9 @@ TO DO.
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(`[`rope`](https://easystats.github.io/bayestestR/reference/rope.md)`(``result``)``)`
 
-![](example2_files/figure-html/unnamed-chunk-16-1.png)
+![Density plot of the posterior distribution of the correlation between
+Sepal.Width and Sepal.Length with the ROPE range
+shaded.](example2_files/figure-html/unnamed-chunk-16-1.png)
 
 ### Diagnostic Indices
 

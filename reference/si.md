@@ -211,6 +211,14 @@ to match the `posterior`-type input:
   - If `rvar_col` is specified, `prior` should be *the name of an `rvar`
     column* that represents the prior-estimates.
 
+- **INLA models (`inla`)** - If `prior` is `NULL`, the priors are
+  simulated from the normal priors that
+  [`insight::get_priors()`](https://easystats.github.io/insight/reference/get_priors.html)
+  returns, with the same number of draws as the posterior. Parameters
+  with a flat (improper) prior, such as the default intercept of INLA,
+  are dropped with a message, because Bayes factors are not defined for
+  them.
+
 - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 
   - `prior` should be *a model an equivalent model with MCMC samples
@@ -270,8 +278,8 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 3.1e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.31 seconds.
+#> Chain 1: Gradient evaluation took 3.7e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.37 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -288,15 +296,15 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.09 seconds (Warm-up)
-#> Chain 1:                0.089 seconds (Sampling)
-#> Chain 1:                0.179 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.095 seconds (Warm-up)
+#> Chain 1:                0.058 seconds (Sampling)
+#> Chain 1:                0.153 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 1.2e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.12 seconds.
+#> Chain 2: Gradient evaluation took 1.3e-05 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -313,15 +321,15 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.1 seconds (Warm-up)
+#> Chain 2:  Elapsed Time: 0.105 seconds (Warm-up)
 #> Chain 2:                0.078 seconds (Sampling)
-#> Chain 2:                0.178 seconds (Total)
+#> Chain 2:                0.183 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 3).
 #> Chain 3: 
-#> Chain 3: Gradient evaluation took 1e-05 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.1 seconds.
+#> Chain 3: Gradient evaluation took 1.3e-05 seconds
+#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
 #> Chain 3: Adjust your expectations accordingly!
 #> Chain 3: 
 #> Chain 3: 
@@ -338,15 +346,15 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.096 seconds (Warm-up)
-#> Chain 3:                0.073 seconds (Sampling)
-#> Chain 3:                0.169 seconds (Total)
+#> Chain 3:  Elapsed Time: 0.102 seconds (Warm-up)
+#> Chain 3:                0.083 seconds (Sampling)
+#> Chain 3:                0.185 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 4).
 #> Chain 4: 
-#> Chain 4: Gradient evaluation took 9e-06 seconds
-#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.09 seconds.
+#> Chain 4: Gradient evaluation took 1.3e-05 seconds
+#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
 #> Chain 4: Adjust your expectations accordingly!
 #> Chain 4: 
 #> Chain 4: 
@@ -363,24 +371,24 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.081 seconds (Warm-up)
-#> Chain 4:                0.085 seconds (Sampling)
-#> Chain 4:                0.166 seconds (Total)
+#> Chain 4:  Elapsed Time: 0.095 seconds (Warm-up)
+#> Chain 4:                0.096 seconds (Sampling)
+#> Chain 4:                0.191 seconds (Total)
 #> Chain 4: 
 si(stan_model, verbose = FALSE)
 #> Support Interval
 #> 
 #> Parameter   |    BF = 1 SI | Effects |   Component
 #> --------------------------------------------------
-#> (Intercept) | [0.48, 2.67] |   fixed | conditional
-#> group1      | [0.41, 2.79] |   fixed | conditional
+#> (Intercept) | [0.31, 2.68] |   fixed | conditional
+#> group1      | [0.42, 2.73] |   fixed | conditional
 si(stan_model, BF = 3, verbose = FALSE)
 #> Support Interval
 #> 
 #> Parameter   |    BF = 3 SI | Effects |   Component
 #> --------------------------------------------------
-#> (Intercept) | [0.80, 2.28] |   fixed | conditional
-#> group1      | [0.67, 2.44] |   fixed | conditional
+#> (Intercept) | [0.78, 2.27] |   fixed | conditional
+#> group1      | [0.74, 2.51] |   fixed | conditional
 
 # emmGrid objects
 # ---------------
@@ -391,7 +399,7 @@ si(group_diff, prior = stan_model, verbose = FALSE)
 #> 
 #> contrast        |      BF = 1 SI
 #> --------------------------------
-#> group1 - group2 | [-2.79, -0.42]
+#> group1 - group2 | [-2.76, -0.33]
 
 # brms models
 # -----------
@@ -413,7 +421,7 @@ si(brms_model, verbose = FALSE)
 #> 
 #> Parameter   |    BF = 1 SI | Effects |   Component
 #> --------------------------------------------------
-#> b_Intercept | [0.55, 2.47] |   fixed | conditional
-#> b_group1    | [0.69, 2.44] |   fixed | conditional
+#> b_Intercept | [0.61, 2.44] |   fixed | conditional
+#> b_group1    | [0.72, 2.60] |   fixed | conditional
 # }
 ```

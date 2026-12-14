@@ -11,7 +11,7 @@ causal mediation effects of multivariate response models."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -298,12 +298,12 @@ the frequentist framework.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Effect                 | Estimate |          95% ETI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Direct Effect (ADE)    |   -0.040 | [-0.123,  0.043]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME) |   -0.016 | [-0.041,  0.008]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mediator Effect        |   -0.240 | [-0.296, -0.186]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total Effect           |   -0.056 | [-0.143,  0.031]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Direct Effect (ADE)    |   -0.040 | [-0.126,  0.046]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME) |   -0.016 | [-0.040,  0.008]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mediator Effect        |   -0.240 | [-0.294, -0.187]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total Effect           |   -0.055 | [-0.144,  0.032]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">Proportion mediated: 28.55% [-187.80%, 244.91%]</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">Proportion mediated: 28.43% [-206.06%, 262.92%]</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">mediation</span><span class="op">(</span><span class="va">m3</span>, centrality <span class="op">=</span> <span class="st">"mean"</span>, ci <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Causal Mediation Analysis for Stan Model</span></span>
@@ -347,16 +347,16 @@ the frequentist framework.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Effect                           | Estimate |        95% ETI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Direct Effect (ADE)              |    0.200 | [0.029, 0.367]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME): m1       |    0.311 | [0.200, 0.450]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME): m2       |    0.168 | [0.089, 0.271]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME): m1 -&gt; m2 |    0.091 | [0.047, 0.153]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total Indirect Effect            |    0.576 | [0.415, 0.750]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mediator Effect: m1              |    0.664 | [0.503, 0.831]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mediator Effect: m2              |    0.438 | [0.278, 0.593]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total Effect                     |    0.774 | [0.571, 0.976]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Direct Effect (ADE)              |    0.197 | [0.028, 0.369]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME): m1       |    0.310 | [0.195, 0.445]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME): m2       |    0.170 | [0.090, 0.273]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Indirect Effect (ACME): m1 -&gt; m2 |    0.090 | [0.049, 0.153]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total Indirect Effect            |    0.575 | [0.409, 0.754]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mediator Effect: m1              |    0.663 | [0.504, 0.824]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mediator Effect: m2              |    0.440 | [0.292, 0.583]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Total Effect                     |    0.776 | [0.566, 0.979]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">Proportion mediated: 74.45% [55.14%, 93.76%]</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">Proportion mediated: 74.16% [55.06%, 93.25%]</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

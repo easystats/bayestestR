@@ -21,7 +21,10 @@ accessible [**here**](https://doi.org/10.3389/fpsyg.2019.02767).
 But, in case you don’t wish to read the full article, the following
 table summarizes the key takeaways!
 
-![](https://www.frontiersin.org/files/Articles/498833/fpsyg-10-02767-HTML/image_m/fpsyg-10-02767-t003.jpg)
+![Table summarizing key properties of Bayesian indices of effect
+existence and significance, such as the probability of direction, ROPE
+and Bayes factors, from Makowski et al.
+(2019).](https://www.frontiersin.org/files/Articles/498833/fpsyg-10-02767-HTML/image_m/fpsyg-10-02767-t003.jpg)
 
 ## Suggestions
 

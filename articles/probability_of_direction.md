@@ -60,9 +60,11 @@ commonly reported one) is equivalent through the formula: p\_{two-sided}
 **.05**, **.01** and **.001** would correspond approximately to a *pd*
 of **95%**, **97.5%**, **99.5%** and **99.95%** .
 
-![Correlation between the frequentist p-value and the probability of
-direction
-(pd)](probability_of_direction_files/figure-html/unnamed-chunk-2-1.png)
+![Scatter plot of the frequentist p-value (reversed axis) against the
+probability of direction in percent, colored by presence (green) or
+absence (red) of a true effect. Dashed lines mark pd = 95% at p = 0.1
+and pd = 97.5% at p =
+0.05.](probability_of_direction_files/figure-html/unnamed-chunk-2-1.png)
 
 Correlation between the frequentist p-value and the probability of
 direction (pd)
@@ -115,7 +117,10 @@ algorithm (see
 Let’s start by testing the proximity and similarity of the results
 obtained by different methods.
 
-![](probability_of_direction_files/figure-html/unnamed-chunk-3-1.png)
+![Three scatter plots side by side with regression lines, each
+correlating the directly computed probability of direction with the
+kernel, logspline or KernSmooth
+estimate.](probability_of_direction_files/figure-html/unnamed-chunk-3-1.png)
 
 All methods give are highly correlated and give very similar results.
 That means that the method choice is not a drastic game changer and
@@ -168,7 +173,10 @@ is from the reference one, the better.
 `  `[`theme_classic`](https://ggplot2.tidyverse.org/reference/ggtheme.html)`(``)`` ``+`\
 `  `[`xlab`](https://ggplot2.tidyverse.org/reference/labs.html)`(``"\nDistribution Size"``)`
 
-![](probability_of_direction_files/figure-html/unnamed-chunk-5-1.png)
+![Scatter plot of the difference between estimated and true probability
+of direction against distribution size, one color per method, with
+smoothed trend lines and a horizontal line at
+0.](probability_of_direction_files/figure-html/unnamed-chunk-5-1.png)
 
 The “Kernel” based density methods seems to consistently underestimate
 the *pd*. Interestingly, the “direct” method appears as being the more
