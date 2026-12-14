@@ -343,7 +343,7 @@ distribution using our old pal
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`performance`](https://easystats.github.io/performance/)`)`\
 \
-[`model_performance`](https://rdrr.io/pkg/performance/man/model_performance.html)`(``model``)`
+[`model_performance`](https://easystats.github.io/performance/reference/model_performance.html)`(``model``)`
 
     > # Indices of model performance
     > 

@@ -41,6 +41,8 @@ All package vignettes are available at
 
 - [Comparison of
   Point-Estimates](https://easystats.github.io/bayestestR/articles/web_only/indicesEstimationComparison.html)
+- [Sensitivity of Indices to the
+  Prior](https://easystats.github.io/bayestestR/articles/web_only/priorSensitivity.html)
 - [Indices of Effect Existence and Significance in the Bayesian
   Framework](https://www.frontiersin.org/articles/10.3389/fpsyg.2019.02767/full)
 - [Mediation Analysis using Bayesian Regression
