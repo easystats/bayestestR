@@ -359,6 +359,9 @@ p_direction.blrm <- p_direction.bcplm
 #' @export
 p_direction.bayesQR <- p_direction.bcplm
 
+#' @export
+p_direction.inla <- p_direction.bcplm
+
 
 #' @export
 p_direction.bamlss <- function(x,
