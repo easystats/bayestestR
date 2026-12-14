@@ -278,8 +278,8 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 3.7e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.37 seconds.
+#> Chain 1: Gradient evaluation took 2.9e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.29 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -296,9 +296,9 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.095 seconds (Warm-up)
-#> Chain 1:                0.058 seconds (Sampling)
-#> Chain 1:                0.153 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.129 seconds (Warm-up)
+#> Chain 1:                0.078 seconds (Sampling)
+#> Chain 1:                0.207 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 2).
@@ -321,9 +321,9 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.105 seconds (Warm-up)
-#> Chain 2:                0.078 seconds (Sampling)
-#> Chain 2:                0.183 seconds (Total)
+#> Chain 2:  Elapsed Time: 0.142 seconds (Warm-up)
+#> Chain 2:                0.105 seconds (Sampling)
+#> Chain 2:                0.247 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 3).
@@ -346,9 +346,9 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.102 seconds (Warm-up)
-#> Chain 3:                0.083 seconds (Sampling)
-#> Chain 3:                0.185 seconds (Total)
+#> Chain 3:  Elapsed Time: 0.138 seconds (Warm-up)
+#> Chain 3:                0.113 seconds (Sampling)
+#> Chain 3:                0.251 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 4).
@@ -371,9 +371,9 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.095 seconds (Warm-up)
-#> Chain 4:                0.096 seconds (Sampling)
-#> Chain 4:                0.191 seconds (Total)
+#> Chain 4:  Elapsed Time: 0.129 seconds (Warm-up)
+#> Chain 4:                0.132 seconds (Sampling)
+#> Chain 4:                0.261 seconds (Total)
 #> Chain 4: 
 si(stan_model, verbose = FALSE)
 #> Support Interval
