@@ -100,6 +100,10 @@ distribution of the effect. For example, we can report the median, the [95% Cred
 or [other indices](https://easystats.github.io/bayestestR/articles/guidelines.html).
 
 ```{r echo=FALSE, fig.cap="Accurate depiction of a regular Bayesian user estimating a credible interval.", fig.align='center', out.width="50%"}
+#| fig.alt: >-
+#|   Photograph of a shirtless martial artist in orange trousers performing a
+#|   side split in front of a waterfall. An orange to yellow ribbon is
+#|   stretched between his hands.
 knitr::include_graphics("../man/figures/bayesianMaster.jpg")
 ```
 

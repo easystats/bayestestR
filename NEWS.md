@@ -18,6 +18,16 @@
 
 ## Changes
 
+* Support for `inla` models (*INLA*), based on the posterior draws of
+  `insight::get_parameters()`. `describe_posterior()`, `p_direction()`,
+  `hdi()`, `eti()`, `ci()`, `bci()`, `point_estimate()`, `map_estimate()`,
+  `rope()`, `p_rope()`, `p_map()`, `equivalence_test()`, `p_significance()`,
+  `estimate_density()`, `describe_prior()` and `simulate_prior()` have `inla`
+  methods. `bayesfactor_parameters()`, `bayesfactor_restricted()` and `si()`
+  simulate prior draws from the normal priors of the model and drop
+  parameters with flat priors with a message.
+  This needs an *insight* version with `inla` support (#457).
+
 * New vignette "Using bayestestR with Non-Bayesian Draws". It shows `eti()`,
   `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws
   and simulated draws (#316).
@@ -25,6 +35,9 @@
 * New web-only article "Sensitivity of Indices to the Prior". It shows with a
   closed-form normal model how the prior location and scale change `pd`, the
   percentage in the ROPE and the Bayes factor (#437).
+
+* New function `p_wald()`, the posterior-based Wald-type statistic of Liu et al.
+  (2022) to test point null values of one or several parameters (#360).
 
 * The package license changed from GPL-3 to MIT (#368).
 
@@ -72,6 +85,14 @@
   response in a `Response` column of one table. Before, the output was split
   into one table per response: the first table had the response in parentheses
   after its caption, and the other tables were titled "Fixed effects".
+
+* `hdi()`, `eti()`, `bci()`, `ci()`, `rope()`, `equivalence_test()`,
+  `estimate_density()` and `describe_posterior()` pooled all columns of a
+  matrix of posterior draws into one distribution. `describe_posterior()`
+  returned a table that mixed rows of different parameters. Matrices are now
+  handled like data frames, with one result per column. `p_direction()`,
+  `p_map()`, `p_significance()` and `map_estimate()` also treat matrices like
+  data frames, so their parameter names are the column names.
 
 * `overlap()` extended each density estimate beyond its own range as a
   constant, so samples with different ranges got an inflated overlap that
