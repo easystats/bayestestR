@@ -1,7 +1,7 @@
 Type: Package
 Package: bayestestR
 Title: Understand and Describe Bayesian Models and Posterior Distributions
-Version: 0.20.0.18
+Version: 0.20.0.23
 Authors@R:
     c(person(given = "Dominique",
              family = "Makowski",
@@ -136,3 +136,4 @@ Config/rcmdcheck/ignore-inconsequential-notes: true
 Config/Needs/website: easystats/easystatstemplate
 Config/Needs/check: stan-dev/cmdstanr
 Config/roxygen2/version: 8.1.0
+Remotes: easystats/insight, easystats/parameters
