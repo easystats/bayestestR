@@ -615,7 +615,7 @@ test_that("describe_posterior: BayesFactor", {
     ),
     tolerance = 0.1,
     ignore_attr = TRUE
-  ))
+  ), regexp = "good default")
 
   set.seed(123)
   expect_warning(expect_equal(
@@ -753,7 +753,7 @@ test_that("describe_posterior: BayesFactor", {
     ),
     tolerance = 0.1,
     ignore_attr = TRUE
-  ))
+  ), regexp = "good default")
 
   skip_on_os("linux")
 
