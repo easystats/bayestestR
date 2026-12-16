@@ -172,6 +172,13 @@ to match the \code{posterior}-type input:
 \itemize{
 \item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
+\item For \code{brmsfit} models fitted with \code{sample_prior = "yes"}, \code{use_prior_draws = TRUE}
+takes the prior draws from the model (the \verb{prior_*} columns). A parameter
+\code{b_x} uses \code{prior_b_x} if it exists, otherwise the shared prior \code{prior_b}
+(similarly for \verb{sd_*}, \verb{cor_*}, \code{b_Intercept}, and \code{sigma}). Parameters that
+share a prior column get an independently shuffled copy of its draws.
+Parameters with a flat prior have no prior draws, so the function falls back
+to \code{\link[=unupdate]{unupdate()}}, which fails for flat priors.
 }
 \item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model
 (See \code{\link[=unupdate]{unupdate()}}).
