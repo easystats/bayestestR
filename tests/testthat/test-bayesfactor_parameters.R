@@ -128,7 +128,7 @@ test_that("brms prior draws are matched to parameters", {
   model <- structure(list(draws = draws), class = "fake_brms")
   post <- draws[c("b_Intercept", "b_x", "b_z", "sigma", "sd_g__Intercept")]
   out <- bayestestR:::.brms_prior_draws(model, post)
-  expect_identical(names(out), names(post))
+  expect_named(out, names(post))
   expect_identical(out$b_Intercept, draws$prior_Intercept)
   expect_identical(out$b_x, draws$prior_b)
   expect_identical(out$sigma, draws$prior_sigma)
