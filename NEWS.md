@@ -28,6 +28,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `estimate_density()` with the default kernel method, and the functions that
+  use it (such as `map_estimate()`, `p_map()` and `describe_posterior()`), are
+  faster for long posteriors. `density()` no longer deparses the posterior
+  samples.
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
