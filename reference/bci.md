@@ -172,6 +172,12 @@ estimation (see
 [here](https://easystats.github.io/bayestestR/articles/credible_interval.html)
 for a discussion about the differences between these two values).
 
+For `density` objects (see
+[`stats::density()`](https://rdrr.io/r/stats/density.html)), the
+interval is computed from the density grid. It is the shortest
+continuous interval that contains the proportion `ci` of the density
+mass on the grid.
+
 ## Draws-only approximation
 
 Classical bootstrap BCa intervals use the original estimate (`t0`) for

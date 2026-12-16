@@ -47,7 +47,7 @@ For more info, see the Bayes factors vignette."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -381,11 +381,6 @@ implemented in the
 to match the <code>posterior</code>-type input:</p><ul><li><p><strong>A numeric vector</strong> - <code>prior</code> should also be a <em>numeric vector</em>, representing the prior-distribution</p></li>
 <li><p><strong>A data frame</strong> - <code>prior</code> should also be a <em>data frame</em>, representing the prior-estimates, in matching column order.</p><ul><li><p>If <code>rvar_col</code> is specified, <code>prior</code> should be <em>the name of an <code>rvar</code> column</em> that represents the prior-estimates.</p></li>
 </ul></li>
-<li><p><strong>INLA models (<code>inla</code>)</strong> - If <code>prior</code> is <code>NULL</code>, the priors are simulated
-from the normal priors that <code><a href="https://easystats.github.io/insight/reference/get_priors.html" class="external-link">insight::get_priors()</a></code> returns, with the same
-number of draws as the posterior. Parameters with a flat (improper) prior,
-such as the default intercept of INLA, are dropped with a message, because
-Bayes factors are not defined for them.</p></li>
 <li><p><strong>Supported Bayesian model (<code>stanreg</code>, <code>brmsfit</code>, etc.)</strong></p><ul><li><p><code>prior</code> should be <em>a model an equivalent model with MCMC samples from the priors <strong>only</strong></em>. See <code><a href="unupdate.html">unupdate()</a></code>.</p></li>
 <li><p>If <code>prior</code> is set to <code>NULL</code>, <code><a href="unupdate.html">unupdate()</a></code> is called internally (not supported for <code>brmsfit_multiple</code> model).</p></li>
 </ul></li>

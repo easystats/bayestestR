@@ -285,14 +285,6 @@ to match the `posterior`-type input:
   - If `rvar_col` is specified, `prior` should be *the name of an `rvar`
     column* that represents the prior-estimates.
 
-- **INLA models (`inla`)** - If `prior` is `NULL`, the priors are
-  simulated from the normal priors that
-  [`insight::get_priors()`](https://easystats.github.io/insight/reference/get_priors.html)
-  returns, with the same number of draws as the posterior. Parameters
-  with a flat (improper) prior, such as the default intercept of INLA,
-  are dropped with a message, because Bayes factors are not defined for
-  them.
-
 - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 
   - `prior` should be *a model an equivalent model with MCMC samples

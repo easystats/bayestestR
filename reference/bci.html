@@ -9,7 +9,7 @@ distributions."><meta property="og:image" content="https://easystats.github.io/b
 
     <a class="navbar-brand me-2" href="../index.html">bayestestR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -220,6 +220,9 @@ the resulting HDI.</p>
 are two reasonable ranges to characterize the uncertainty related to the
 estimation (see <a href="https://easystats.github.io/bayestestR/articles/credible_interval.html">here</a>
 for a discussion about the differences between these two values).</p>
+<p>For <code>density</code> objects (see <code><a href="https://rdrr.io/r/stats/density.html" class="external-link">stats::density()</a></code>), the interval is
+computed from the density grid. It is the shortest continuous interval
+that contains the proportion <code>ci</code> of the density mass on the grid.</p>
     </div>
     <div class="section level2">
     <h2 id="draws-only-approximation">Draws-only approximation<a class="anchor" aria-label="anchor" href="#draws-only-approximation"></a></h2>
