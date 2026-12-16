@@ -28,6 +28,12 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `hdi()` gains a `continuous` argument for numeric vectors and data frames.
+  `continuous = FALSE` returns the highest density region of a kernel density
+  estimate. For multimodal distributions, it returns several intervals per `ci`
+  value, one per row. The default `continuous = TRUE` keeps the current
+  result (#719).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
