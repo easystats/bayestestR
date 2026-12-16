@@ -62,6 +62,7 @@ reference:
       - display.describe_posterior
       - mediation
       - convert_bayesian_as_frequentist
+      - convert_frequentist_as_bayesian
       - contr.equalprior_pairs
       - as.numeric.p_direction
       - as.data.frame.density

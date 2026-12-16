@@ -28,6 +28,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* New function `convert_frequentist_as_bayesian()` (alias
+  `frequentist_as_bayesian()`) refits a frequentist model with *rstanarm* or
+  *brms*. It is the counterpart of `convert_bayesian_as_frequentist()` (#684).
+
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
 * `diagnostic_draws()` now supports `CmdStanMCMC` models (#762).
