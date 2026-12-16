@@ -64,7 +64,12 @@ test_that("bayesfactor_parameters RSTANARM", {
 
   set.seed(333)
   fit_p <- unupdate(fit, verbose = FALSE)
-  expect_warning(BF2 <- bayesfactor_parameters(fit, fit_p), regexp = "Bayes factors")
+  expect_warning(
+    {
+      BF2 <- bayesfactor_parameters(fit, fit_p)
+    },
+    regexp = "Bayes factors"
+  )
 
   set.seed(333)
   BF1 <- bayesfactor_parameters(fit, verbose = FALSE)
