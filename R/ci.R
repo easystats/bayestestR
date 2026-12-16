@@ -67,6 +67,10 @@
 #' ci(model, method = "HDI")
 #' @export
 ci <- function(x, ...) {
+  # emmGrid and marginaleffects objects use `ci = NULL` as "default level"
+  if (!inherits(x, c("emmGrid", "emm_list", "slopes", "comparisons", "predictions"))) {
+    .check_ci_not_null("ci", ...)
+  }
   UseMethod("ci")
 }
 

@@ -241,3 +241,16 @@
 
   insight::format_error("The `rvar_col` argument must be a single, valid column name.")
 }
+
+# For functions where the interval is the result (or required for the result),
+# `ci = NULL` cannot skip the computation. Fail early with a clear message.
+.check_ci_not_null <- function(fun, ...) {
+  dots <- list(...)
+  if ("ci" %in% names(dots) && is.null(dots[["ci"]])) {
+    insight::format_error(sprintf(
+      "`ci = NULL` is not supported by `%s()`. Use a numeric `ci` level, e.g., `ci = 0.95`.",
+      fun
+    ))
+  }
+  invisible(TRUE)
+}
