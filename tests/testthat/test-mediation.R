@@ -42,7 +42,7 @@ test_that("mediation, brms responses keep transformations, not addition terms", 
   )
   out <- .mediation_response(m)
   expect_identical(unname(out), c("log(m_pos)", "y"))
-  expect_identical(names(out), names(insight::find_formula(m)))
+  expect_named(out, names(insight::find_formula(m)))
 })
 
 
@@ -58,7 +58,7 @@ test_that("mediation, binary mediators do not suggest rescaling", {
   names(dimnames(model$fit)) <- c("draws", "parameters")
   local_mocked_bindings(get_parameters = function(...) params, .package = "insight")
 
-  expect_no_message(out <- mediation(model))
+  out <- expect_no_message(mediation(model))
   expect_equal(out$Estimate[1:4], c(0.45, 0.4, 2, 0.85))
 })
 
@@ -91,13 +91,13 @@ test_that("mediation, proportion mediated is not bounded to 0-100% (#690)", {
   local_mocked_bindings(get_parameters = function(...) params, .package = "insight")
 
   out <- mediation(model)
-  expect_equal(out$Estimate[nrow(out)], 2)
+  expect_identical(out$Estimate[nrow(out)], 2)
 
   # indirect effect 0.5, direct effect -1, total effect -0.5
   params <- data.frame(b_am_hp = c(1, 1, 1), b_mpg_am = c(0.5, 0.5, 0.5), b_mpg_hp = c(-1, -1, -1))
   local_mocked_bindings(get_parameters = function(...) params, .package = "insight")
   out <- mediation(model)
-  expect_equal(out$Estimate[nrow(out)], -1)
+  expect_identical(out$Estimate[nrow(out)], -1)
   expect_message(
     utils::capture.output(print(out)),
     "opposite directions",
@@ -365,7 +365,7 @@ test_that("mediation, input errors for brms models", {
 
 test_that("mediation, stanmvreg with two equations", {
   skip_if_not_installed("rstanarm")
-  d_grp <- transform(d, grp = factor(rep(1:10, length.out = n)))
+  d_grp <- transform(d, grp = factor(rep_len(1:10, n)))
   m <- skip_if_fit_failed(rstanarm::stan_mvmer(
     list(m_a ~ x + (1 | grp), y ~ x + m_a + (1 | grp)),
     data = d_grp,
