@@ -930,7 +930,7 @@ test_that("describe_posterior - correct CI column order for emmeans and pd-test"
 })
 
 
-test_that("print shows several responses in one table", {
+multiple_response_print_fixture <- function() {
   set.seed(123)
   x <- data.frame(
     b_mu4_Intercept = rnorm(500, -11),
@@ -947,9 +947,13 @@ test_that("print shows several responses in one table", {
     stringsAsFactors = FALSE
   )
   class(cp) <- c("clean_parameters", "data.frame")
+  list(draws = x, clean_parameters = cp)
+}
 
-  out <- describe_posterior(x, test = "pd", verbose = FALSE)
-  attr(out, "clean_parameters") <- cp
+test_that("print shows several responses in one table", {
+  fixture <- multiple_response_print_fixture()
+  out <- describe_posterior(fixture$draws, test = "pd", verbose = FALSE)
+  attr(out, "clean_parameters") <- fixture$clean_parameters
   printed <- capture.output(print(out))
   expect_identical(
     sum(grepl("Summary of Posterior Distribution", printed, fixed = TRUE)),
@@ -959,11 +963,15 @@ test_that("print shows several responses in one table", {
   expect_false(any(grepl("(4)", printed, fixed = TRUE)))
   expect_true(any(grepl("| Response |", printed, fixed = TRUE)))
   expect_identical(sum(grepl("^(\\(Intercept\\)|mpg) ", printed)), 4L)
+})
 
-  # the same for Bayes factors
-  prior <- as.data.frame(lapply(x, function(i) rnorm(500, 0, 5)))
-  out <- bayesfactor_parameters(x, prior, verbose = FALSE)
-  attr(out, "clean_parameters") <- cp
+test_that("Bayes factor print shows several responses in one table", {
+  skip_if_not_installed("logspline")
+
+  fixture <- multiple_response_print_fixture()
+  prior <- as.data.frame(lapply(fixture$draws, function(i) rnorm(500, 0, 5)))
+  out <- bayesfactor_parameters(fixture$draws, prior, verbose = FALSE)
+  attr(out, "clean_parameters") <- fixture$clean_parameters
   printed <- capture.output(print(out))
   expect_identical(sum(grepl("Bayes Factor", printed, fixed = TRUE)), 1L)
   expect_false(any(grepl("Fixed effects", printed, fixed = TRUE)))
