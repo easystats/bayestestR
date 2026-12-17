@@ -65,7 +65,7 @@ test_that("mediation, binary mediators do not suggest rescaling", {
 
 test_that("mediation, mo() mediator stops without fitting a model (#576)", {
   model <- brms::brm(
-    bf(mo_m ~ x, family = cumulative()) + bf(y ~ x + mo(mo_m)) + set_rescor(FALSE),
+    brms::bf(mo_m ~ x, family = cumulative()) + brms::bf(y ~ x + mo(mo_m)) + set_rescor(FALSE),
     data = d,
     empty = TRUE
   )
@@ -80,7 +80,7 @@ test_that("mediation, mo() mediator stops without fitting a model (#576)", {
 
 test_that("mediation, proportion mediated is not bounded to 0-100% (#690)", {
   model <- brms::brm(
-    bf(am ~ hp, family = bernoulli()) + bf(mpg ~ am + hp) + set_rescor(FALSE),
+    brms::bf(am ~ hp, family = bernoulli()) + brms::bf(mpg ~ am + hp) + set_rescor(FALSE),
     data = mtcars,
     empty = TRUE
   )
