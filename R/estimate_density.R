@@ -558,6 +558,9 @@ estimate_density.bcplm <- estimate_density.mcmc
 estimate_density.BGGM <- estimate_density.mcmc
 
 #' @export
+estimate_density.inla <- estimate_density.mcmc
+
+#' @export
 estimate_density.mcmc.list <- estimate_density.mcmc
 
 
