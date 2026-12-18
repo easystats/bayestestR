@@ -548,6 +548,31 @@ equivalence_test.mcmc.list <- equivalence_test.bcplm
 #' @export
 equivalence_test.bayesQR <- equivalence_test.bcplm
 
+#' @export
+equivalence_test.inla <- function(
+  x,
+  range = "default",
+  ci = 0.95,
+  ci_method = "ETI",
+  verbose = TRUE,
+  ...
+) {
+  # the default range depends on the model (response SD or link function)
+  if (all(range == "default")) {
+    range <- rope_range(x, verbose = verbose)
+  }
+  out <- equivalence_test(
+    insight::get_parameters(x, verbose = verbose),
+    range = range,
+    ci = ci,
+    ci_method = ci_method,
+    verbose = verbose,
+    ...
+  )
+  attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  out
+}
+
 
 #' @export
 equivalence_test.bamlss <- function(

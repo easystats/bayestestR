@@ -217,6 +217,10 @@ point_estimate.BGGM <- point_estimate.bcplm
 
 
 #' @export
+point_estimate.inla <- point_estimate.bcplm
+
+
+#' @export
 point_estimate.bamlss <- function(x,
                                   centrality = "all",
                                   dispersion = FALSE,

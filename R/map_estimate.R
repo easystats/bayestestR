@@ -107,6 +107,9 @@ map_estimate.mcmc <- map_estimate.bayesQR
 map_estimate.bamlss <- map_estimate.bayesQR
 
 #' @export
+map_estimate.inla <- map_estimate.bayesQR
+
+#' @export
 map_estimate.bcplm <- map_estimate.bayesQR
 
 #' @export
