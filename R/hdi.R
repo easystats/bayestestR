@@ -363,6 +363,9 @@ hdi.mcmc.list <- hdi.bcplm
 #' @export
 hdi.BGGM <- hdi.bcplm
 
+#' @export
+hdi.inla <- hdi.bcplm
+
 
 #' @export
 hdi.sim.merMod <- function(

@@ -105,6 +105,9 @@ navbar:
           href: articles/web_only/indicesEstimationComparison.html
         - text: "Analyzing an A/B Test"
           href: articles/web_only/abTest.html
+
+        - text: "Sensitivity of Indices to the Prior"
+          href: articles/web_only/priorSensitivity.html
         - text: "Comparison of Indices of Effect Existence"
           href: https://www.frontiersin.org/articles/10.3389/fpsyg.2019.02767/full
         - text: "Mediation Analysis: Direct and Indirect Effects"

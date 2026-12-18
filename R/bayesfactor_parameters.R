@@ -383,6 +383,37 @@ bayesfactor_parameters.blavaan <- function(
 }
 
 
+#' @rdname bayesfactor_parameters
+#' @param iterations Number of posterior draws for models of class `inla`. The
+#'   same number of draws is simulated from the priors.
+#' @export
+bayesfactor_parameters.inla <- function(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  iterations = 40000,
+  ...,
+  verbose = TRUE
+) {
+  samps <- .clean_priors_and_posteriors(
+    posterior,
+    prior,
+    iterations = iterations,
+    verbose = verbose
+  )
+
+  bayesfactor_parameters.data.frame(
+    posterior = samps$posterior,
+    prior = samps$prior,
+    direction = direction,
+    null = null,
+    verbose = verbose,
+    ...
+  )
+}
+
+
 #' @export
 bayesfactor_parameters.emmGrid <- function(
   posterior,
