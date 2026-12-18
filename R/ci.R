@@ -407,4 +407,13 @@ ci.mcmc.list <- ci.bcplm
 ci.BGGM <- ci.bcplm
 
 #' @export
+ci.inla <- function(x, ci = 0.95, method = "ETI", verbose = TRUE, BF = 1, ...) {
+  # support intervals need the priors of the model
+  if (tolower(method) == "si") {
+    return(si(x, BF = BF, verbose = verbose, ...))
+  }
+  ci(insight::get_parameters(x), ci = ci, method = method, verbose = verbose, ...)
+}
+
+#' @export
 ci.get_predicted <- ci.data.frame

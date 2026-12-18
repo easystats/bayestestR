@@ -9,6 +9,7 @@
 \alias{bf_rope}
 \alias{bayesfactor_parameters.numeric}
 \alias{bayesfactor_parameters.stanreg}
+\alias{bayesfactor_parameters.inla}
 \alias{bayesfactor_parameters.data.frame}
 \title{Bayes Factors (BF) for a Single Parameter}
 \usage{
@@ -84,6 +85,16 @@ bf_rope(
   effects = "fixed",
   component = "conditional",
   parameters = NULL,
+  ...,
+  verbose = TRUE
+)
+
+\method{bayesfactor_parameters}{inla}(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  iterations = 40000,
   ...,
   verbose = TRUE
 )
@@ -168,6 +179,9 @@ that should be returned. Meta-parameters (like \code{lp__} or \code{prior_}) are
 filtered by default, so only parameters that typically appear in the
 \code{summary()} are returned. Use \code{parameters} to select specific parameters
 for the output.}
+
+\item{iterations}{Number of posterior draws for models of class \code{inla}. The
+same number of draws is simulated from the priors.}
 
 \item{rvar_col}{A single character - the name of an \code{rvar} column in the data
 frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}

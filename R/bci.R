@@ -147,6 +147,9 @@ bci.mcmc.list <- bci.bcplm
 #' @export
 bci.BGGM <- bci.bcplm
 
+#' @export
+bci.inla <- bci.bcplm
+
 
 #' @export
 bci.sim.merMod <- function(x,
