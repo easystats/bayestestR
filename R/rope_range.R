@@ -100,7 +100,9 @@ rope_range.default <- function(x, method = "default", verbose = TRUE, ...) {
 
   if (insight::is_multivariate(x)) {
     ret <- Map(
-      function(i, j, ...) .rope_range(x, i, j, method = method), information, response, response_transform, verbose
+      function(i, j, ...) .rope_range(x, i, j, response_transform, verbose, method),
+      information,
+      response
     )
   } else {
     ret <- .rope_range(x, information, response, response_transform, verbose, method)
@@ -134,15 +136,19 @@ rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
   sigmas <- vapply(summary(x), function(i) i$sigma, numeric(1))
   lapply(seq_along(response), function(i) {
     .rope_range(
-      x, information, response[[i]],
-      response_transform = NULL, verbose, method, sigma = sigmas[i]
+      x,
+      information,
+      response[[i]],
+      response_transform = NULL,
+      verbose,
+      method,
+      sigma = sigmas[i]
     )
   })
 }
 
 
 # helper ------------------
-
 
 # get the response on the scale it enters the model, i.e. with functions in the
 # formula applied (like `scale(y)` or `sqrt(y)`), so that the SD of the response
@@ -207,15 +213,19 @@ rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
 }
 
 
-.rope_range <- function(x,
-                        information = NULL,
-                        response = NULL,
-                        response_transform = NULL,
-                        verbose = TRUE,
-                        method = "default",
-                        sigma = NULL) {
+.rope_range <- function(
+  x,
+  information = NULL,
+  response = NULL,
+  response_transform = NULL,
+  verbose = TRUE,
+  method = "default",
+  sigma = NULL
+) {
   negligible_value <- tryCatch(
-    if (!is.null(response_transform) && all(grepl("log", response_transform, fixed = TRUE))) {
+    if (
+      !is.null(response_transform) && all(grepl("log", response_transform, fixed = TRUE))
+    ) {
       # for log-transform, we assume that a 1% change represents the ROPE adequately
       # see https://github.com/easystats/bayestestR/issues/487
       0.01
@@ -251,8 +261,11 @@ rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
     } else if (information$is_exponential) {
       # Gamma models
       sig <- insight::get_sigma(x, no_recursion = TRUE)
-      if (is.null(sig) || length(sig) == 0 || is.na(sig)) stop(call. = FALSE)
-      switch(information$link_function,
+      if (is.null(sig) || length(sig) == 0 || is.na(sig)) {
+        stop(call. = FALSE)
+      }
+      switch(
+        information$link_function,
         inverse = ,
         identity = stats::family(x)$variance(sig),
         log = 0.1 * log1p(1 / sig^-2)
@@ -264,7 +277,9 @@ rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
     } else if (information$is_count) {
       # Not sure about this
       sig <- insight::get_sigma(x, no_recursion = TRUE)
-      if (is.null(sig) || length(sig) == 0 || is.na(sig)) stop(call. = FALSE)
+      if (is.null(sig) || length(sig) == 0 || is.na(sig)) {
+        stop(call. = FALSE)
+      }
       0.1 * sig
     } else {
       # Default
@@ -272,7 +287,9 @@ rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
     },
     error = function(e) {
       if (isTRUE(verbose)) {
-        insight::format_warning("Could not estimate a good default ROPE range. Using 'c(-0.1, 0.1)'.")
+        insight::format_warning(
+          "Could not estimate a good default ROPE range. Using 'c(-0.1, 0.1)'."
+        )
       }
       0.1
     }
