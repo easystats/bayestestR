@@ -99,10 +99,15 @@ rope_range.default <- function(x, method = "default", verbose = TRUE, ...) {
   information <- insight::model_info(x, verbose = FALSE)
 
   if (insight::is_multivariate(x)) {
+    sigmas <- list(NULL)
+    if (method == "conditional") {
+      sigmas <- lapply(names(information), function(i) .sigma_of_response(x, i))
+    }
     ret <- Map(
-      function(i, j, ...) .rope_range(x, i, j, response_transform, verbose, method),
+      function(i, j, s) .rope_range(x, i, j, response_transform, verbose, method, sigma = s),
       information,
-      response
+      response,
+      sigmas
     )
   } else {
     ret <- .rope_range(x, information, response, response_transform, verbose, method)
@@ -149,6 +154,19 @@ rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
 
 
 # helper ------------------
+
+# posterior mean of the residual SD of one response of a multivariate brms
+# model. brms drops "." and "_" from response names in variable names.
+.sigma_of_response <- function(x, response) {
+  if (!inherits(x, "brmsfit")) {
+    return(NULL)
+  }
+  draws <- .safe(as.data.frame(x, variable = paste0("sigma_", gsub("[._]", "", response))))
+  if (is.null(draws) || !ncol(draws)) {
+    return(NULL)
+  }
+  mean(draws[[1]])
+}
 
 # get the response on the scale it enters the model, i.e. with functions in the
 # formula applied (like `scale(y)` or `sqrt(y)`), so that the SD of the response

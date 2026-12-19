@@ -160,3 +160,31 @@ test_that("rope_range, method conditional", {
     tolerance = 1e-4
   )
 })
+
+test_that("rope_range (multivariate brms, conditional)", {
+  skip_on_cran()
+  skip_if_not_or_load_if_installed("brms")
+
+  set.seed(123)
+  model <- skip_if_fit_failed(
+    brms::brm(
+      brms::bf(mpg ~ wt + gear) + brms::bf(disp ~ wt + gear) + brms::set_rescor(FALSE),
+      data = mtcars,
+      iter = 300,
+      chains = 1,
+      refresh = 0
+    )
+  )
+
+  # each response uses its own residual SD
+  expect_no_warning(out <- rope_range(model, method = "conditional"))
+  sigmas <- vapply(
+    c("mpg", "disp"),
+    function(i) mean(as.data.frame(model, variable = paste0("sigma_", i))[[1]]),
+    numeric(1)
+  )
+  expect_equal(out$mpg, c(-0.1, 0.1) * sigmas[["mpg"]], tolerance = 1e-6)
+  expect_equal(out$disp, c(-0.1, 0.1) * sigmas[["disp"]], tolerance = 1e-6)
+  # the default is based on the SD of the response
+  expect_equal(rope_range(model)$mpg, c(-0.1, 0.1) * sd(mtcars$mpg), tolerance = 1e-6)
+})
