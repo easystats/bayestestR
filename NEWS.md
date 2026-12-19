@@ -19,6 +19,11 @@
   `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws
   and simulated draws (#316).
 
+* `rope_range()` gains the argument `method`. For models with an identity link,
+  `method = "conditional"` uses the residual standard deviation `sigma(model)`
+  instead of the standard deviation of the response. The default is unchanged
+  (#364).
+
 * New web-only article "Sensitivity of Indices to the Prior". It shows with a
   closed-form normal model how the prior location and scale change `pd`, the
   percentage in the ROPE and the Bayes factor (#437).
