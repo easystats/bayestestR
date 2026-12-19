@@ -93,7 +93,7 @@ prior <- data.frame(difference = runif(n_draws) - runif(n_draws))
 bayesfactor_parameters(posterior["difference"], prior, null = 0)
 ```
 
-A Bayes factor above 1 favors a difference, and a Bayes factor below 1 favors no difference. The Bayes factor depends on the prior. See the article on the sensitivity of indices to the prior and report the prior with the result.
+A Bayes factor above 1 favors a difference, and a Bayes factor below 1 favors no difference. The Bayes factor depends on the prior. See [the article on the sensitivity of indices to the prior](priorSensitivity.html) and report the prior with the result.
 
 # Notes
 
