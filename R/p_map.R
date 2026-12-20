@@ -252,6 +252,18 @@ p_map.mcmc.list <- p_map.mcmc
 #' @export
 p_map.BGGM <- p_map.mcmc
 
+#' @export
+p_map.inla <- function(x,
+                       null = 0,
+                       precision = 2^10,
+                       method = "kernel",
+                       ...) {
+  d <- insight::get_parameters(x)
+  out <- p_map(d, null = null, precision = precision, method = method, ...)
+  attr(out, "data") <- d
+  out
+}
+
 
 #' @export
 p_map.bamlss <- function(x,
