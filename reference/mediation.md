@@ -241,6 +241,10 @@ mediation(m2, centrality = "mean", ci = 0.95)
 #> 
 #> Proportion mediated: 28.43% [-206.06%, 262.92%]
 #> 
+#> 
+#> The proportion mediated or its interval lies outside 0% to 100%. This
+#>   occurs when direct and indirect effects have opposite signs or when
+#>   uncertainty is high. The proportion mediated may not be meaningful.
 mediation(m3, centrality = "mean", ci = 0.95)
 #> # Causal Mediation Analysis for Stan Model
 #> 
@@ -257,6 +261,10 @@ mediation(m3, centrality = "mean", ci = 0.95)
 #> 
 #> Proportion mediated: 30.30% [-216.03%, 276.63%]
 #> 
+#> 
+#> The proportion mediated or its interval lies outside 0% to 100%. This
+#>   occurs when direct and indirect effects have opposite signs or when
+#>   uncertainty is high. The proportion mediated may not be meaningful.
 # }
 # \donttest{
 library(brms)

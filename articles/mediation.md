@@ -82,6 +82,10 @@ The simplest call just needs the model-object.
 `#> Total Effect           |   -0.055 | [-0.145,  0.034]`\
 `#> `\
 `#> Proportion mediated: 28.14% [-181.46%, 237.75%]`\
+`#> `\
+`#> The proportion mediated or its interval lies outside 0% to 100%. This`\
+`#>   occurs when direct and indirect effects have opposite signs or when`\
+`#>   uncertainty is high. The proportion mediated may not be meaningful.`\
 \
 `# for rstanarm`\
 [`mediation`](https://easystats.github.io/bayestestR/reference/mediation.md)`(``m3``)`\
@@ -98,7 +102,11 @@ The simplest call just needs the model-object.
 `#> Mediator Effect        |   -0.241 | [-0.296, -0.187]`\
 `#> Total Effect           |   -0.057 | [-0.151,  0.033]`\
 `#> `\
-`#> Proportion mediated: 30.59% [-221.09%, 282.26%]`
+`#> Proportion mediated: 30.59% [-221.09%, 282.26%]`\
+`#> `\
+`#> The proportion mediated or its interval lies outside 0% to 100%. This`\
+`#>   occurs when direct and indirect effects have opposite signs or when`\
+`#>   uncertainty is high. The proportion mediated may not be meaningful.`
 
 Typically,
 [`mediation()`](https://easystats.github.io/bayestestR/reference/mediation.md)
@@ -185,7 +193,11 @@ print more digits.
 `#> Mediator Effect        |  -0.2401 | [-0.2944, -0.1846]`\
 `#> Total Effect           |  -0.0553 | [-0.1454,  0.0341]`\
 `#> `\
-`#> Proportion mediated: 28.60% [-181.01%, 238.20%]`
+`#> Proportion mediated: 28.60% [-181.01%, 238.20%]`\
+`#> `\
+`#> The proportion mediated or its interval lies outside 0% to 100%. This`\
+`#>   occurs when direct and indirect effects have opposite signs or when`\
+`#>   uncertainty is high. The proportion mediated may not be meaningful.`
 
 As you can see, the results are similar to what the *mediation* package
 produces for non-Bayesian models.
