@@ -28,6 +28,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `estimate_density()` with the default kernel method, and the functions that
+  use it (such as `map_estimate()`, `p_map()` and `describe_posterior()`), are
+  faster for long posteriors. `density()` no longer deparses the posterior
+  samples.
+
 * `hdi()`, `eti()`, `bci()`, `ci()`, `si()`, `rope()`, `equivalence_test()` and
   `sexit()` now stop with an informative error for `ci = NULL`, instead of
   failing with an obscure message. `describe_posterior(ci = NULL)` continues
