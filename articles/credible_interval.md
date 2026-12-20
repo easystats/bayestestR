@@ -215,8 +215,8 @@ red lines the BF = 3 support
 interval.](credible_interval_files/figure-html/unnamed-chunk-4-1.png)
 
 Between the blue lines are values that received *some* support by the
-data (this is a BF = 1~SI), while between the red lines are values that
-received at least *moderate* support (BF = 3~SI) by the data.
+data (this is a BF = 1\~SI), while between the red lines are values that
+received at least *moderate* support (BF = 3\~SI) by the data.
 
 From the perspective of the Savage-Dickey Bayes factor, testing against
 a point null hypothesis for any value within the Support Interval will

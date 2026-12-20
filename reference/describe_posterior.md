@@ -425,10 +425,10 @@ describe_posterior(model)
 #> (Intercept) | 1.011 |        152
 #> wt          | 1.017 |        155
 #> gear        | 1.007 |        138
-describe_posterior(model, centrality = "all", dispersion = TRUE, test = "all")
-#> Warning: Bayes factors might not be precise.
-#>   For precise Bayes factors, sampling at least 40,000 posterior samples is
-#>   recommended.
+describe_posterior(
+  model,
+  centrality = "all", dispersion = TRUE, test = "all", verbose = FALSE
+)
 #> Summary of Posterior Distribution 
 #> 
 #> Parameter   | Median |  MAD |  Mean |   SD |   MAP |         95% CI | p (MAP)

@@ -580,7 +580,7 @@ the three conditions:
 
 We can see that a-priori, this specific ordering of the 3 means has a
 probability of \frac{1}{6} (1 of 6 possible orderings of 3 values), but
-after observing the data, this ordering is about ~4 times more likely
+after observing the data, this ordering is about \~4 times more likely
 than any other ordering.
 
 The transitive properties of Bayes factors can also be used to compute a

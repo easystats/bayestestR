@@ -91,8 +91,8 @@ to a*** pd**\* of 95%, 97.5%, 99.5% and 99.95%.
 Thus, for convenience, we suggest the following reference values as an
 interpretation helpers:
 
-- *pd* **\<= 95%** ~ *p* \> .1: uncertain
-- *pd* **\> 95%** ~ *p* \< .1: possibly existing
+- *pd* **\<= 95%** \~ *p* \> .1: uncertain
+- *pd* **\> 95%** \~ *p* \< .1: possibly existing
 - *pd* **\> 97%**: likely existing
 - *pd* **\> 99%**: probably existing
 - *pd* **\> 99.9%**: certainly existing

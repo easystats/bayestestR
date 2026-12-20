@@ -76,7 +76,7 @@ summary(lm(V2 ~ V1, data = data))
 #> 
 #> Coefficients:
 #>               Estimate Std. Error t value Pr(>|t|)    
-#> (Intercept) -5.443e-17  8.704e-02   0.000        1    
+#> (Intercept) -5.578e-18  8.704e-02   0.000        1    
 #> V1           5.000e-01  8.748e-02   5.715 1.18e-07 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
@@ -153,7 +153,7 @@ summary(lm(y ~ x1, data = data))
 #> 
 #> Coefficients:
 #>              Estimate Std. Error t value Pr(>|t|)  
-#> (Intercept) 3.428e-17  9.848e-02   0.000    1.000  
+#> (Intercept) 6.481e-17  9.848e-02   0.000    1.000  
 #> x1          2.000e-01  9.897e-02   2.021    0.046 *
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
@@ -197,7 +197,7 @@ summary(glm(V0 ~ V1, data = data, family = "binomial"))
 #> 
 #> Coefficients:
 #>              Estimate Std. Error z value Pr(>|z|)
-#> (Intercept) 1.022e-16  3.696e-01   0.000    1.000
+#> (Intercept) 6.659e-17  3.696e-01   0.000    1.000
 #> V1          3.219e-01  3.849e-01   0.836    0.403
 #> 
 #> (Dispersion parameter for binomial family taken to be 1)
@@ -242,9 +242,9 @@ summary(glm(V0 ~ V1, data = data, family = "binomial"))
 #> glm(formula = V0 ~ V1, family = "binomial", data = data)
 #> 
 #> Coefficients:
-#>               Estimate Std. Error z value Pr(>|z|)
-#> (Intercept) -2.266e-16  3.696e-01   0.000    1.000
-#> V1           3.251e-01  3.877e-01   0.839    0.402
+#>              Estimate Std. Error z value Pr(>|z|)
+#> (Intercept) 1.593e-16  3.696e-01   0.000    1.000
+#> V1          3.251e-01  3.877e-01   0.839    0.402
 #> 
 #> (Dispersion parameter for binomial family taken to be 1)
 #> 
