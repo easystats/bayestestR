@@ -165,6 +165,7 @@
 #'
 #' @export
 hdi <- function(x, ...) {
+  .check_ci_not_null("hdi", ...)
   UseMethod("hdi")
 }
 
