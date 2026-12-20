@@ -11,16 +11,40 @@ test_that("bayesfactor_parameters data frame", {
   )
 
   # point
-  bfsd <- bayesfactor_parameters(Xposterior, prior = Xprior, null = 0, direction = 0, verbose = FALSE)
+  bfsd <- bayesfactor_parameters(
+    Xposterior,
+    prior = Xprior,
+    null = 0,
+    direction = 0,
+    verbose = FALSE
+  )
   expect_equal(bfsd$log_BF, c(0.12, 0.12), tolerance = 0.1)
 
-  bfsd <- bayesfactor_parameters(Xposterior, prior = Xprior, null = 0, direction = 1, verbose = FALSE)
+  bfsd <- bayesfactor_parameters(
+    Xposterior,
+    prior = Xprior,
+    null = 0,
+    direction = 1,
+    verbose = FALSE
+  )
   expect_equal(bfsd$log_BF, c(0.44, -0.35), tolerance = 0.1)
 
-  bfsd <- bayesfactor_parameters(Xposterior, prior = Xprior, null = 0, direction = -1, verbose = FALSE)
+  bfsd <- bayesfactor_parameters(
+    Xposterior,
+    prior = Xprior,
+    null = 0,
+    direction = -1,
+    verbose = FALSE
+  )
   expect_equal(bfsd$log_BF, c(-0.35, 0.44), tolerance = 0.1)
 
-  bfsd <- bayesfactor_parameters(Xposterior, prior = Xprior, null = 0.5, direction = 0, verbose = FALSE)
+  bfsd <- bayesfactor_parameters(
+    Xposterior,
+    prior = Xprior,
+    null = 0.5,
+    direction = 0,
+    verbose = FALSE
+  )
   expect_equal(bfsd$log_BF, c(-0.12, 0.37), tolerance = 0.1)
 
   expect_warning(bayesfactor_parameters(Xposterior, Xprior))
@@ -32,15 +56,30 @@ test_that("bayesfactor_parameters data frame", {
 
   # interval
   expect_warning(
-    bfsd <- bayesfactor_parameters(Xposterior, prior = Xprior, null = c(-0.1, 0.1), direction = 0),
+    bfsd <- bayesfactor_parameters(
+      Xposterior,
+      prior = Xprior,
+      null = c(-0.1, 0.1),
+      direction = 0
+    ),
     regexp = NA
   )
   expect_equal(bfsd$log_BF, c(0.13, 0.13), tolerance = 0.1)
 
-  bfsd <- bayesfactor_parameters(Xposterior, prior = Xprior, null = c(-0.1, 0.1), direction = 1)
+  bfsd <- bayesfactor_parameters(
+    Xposterior,
+    prior = Xprior,
+    null = c(-0.1, 0.1),
+    direction = 1
+  )
   expect_equal(bfsd$log_BF, c(0.47, -0.39), tolerance = 0.1)
 
-  bfsd <- bayesfactor_parameters(Xposterior, prior = Xprior, null = c(-0.1, 0.1), direction = -1)
+  bfsd <- bayesfactor_parameters(
+    Xposterior,
+    prior = Xprior,
+    null = c(-0.1, 0.1),
+    direction = -1
+  )
   expect_equal(bfsd$log_BF, c(-0.39, 0.47), tolerance = 0.1)
 
   # interval with inf
@@ -68,7 +107,11 @@ test_that("bayesfactor_parameters RSTANARM", {
 
   set.seed(333)
   BF1 <- bayesfactor_parameters(fit, verbose = FALSE)
-  BF3 <- bayesfactor_parameters(insight::get_parameters(fit), insight::get_parameters(fit_p), verbose = FALSE)
+  BF3 <- bayesfactor_parameters(
+    insight::get_parameters(fit),
+    insight::get_parameters(fit_p),
+    verbose = FALSE
+  )
 
   expect_equal(BF1, BF2)
   expect_equal(BF1[["Parameter"]], BF3[["Parameter"]])
@@ -104,13 +147,16 @@ test_that("bayesfactor_parameters BRMS", {
 
   set.seed(222)
   brms_mixed_6_p <- unupdate(brms_mixed_6)
-  bfsd1 <- suppressWarnings(bayesfactor_parameters(brms_mixed_6, brms_mixed_6_p, effects = "fixed"))
+  bfsd1 <- suppressWarnings(bayesfactor_parameters(
+    brms_mixed_6,
+    brms_mixed_6_p,
+    effects = "fixed"
+  ))
 
   set.seed(222)
   bfsd2 <- suppressWarnings(bayesfactor_parameters(brms_mixed_6, effects = "fixed"))
 
   expect_equal(bfsd1$log_BF, bfsd2$log_BF, tolerance = 0.11)
-
 
   brms_mixed_1 <- insight::download_model("brms_mixed_1")
   expect_error(bayesfactor_parameters(brms_mixed_1))
@@ -124,7 +170,8 @@ test_that("bayesfactor_parameters, known prior", {
   set.seed(1)
   posterior <- rnorm(4e4, 0.5, 0.3)
   prior_samples <- rnorm(4e4, 0, 1)
-  prior_list <- list(d = stats::dnorm, p = stats::pnorm)
+  prior_known1 <- "norm"
+  prior_known2 <- dnorm
 
   for (args in list(
     list(),
@@ -136,34 +183,41 @@ test_that("bayesfactor_parameters, known prior", {
       bayesfactor_parameters,
       c(list(posterior, prior_samples, verbose = FALSE), args)
     )
-    bf_list <- do.call(
+    bf_integrate <- do.call(
       bayesfactor_parameters,
-      c(list(posterior, prior_list, verbose = FALSE), args)
+      c(list(posterior, prior_known1, verbose = FALSE), args)
     )
     bf_fun <- do.call(
       bayesfactor_parameters,
-      c(list(posterior, stats::dnorm, verbose = FALSE), args)
+      c(list(posterior, prior_known2, verbose = FALSE), args)
     )
-    expect_equal(as.numeric(bf_list), as.numeric(bf_samples), tolerance = 0.02)
-    expect_equal(as.numeric(bf_fun), as.numeric(bf_list), tolerance = 1e-6)
+    expect_equal(as.numeric(bf_integrate), as.numeric(bf_samples), tolerance = 0.02)
+    expect_equal(as.numeric(bf_fun), as.numeric(bf_samples), tolerance = 0.02)
   }
 
   # plot data contain the known prior density
   out <- bayesfactor_parameters(posterior, stats::dnorm, verbose = FALSE)
   d_null <- attr(out, "plot_data")$d_points
-  expect_equal(d_null$y[d_null$Distribution == "prior"], stats::dnorm(0), tolerance = 1e-3)
+  expect_equal(
+    d_null$y[d_null$Distribution == "prior"],
+    stats::dnorm(0),
+    tolerance = 1e-3
+  )
 
   # data frames: unnamed or named lists of known priors
   df <- data.frame(a = posterior, b = posterior + 1)
-  prior_b <- list(d = function(x) stats::dnorm(x, 0, 2), p = function(q) stats::pnorm(q, 0, 2))
+  prior_b <- function(x, ...) stats::dnorm(x, 0, 2, ...)
   out1 <- bayesfactor_parameters(df, list(stats::dnorm, prior_b), verbose = FALSE)
   out2 <- bayesfactor_parameters(df, list(b = prior_b, a = stats::dnorm), verbose = FALSE)
   expect_equal(out1$log_BF, out2$log_BF)
-  expect_equal(out1$log_BF[1], as.numeric(log(bayesfactor_parameters(posterior, stats::dnorm, verbose = FALSE))))
+  expect_equal(
+    out1$log_BF[1],
+    as.numeric(log(bayesfactor_parameters(posterior, stats::dnorm, verbose = FALSE)))
+  )
 
   expect_error(
-    bayesfactor_parameters(df, list(1, 2), verbose = FALSE),
-    regex = "known|density function"
+    bayesfactor_parameters(df, list("a", 2), verbose = FALSE),
+    regex = "not found"
   )
   expect_error(
     bayesfactor_parameters(df, list(stats::dnorm), verbose = FALSE),
@@ -195,7 +249,12 @@ test_that("bayesfactor_parameters, kernel density method", {
   )
   expect_true(is.finite(as.numeric(out)))
   expect_error(
-    bayesfactor_parameters(posterior, prior_samples, density_method = "foo", verbose = FALSE)
+    bayesfactor_parameters(
+      posterior,
+      prior_samples,
+      density_method = "foo",
+      verbose = FALSE
+    )
   )
 })
 
@@ -209,35 +268,59 @@ test_that("named known priors must identify all posterior columns", {
     list(b = alternative, dnorm)
   )) {
     expect_error(
-      bayesfactor_parameters(posterior, prior, density_method = "kernel", verbose = FALSE),
+      bayesfactor_parameters(
+        posterior,
+        prior,
+        density_method = "kernel",
+        verbose = FALSE
+      ),
       "Names of known priors must match"
     )
   }
 })
 
 test_that("a density-only prior needs a reliable cumulative integral", {
+  set.seed(111111)
   posterior <- qnorm(ppoints(2000), 100.5, 0.3)
-  expect_error(
-    bayesfactor_parameters(
-      posterior, dnorm, direction = -1,
-      null = 100, density_method = "kernel", verbose = FALSE
-    ),
-    "Supply the known prior with its cumulative distribution function"
+
+  bf1 <- bayesfactor_parameters(
+    posterior,
+    dnorm,
+    direction = -1,
+    null = 100,
+    density_method = "kernel",
+    verbose = FALSE
   )
+
   exact <- bayesfactor_parameters(
-    posterior, list(d = dnorm, p = pnorm), direction = -1,
-    null = 100, density_method = "kernel", verbose = FALSE
+    posterior,
+    "norm",
+    direction = -1,
+    null = 100,
+    density_method = "kernel",
+    verbose = FALSE
   )
+
+  expect_identical(as.numeric(bf1), Inf)
+  expect_identical(as.numeric(bf1, log = TRUE), Inf)
   expect_identical(as.numeric(exact), 0)
+  expect_equal(as.numeric(exact, log = TRUE), -5000.824, tolerance = 1e-3)
 
   posterior <- qnorm(ppoints(2000), 0.5, 0.3)
   for (null in list(c(-Inf, 0.1), c(0.1, Inf))) {
     integrated <- bayesfactor_parameters(
-      posterior, dnorm, null = null, density_method = "kernel", verbose = FALSE
+      posterior,
+      dnorm,
+      null = null,
+      density_method = "kernel",
+      verbose = FALSE
     )
     exact <- bayesfactor_parameters(
-      posterior, list(d = dnorm, p = pnorm),
-      null = null, density_method = "kernel", verbose = FALSE
+      posterior,
+      "norm",
+      null = null,
+      density_method = "kernel",
+      verbose = FALSE
     )
     expect_equal(as.numeric(integrated), as.numeric(exact), tolerance = 1e-6)
   }

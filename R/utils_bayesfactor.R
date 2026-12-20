@@ -385,6 +385,11 @@
   density_method = "logspline",
   ...
 ) {
+  if (.is_known_prior(prior) && all(!vapply(prior, is.function, logical(1)))) {
+    # Cannot estimate density...
+    return(NULL)
+  }
+
   .is_known_prior_list <- is.list(prior) && !is.data.frame(prior)
 
   estimate_samples_density <- function(samples) {
@@ -419,7 +424,7 @@
     x_range <- x_range + c(-1, 1) * extension_scale
 
     x_axis <- seq(x_range[1], x_range[2], length.out = precision)
-    y <- model$d(x_axis)
+    y <- exp(model$log_d(x_axis))
     d_points <- data.frame(x = x_axis, y = y)
 
     # 2. estimate points
@@ -509,16 +514,27 @@
     # Each element is either a function or a numeric value of length 1.
     all(
       vapply(x, is.function, logical(1)) |
-        vapply(x, is.numeric, logical(1))
+        vapply(x, is.numeric, logical(1)) |
+        vapply(x, is.character, logical(1))
     ) &&
     all(lengths(x) == 1L)
 }
 
 .density_model <- function(x, method = "logspline", ...) {
+  # Given function name
+  if (is.character(x)) {
+    d_fun <- match.fun(paste0("d", x))
+    p_fun <- match.fun(paste0("p", x))
+
+    return(list(
+      log_d = function(q) d_fun(q, log = TRUE),
+      p = p_fun
+    ))
+  }
+
   # Given function
   if (is.function(x)) {
     d_fun <- x
-    log_d_fun <- function(q) x(q, log = TRUE)
     p_fun <- function(q) {
       if (is.infinite(q)) {
         return(as.numeric(q > 0))
@@ -528,7 +544,7 @@
     }
 
     return(list(
-      log_d = log_d_fun,
+      log_d = function(q) d_fun(q, log = TRUE),
       p = p_fun
     ))
   }
@@ -587,7 +603,7 @@
   if (method == "logspline") {
     insight::check_if_installed(
       "logspline",
-      minimum_version = "2.1.22",
+      minimum_version = "2.1.21",
       reason = "for density estimation; Install it or use `density_method = 'kernel'` instead"
     )
   }

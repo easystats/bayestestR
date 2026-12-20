@@ -424,7 +424,10 @@ bayesfactor_parameters.numeric <- function(
       )
     }
   }
-  if (is.function(prior) || (is.numeric(prior) && length(prior) == 1L)) {
+  if (
+    is.function(prior) ||
+      ((is.numeric(prior) || is.character(prior)) && length(prior) == 1L)
+  ) {
     prior <- list(X = prior)
   } else if (is.numeric(prior)) {
     prior <- data.frame(X = prior)
@@ -497,7 +500,7 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
 
       # normalize?
 
-      d_samples <- f_samples$d(null, log = TRUE)
+      d_samples <- f_samples$log_d(null)
 
       if (direction < 0) {
         norm_samples <- f_samples$p(null)
@@ -511,13 +514,19 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
     }
   } else if (length(null) == 2) {
     relative_loglikelihood <- function(samples) {
+      if (is.numeric(samples) && length(samples) == 1) {
+        return(log(samples))
+      }
+
       f_samples <- .density_model(samples, method = density_method, ...)
-      p_samples <- diff(f_samples$p(null))
+      p_max <- f_samples$p(max(null))
+      p_min <- f_samples$p(min(null))
+      p_samples <- p_max - p_min
 
       if (direction < 0) {
-        norm_samples <- f_samples$p(min(null))
+        norm_samples <- p_min
       } else if (direction > 0) {
-        norm_samples <- 1 - f_samples$p(max(null))
+        norm_samples <- 1 - p_max
       } else {
         norm_samples <- 1 - p_samples
       }
