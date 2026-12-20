@@ -138,6 +138,8 @@
 #' }
 #' @export
 sexit <- function(x, significant = "default", large = "default", ci = 0.95, ...) {
+  .check_ci_not_null("sexit", ci = ci)
+  
   thresholds <- .sexit_preprocess(x, significant, large, ...)
   significant <- thresholds$significant
   large <- thresholds$large

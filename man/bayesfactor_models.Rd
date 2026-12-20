@@ -171,15 +171,18 @@ lm2b <- lm(sqrt(mpg) ~ hp, data = mtcars)
 bayesfactor_models(lm2b, denominator = lm2, check_response = TRUE)
 
 \donttest{
-# With lmerMod objects:
+# With lm objects, iris data (same formulas as the rstanarm and brms examples):
+# ---------------------
+lm_i0 <- lm(Sepal.Length ~ 1, data = iris)
+lm_i1 <- lm(Sepal.Length ~ Species, data = iris)
+lm_i2 <- lm(Sepal.Length ~ Species + Petal.Length, data = iris)
+bayesfactor_models(lm_i1, lm_i2, denominator = lm_i0)
+
+# With lmerMod objects (Species as random effect):
 # ---------------------
 lmer1 <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 lmer2 <- lme4::lmer(Sepal.Length ~ Petal.Length + (Petal.Length | Species), data = iris)
-lmer3 <- lme4::lmer(
-  Sepal.Length ~ Petal.Length + (Petal.Length | Species) + (1 | Petal.Width),
-  data = iris
-)
-bayesfactor_models(lmer1, lmer2, lmer3,
+bayesfactor_models(lmer1, lmer2,
   denominator = 1,
   estimator = "REML"
 )
