@@ -93,18 +93,26 @@
 #' ## Known Prior Densities
 #'
 #' Any of the following can be used to specify a known prior density, which
-#' skips the estimation of the prior density. These must be **lists** matching
-#' `posterior` in column order or names contatinig either:
+#' skips the estimation of the prior density (and produce a more accurate and
+#' stable estimate). These must be **lists** matching `posterior` in column
+#' order or names contatinig either:
 #'
-#' - **Prior densities**: the null density / probability under the prior distribution.
+#' - **Function name** such as `"norm"` for `dnorm` (or `"t"` for `dt`, etc.)
+#'   of the known prior density. This will be used for both the density and
+#'   cumulative distribution functions.
 #' - **Functions** (such as `dnorm`, or `function(x, ...) dnorm(x, 0, 2, ...)`) of
 #'   the known prior density. If a cumulative distribution function is needed
 #'   (interval nulls and/or directional hypotheses), it will be integrated
-#'   numerically from the density function. The function must accept the
-#'   following arguments:
+#'   numerically from the density function (but see limitations in [stats::integrate()]).
+#'
+#' These functions must accept the following arguments:
 #'   1. _A vector_ of values at which to evaluate the density.
 #'   2. `log` (logical) - whether to return the log-density or not.
 #'
+#' `bayesfactor_parameters()` can also accept a list of the null density /
+#' probability under the prior distribution.
+#' _Only use this option if you are 100% sure you know how to compute these!_
+
 #' ## Prior Samples
 #'
 #' - **A data frame** - representing the prior-estimates, matching `posterior`
