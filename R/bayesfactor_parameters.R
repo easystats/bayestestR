@@ -281,9 +281,7 @@ bf_pointnull <- bayesfactor_pointnull
 #' @export
 bf_rope <- bayesfactor_rope
 
-# Methods --------------------------------------------------------------------
-
-## Raw Inputs ------------------------------------------------------------
+# Methods for Raw Inputs ------------------------------------------------------------
 
 #' @rdname bayesfactor_parameters
 #' @inheritParams p_direction
@@ -318,6 +316,13 @@ bayesfactor_parameters.data.frame <- function(
   }
 
   density_method <- .check_density_method(density_method)
+
+  if (!is.numeric(null) || !length(null) %in% c(1, 2)) {
+    insight::format_error(
+      "The `null` argument must be either a scalar (for point-null) or a range (for interval-null)."
+    )
+  }
+  null <- sort(null)
 
   # find direction
   direction <- .get_direction(direction)
@@ -475,8 +480,6 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
   density_method = "logspline",
   ...
 ) {
-  stopifnot(length(null) %in% c(1, 2))
-
   if (is.numeric(prior) && isTRUE(all.equal(posterior, prior))) {
     return(0)
   }
@@ -497,16 +500,14 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
       d_samples - log(norm_samples)
     }
   } else if (length(null) == 2) {
-    null <- sort(null)
-
     relative_loglikelihood <- function(samples) {
       f_samples <- .density_model(samples, method = density_method, ...)
       p_samples <- diff(f_samples$p(null))
 
       if (direction < 0) {
-        norm_samples <- f_samples$p(min(null))
+        norm_samples <- f_samples$p(null[1])
       } else if (direction > 0) {
-        norm_samples <- 1 - f_samples$p(max(null))
+        norm_samples <- 1 - f_samples$p(null[2])
       } else {
         norm_samples <- 1 - p_samples
       }
@@ -518,7 +519,7 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
   relative_loglikelihood(prior) - relative_loglikelihood(posterior)
 }
 
-## Supported Bayesian Models ------------------------------------------------------------
+# Methods for supported Bayesian models ------------------------------------------------------------
 
 #' @rdname bayesfactor_parameters
 #' @export
@@ -684,7 +685,7 @@ bayesfactor_parameters.predictions <- bayesfactor_parameters.emmGrid
 bayesfactor_parameters.comparisons <- bayesfactor_parameters.emmGrid
 
 
-## Bad Methods -------------------------------------------------------------
+# Bad Methods -------------------------------------------------------------
 
 #' @export
 bayesfactor_parameters.bayesfactor_models <- function(...) {
