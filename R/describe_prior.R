@@ -94,6 +94,9 @@ describe_prior.bcplm <- .describe_prior
 describe_prior.blavaan <- .describe_prior
 
 #' @export
+describe_prior.inla <- .describe_prior
+
+#' @export
 describe_prior.BFBayesFactor <- function(model, ...) {
   priors <- insight::get_priors(model)
 

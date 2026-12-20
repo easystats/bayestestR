@@ -134,6 +134,10 @@ The \href{https://easystats.github.io/bayestestR/articles/credible_interval.html
 are two reasonable ranges to characterize the uncertainty related to the
 estimation (see \href{https://easystats.github.io/bayestestR/articles/credible_interval.html}{here}
 for a discussion about the differences between these two values).
+
+For \code{density} objects (see \code{\link[stats:density]{stats::density()}}), the interval is
+computed from the density grid. It is the shortest continuous interval
+that contains the proportion \code{ci} of the density mass on the grid.
 }
 \section{Model components}{
 

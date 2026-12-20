@@ -48,7 +48,7 @@ test_that("rstanarm-1", {
   expect_s3_class(p_map(model), "data.frame")
   expect_s3_class(p_direction(model), "data.frame")
 
-  expect_error(equivalence_test(model, range = c(0.1, 0.3, 0.5)))
+  expect_error(equivalence_test(model, range = c(0.1, 0.3, 0.5)), regexp = "numeric values")
 })
 
 test_that("rstanarm-2", {
