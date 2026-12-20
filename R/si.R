@@ -407,8 +407,8 @@ si.rvar <- si.draws
 
   x_axis <- seq(x_range[1], x_range[2], length.out = precision)
 
-  f_prior <- .logspline(prior, ...)
-  f_posterior <- .logspline(posterior, ...)
+  f_prior <- .dens_logspline(prior, ...)
+  f_posterior <- .dens_logspline(posterior, ...)
   d_prior <- logspline::dlogspline(x_axis, f_prior, log = TRUE)
   d_posterior <- logspline::dlogspline(x_axis, f_posterior, log = TRUE)
 

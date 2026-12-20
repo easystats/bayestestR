@@ -40,8 +40,18 @@
 
 
 #' @keywords internal
-.clean_priors_and_posteriors.inla <- function(posterior, prior, iterations = 40000, verbose = TRUE, ...) {
-  posterior_draws <- insight::get_parameters(posterior, iterations = iterations, verbose = FALSE)
+.clean_priors_and_posteriors.inla <- function(
+  posterior,
+  prior,
+  iterations = 40000,
+  verbose = TRUE,
+  ...
+) {
+  posterior_draws <- insight::get_parameters(
+    posterior,
+    iterations = iterations,
+    verbose = FALSE
+  )
 
   # prior draws can be provided by the user
   if (!is.null(prior) && !inherits(prior, "inla")) {
@@ -486,10 +496,81 @@
   )
 }
 
-# logspline ---------------------------------------------------------------
+# density models ----------------------------------------------------------
+
+# A "density model" is a list with the density `d(x, log = FALSE)` and the
+# cumulative distribution function `p(q)` of one parameter. It is built from
+# samples (logspline or kernel estimate) or from a known distribution.
+
+# known prior: a function (density) or a list with elements `d` and `p`
+.is_known_prior <- function(x) {
+  # A list that is not a data frame and contains only functions or numeric values of length 1.
+  (is.list(x) && !is.data.frame(x)) &&
+    # Each element is either a function or a numeric value of length 1.
+    all(
+      vapply(x, is.function, logical(1)) |
+        vapply(x, is.numeric, logical(1))
+    ) &&
+    all(lengths(x) == 1L)
+}
+
+.density_model <- function(x, method = "logspline", ...) {
+  # Given function
+  if (is.function(x)) {
+    d_fun <- x
+    log_d_fun <- function(q) x(q, log = TRUE)
+    p_fun <- function(q) {
+      if (is.infinite(q)) {
+        return(as.numeric(q > 0))
+      }
+
+      stats::integrate(d_fun, lower = -Inf, upper = q)[["value"]]
+    }
+
+    return(list(
+      log_d = log_d_fun,
+      p = p_fun
+    ))
+  }
+
+  # Else we need to estimate the density from samples...
+
+  # ... using logspline density estimation
+  if (method == "logspline") {
+    f_x <- .dens_logspline(x, ...)
+
+    list(
+      log_d = function(q) logspline::dlogspline(q, f_x, log = TRUE),
+      p = function(q) {
+        if (is.infinite(q)) {
+          return(as.numeric(q > 0))
+        }
+
+        logspline::plogspline(q, f_x)
+      }
+    )
+  }
+
+  # ... or using kernel density estimation
+  dens <- stats::density(x, n = 2^12, cut = 3)
+  cdf <- cumsum(c(
+    0,
+    diff(dens$x) * (utils::head(dens$y, -1) + utils::tail(dens$y, -1)) / 2
+  ))
+  cdf <- cdf / max(cdf)
+  d_fun <- stats::approxfun(dens$x, dens$y, yleft = 0, yright = 0)
+  p_fun <- stats::approxfun(dens$x, cdf, yleft = 0, yright = 1)
+  return(list(
+    log_d = function(q) {
+      out <- d_fun(q)
+      log(out)
+    },
+    p = p_fun
+  ))
+}
 
 #' @keywords internal
-.logspline <- function(x, ...) {
+.dens_logspline <- function(x, ...) {
   insight::check_if_installed("logspline")
 
   in_args <- list(...)
@@ -500,103 +581,15 @@
   suppressWarnings(do.call(logspline::logspline, in_args))
 }
 
-# density models ----------------------------------------------------------
-
-# A "density model" is a list with the density `d(x, log = FALSE)` and the
-# cumulative distribution function `p(q)` of one parameter. It is built from
-# samples (logspline or kernel estimate) or from a known distribution.
-
-# known prior: a function (density) or a list with elements `d` and `p`
-.is_known_prior <- function(x) {
-  is.function(x) || (is.list(x) && !is.data.frame(x) && all(c("d", "p") %in% names(x)))
-}
-
-# list of known priors, one per column of `posterior`
-.known_priors_list <- function(prior, posterior) {
-  if (.is_known_prior(prior)) {
-    prior <- rep(list(prior), ncol(posterior))
-  } else if (!is.list(prior) || !all(vapply(prior, .is_known_prior, logical(1)))) {
-    insight::format_error(
-      "`prior` must be a density function, a list with the elements `d` and `p`, or a list of those (one per parameter)."
+#' @keywords internal
+.check_density_method <- function(method = c("logspline", "kernel")) {
+  method <- match.arg(method)
+  if (method == "logspline") {
+    insight::check_if_installed(
+      "logspline",
+      minimum_version = "2.1.22",
+      reason = "for density estimation; Install it or use `density_method = 'kernel'` instead"
     )
   }
-  if (length(prior) != ncol(posterior)) {
-    insight::format_error(
-      "The list of known priors must have one element per parameter of `posterior`."
-    )
-  }
-  prior_names <- names(prior)
-  if (!is.null(prior_names)) {
-    if (anyDuplicated(prior_names) || !setequal(prior_names, colnames(posterior))) {
-      insight::format_error("Names of known priors must match the columns of `posterior` exactly.")
-    }
-    prior <- prior[colnames(posterior)]
-  }
-  prior
-}
-
-.density_model <- function(x, method = "logspline", ...) {
-  if (.is_known_prior(x)) {
-    if (is.function(x)) {
-      d_fun <- x
-      p_fun <- function(q) {
-        vapply(
-          q,
-          function(.q) {
-            if (is.infinite(.q)) {
-              return(as.numeric(.q > 0))
-            }
-            lower <- stats::integrate(d_fun, lower = -Inf, upper = .q)$value
-            upper <- stats::integrate(d_fun, lower = .q, upper = Inf)$value
-            # Integrating an infinite interval can miss the mass of the prior.
-            if (!isTRUE(all.equal(lower + upper, 1, tolerance = .Machine$double.eps^0.25))) {
-              insight::format_error(
-                "Could not integrate the known prior density accurately.",
-                "Supply the known prior with its cumulative distribution function in `list(d = ..., p = ...)`."
-              )
-            }
-            if (lower <= upper) lower else 1 - upper
-          },
-          numeric(1)
-        )
-      }
-    } else {
-      d_fun <- x$d
-      p_fun <- x$p
-    }
-    return(list(
-      d = function(q, log = FALSE) {
-        out <- d_fun(q)
-        if (log) log(out) else out
-      },
-      p = p_fun
-    ))
-  }
-
-  if (method == "kernel") {
-    dens <- stats::density(x, n = 2^12, cut = 3)
-    cdf <- cumsum(c(0, diff(dens$x) * (utils::head(dens$y, -1) + utils::tail(dens$y, -1)) / 2))
-    cdf <- cdf / max(cdf)
-    d_fun <- stats::approxfun(dens$x, dens$y, yleft = 0, yright = 0)
-    p_fun <- stats::approxfun(dens$x, cdf, yleft = 0, yright = 1)
-    return(list(
-      d = function(q, log = FALSE) {
-        out <- d_fun(q)
-        if (log) log(out) else out
-      },
-      p = p_fun
-    ))
-  }
-
-  insight::check_if_installed("logspline")
-  f_x <- .logspline(x, ...)
-  list(
-    d = function(q, log = FALSE) logspline::dlogspline(q, f_x, log = log),
-    p = function(q) {
-      # The logspline CDF requires finite bounds.
-      infinite <- is.infinite(q)
-      q[infinite] <- sign(q[infinite]) * .Machine$double.xmax
-      logspline::plogspline(q, f_x)
-    }
-  )
+  return(method)
 }

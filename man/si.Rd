@@ -171,11 +171,15 @@ skips the estimation of the prior density. These must be \strong{lists} matching
 \code{posterior} in column order or names contatinig either:
 \itemize{
 \item \strong{Prior densities}: the null density / probability under the prior distribution.
-\item \strong{Functions} (such as \code{dnorm}, or \code{function(x) dnorm(x, 0, 2)}) of the known
-prior density. The function must accept a vector of values and return the
-prior density at those values. If a cumulative distribution function is
-needed (interval nulls and/or directional hypotheses), it will be integrated
-numerically from the density function.
+\item \strong{Functions} (such as \code{dnorm}, or \code{function(x, ...) dnorm(x, 0, 2, ...)}) of
+the known prior density. If a cumulative distribution function is needed
+(interval nulls and/or directional hypotheses), it will be integrated
+numerically from the density function. The function must accept the
+following arguments:
+\enumerate{
+\item \emph{A vector} of values at which to evaluate the density.
+\item \code{log} (logical) - whether to return the log-density or not.
+}
 }
 }
 

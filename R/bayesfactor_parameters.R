@@ -97,11 +97,13 @@
 #' `posterior` in column order or names contatinig either:
 #'
 #' - **Prior densities**: the null density / probability under the prior distribution.
-#' - **Functions** (such as `dnorm`, or `function(x) dnorm(x, 0, 2)`) of the known
-#'   prior density. The function must accept a vector of values and return the
-#'   prior density at those values. If a cumulative distribution function is
-#'   needed (interval nulls and/or directional hypotheses), it will be integrated
-#'   numerically from the density function.
+#' - **Functions** (such as `dnorm`, or `function(x, ...) dnorm(x, 0, 2, ...)`) of
+#'   the known prior density. If a cumulative distribution function is needed
+#'   (interval nulls and/or directional hypotheses), it will be integrated
+#'   numerically from the density function. The function must accept the
+#'   following arguments:
+#'   1. _A vector_ of values at which to evaluate the density.
+#'   2. `log` (logical) - whether to return the log-density or not.
 #'
 #' ## Prior Samples
 #'
@@ -486,7 +488,15 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
 
   if (length(null) == 1) {
     relative_loglikelihood <- function(samples) {
+      if (is.numeric(samples) && length(samples) == 1) {
+        return(log(samples))
+      }
+
+      # Other wise we need log(d) and p functions
       f_samples <- .density_model(samples, method = density_method, ...)
+
+      # normalize?
+
       d_samples <- f_samples$d(null, log = TRUE)
 
       if (direction < 0) {
@@ -505,9 +515,9 @@ bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
       p_samples <- diff(f_samples$p(null))
 
       if (direction < 0) {
-        norm_samples <- f_samples$p(null[1])
+        norm_samples <- f_samples$p(min(null))
       } else if (direction > 0) {
-        norm_samples <- 1 - f_samples$p(null[2])
+        norm_samples <- 1 - f_samples$p(max(null))
       } else {
         norm_samples <- 1 - p_samples
       }
