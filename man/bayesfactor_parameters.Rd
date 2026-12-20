@@ -7,10 +7,10 @@
 \alias{bf_parameters}
 \alias{bf_pointnull}
 \alias{bf_rope}
+\alias{bayesfactor_parameters.data.frame}
 \alias{bayesfactor_parameters.numeric}
 \alias{bayesfactor_parameters.stanreg}
 \alias{bayesfactor_parameters.inla}
-\alias{bayesfactor_parameters.data.frame}
 \title{Bayes Factors (BF) for a Single Parameter}
 \usage{
 bayesfactor_parameters(
@@ -67,6 +67,17 @@ bf_rope(
   verbose = TRUE
 )
 
+\method{bayesfactor_parameters}{data.frame}(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  rvar_col = NULL,
+  density_method = "logspline",
+  ...,
+  verbose = TRUE
+)
+
 \method{bayesfactor_parameters}{numeric}(
   posterior,
   prior = NULL,
@@ -98,28 +109,14 @@ bf_rope(
   ...,
   verbose = TRUE
 )
-
-\method{bayesfactor_parameters}{data.frame}(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = 0,
-  rvar_col = NULL,
-  density_method = "logspline",
-  ...,
-  verbose = TRUE
-)
 }
 \arguments{
 \item{posterior}{A numerical vector, \code{stanreg} / \code{brmsfit} object,
 \code{emmGrid} or a data frame - representing a posterior distribution(s)
 from (see 'Details').}
 
-\item{prior}{An object representing a prior distribution (see 'Details').
-For numeric and data frame input, \code{prior} can also be a known (analytic)
-prior: a density function, a list with the density function \code{d} and the
-cumulative distribution function \code{p}, or, for data frames, a list of those
-with one element per column (see 'Obtaining prior samples').}
+\item{prior}{An object representing a prior distribution (see 'Details' in
+\code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}).}
 
 \item{direction}{Test type (see 'Details'). One of \code{0},
 \code{"two-sided"} (default, two tailed), \code{-1}, \code{"left"} (left
@@ -132,6 +129,9 @@ tailed) or \code{1}, \code{"right"} (right tailed).}
 arguments to internal \code{\link[logspline:logspline]{logspline::logspline()}}.)}
 
 \item{verbose}{Toggle off warnings.}
+
+\item{rvar_col}{A single character - the name of an \code{rvar} column in the data
+frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
 
 \item{density_method}{Method used to estimate the densities of posterior
 (and prior) samples. One of \code{"logspline"} (default, uses the
@@ -182,9 +182,6 @@ for the output.}
 
 \item{iterations}{Number of posterior draws for models of class \code{inla}. The
 same number of draws is simulated from the priors.}
-
-\item{rvar_col}{A single character - the name of an \code{rvar} column in the data
-frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
 }
 \value{
 A data frame containing the (log) Bayes factor representing evidence
@@ -258,36 +255,48 @@ implemented in the
 
 
 It is important to provide the correct \code{prior} for meaningful results,
-to match the \code{posterior}-type input:
+to match the \code{posterior}-type input. These can either be know prior
+densities, or an object representing prior samples.
+\subsection{Known Prior Densities}{
+
+Any of the following can be used to specify a known prior density, which
+skips the estimation of the prior density. These must be \strong{lists} matching
+\code{posterior} in column order or names contatinig either:
 \itemize{
-\item \strong{A numeric vector} - \code{prior} should also be a \emph{numeric vector}, representing the prior-distribution
-\itemize{
-\item Alternatively, \code{prior} can be a known prior density: a function (such as
-\code{dnorm}, or \code{function(x) dnorm(x, 0, 2)}), or a list with the density
-function \code{d} and the cumulative distribution function \code{p}, such as
-\code{list(d = dnorm, p = pnorm)}. This skips the estimation of the prior
-density. A density function without \code{p} is integrated numerically when
-\code{direction} or an interval \code{null} is used.
+\item \strong{Prior densities}: the null density / probability under the prior distribution.
+\item \strong{Functions} (such as \code{dnorm}, or \code{function(x) dnorm(x, 0, 2)}) of the known
+prior density. The function must accept a vector of values and return the
+prior density at those values. If a cumulative distribution function is
+needed (interval nulls and/or directional hypotheses), it will be integrated
+numerically from the density function.
 }
-\item \strong{A data frame} - \code{prior} should also be a \emph{data frame}, representing the prior-estimates, in matching column order.
+}
+
+\subsection{Prior Samples}{
 \itemize{
-\item \code{prior} can also be a list of known prior densities (see above), one per
-column, in matching column order or named after the columns.
-\item If \code{rvar_col} is specified, \code{prior} should be \emph{the name of an \code{rvar} column} that represents the prior-estimates.
+\item \strong{A data frame} - representing the prior-estimates, matching \code{posterior}
+in column order or names.
+\itemize{
+\item If \verb{posterior is a numeric vector, }prior` should also be a \emph{numeric vector},
+representing the prior-estimates.
+\item If \code{rvar_col} is specified for the posterior, \code{prior} should be \emph{the name}
+of an \code{rvar} column_ that represents the prior-estimates.
 }
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
 \itemize{
-\item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.
+\item \code{prior} should be \emph{an equivalent model} with MCMC samples from the priors \strong{only}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
 }
-\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model
-(See \code{\link[=unupdate]{unupdate()}}).
+\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be
+\emph{an equivalent output} from a \code{{marginaleffects}} function based on a
+prior-model (See \code{\link[=unupdate]{unupdate()}}).
 \item \strong{Output from an \code{{emmeans}} function}
 \itemize{
 \item \code{prior} should also be \emph{an equivalent output} from an \code{{emmeans}} function based on a prior-model (See \code{\link[=unupdate]{unupdate()}}).
 \item \code{prior} can also be \emph{the original (posterior) model}, in which case the function
 will try to "unupdate" the estimates (not supported if the estimates have undergone
 any transformations -- \code{"log"}, \code{"response"}, etc. -- or any \code{regrid}ing).
+}
 }
 }
 }
