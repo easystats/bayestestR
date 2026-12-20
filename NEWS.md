@@ -26,11 +26,11 @@
 * New function `p_wald()`, the posterior-based Wald-type statistic of Liu et al.
   (2022) to test point null values of one or several parameters (#360).
 
-* `bayesfactor_parameters()` accepts a known prior for numeric vectors and data
-  frames: a density function, or a list with the density function `d` and the
-  cumulative distribution function `p` (a list of those for data frames). This
-  skips the estimation of the prior density. The new argument `density_method`
-  chooses between `"logspline"` (default) and `"kernel"` density estimates
+* `bayesfactor_parameters()` now accepts density functions of known priors. This
+  skips the estimation of the prior density (#767).
+
+* `bayesfactor_parameters()` gains the new argument `density_method`
+  to choose between `"logspline"` (default) and `"kernel"` density estimates
   (#767).
 
 * The package license changed from GPL-3 to MIT (#368).
