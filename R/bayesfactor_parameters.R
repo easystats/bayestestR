@@ -146,7 +146,7 @@
 #' as.numeric(BF_pars)
 #'
 #' # known prior density instead of prior samples
-#' bayesfactor_parameters(posterior, prior = dnorm, verbose = FALSE)
+#' bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
 #'
 #' @examplesIf require("rstanarm") && require("emmeans") && require("logspline")
 #' \donttest{

@@ -385,7 +385,7 @@ posterior <- distribution_normal(1000, mean = .5, sd = .3)
 as.numeric(BF_pars)
 
 # known prior density instead of prior samples
-bayesfactor_parameters(posterior, prior = dnorm, verbose = FALSE)
+bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
 \dontshow{\}) # examplesIf}
 \dontshow{if (require("rstanarm") && require("emmeans") && require("logspline")) withAutoprint(\{ # examplesIf}
 \donttest{
