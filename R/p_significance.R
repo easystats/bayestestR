@@ -257,6 +257,20 @@ p_significance.blrm <- p_significance.bcplm
 #' @export
 p_significance.BGGM <- p_significance.bcplm
 
+#' @export
+p_significance.inla <- function(x, threshold = "default", verbose = TRUE, ...) {
+  params <- insight::get_parameters(x, verbose = verbose)
+  threshold <- .select_threshold_ps(
+    model = x,
+    threshold = threshold,
+    params = params,
+    verbose = verbose
+  )
+  out <- p_significance(params, threshold = threshold, ...)
+  attr(out, "threshold") <- threshold
+  out
+}
+
 
 #' @export
 p_significance.emmGrid <- function(x, threshold = "default", ...) {

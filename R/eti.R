@@ -153,6 +153,9 @@ eti.mcmc.list <- eti.bcplm
 #' @export
 eti.BGGM <- eti.bcplm
 
+#' @export
+eti.inla <- eti.bcplm
+
 
 #' @export
 eti.sim.merMod <- function(x,

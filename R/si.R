@@ -166,6 +166,34 @@ si.blavaan <- si.stanreg
 
 
 #' @export
+si.inla <- function(
+  posterior,
+  prior = NULL,
+  BF = 1,
+  iterations = 40000,
+  verbose = TRUE,
+  ...
+) {
+  samps <- .clean_priors_and_posteriors(
+    posterior,
+    prior,
+    iterations = iterations,
+    verbose = verbose
+  )
+  out <- si.data.frame(
+    posterior = samps$posterior,
+    prior = samps$prior,
+    BF = BF,
+    verbose = verbose,
+    ...
+  )
+  attr(out, "ci_method") <- "SI"
+  attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(posterior))
+  out
+}
+
+
+#' @export
 si.emmGrid <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ...) {
   samps <- .clean_priors_and_posteriors(posterior, prior, verbose = verbose)
 

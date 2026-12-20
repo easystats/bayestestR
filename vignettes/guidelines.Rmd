@@ -76,6 +76,9 @@ might cover it after transformation (see
 ### **Existence** 
 
 ```{r echo=FALSE, fig.cap="Reviewer 2 (circa a long time ago in a galaxy far away).", fig.align='center', out.width="60%"}
+#| fig.alt: >-
+#|   Meme image of an alien from Star Wars raising one hand, captioned: Your
+#|   Bayesian tricks don't work on me, only p < .05.
 knitr::include_graphics("../man/figures/watto.jpg")
 ```
 

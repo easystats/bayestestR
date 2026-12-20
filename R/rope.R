@@ -539,6 +539,34 @@ rope.blrm <- rope.bcplm
 rope.BGGM <- rope.bcplm
 
 #' @export
+rope.inla <- function(
+  x,
+  range = "default",
+  ci = 0.95,
+  ci_method = "ETI",
+  complement = FALSE,
+  verbose = TRUE,
+  ...
+) {
+  # the default range depends on the model (response SD or link function)
+  if (all(range == "default")) {
+    range <- rope_range(x, verbose = verbose)
+  }
+  out <- rope(
+    insight::get_parameters(x, verbose = verbose),
+    range = range,
+    ci = ci,
+    ci_method = ci_method,
+    complement = complement,
+    verbose = verbose,
+    ...
+  )
+  attr(out, "object_name") <- NULL
+  attr(out, "data") <- insight::safe_deparse_symbol(substitute(x))
+  out
+}
+
+#' @export
 rope.mcmc.list <- rope.bcplm
 
 
