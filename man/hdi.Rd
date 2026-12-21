@@ -198,12 +198,11 @@ here. See also \href{https://easystats.github.io/insight/reference/find_paramete
 Both methods return one continuous interval for each value of \code{ci}. For
 multimodal distributions, this interval can include values of low density
 between the modes. With \code{continuous = FALSE}, \code{hdi()} returns the highest
-density region instead. It collects the grid points of
-\code{\link[stats:density]{stats::density()}} with the highest density until they hold the proportion
-\code{ci} of the density mass. Each run of neighboring grid points is one
-interval, and the bounds are its first and last grid point. A multimodal
-distribution can give several intervals, each in its own row. This setting
-ignores \code{method}.
+density region instead. It estimates the density of each draw using
+\code{\link[stats:density]{stats::density()}} and chooses a density threshold to include approximately
+the proportion \code{ci} of the draws. Ties at the threshold can increase the
+included proportion. A multimodal distribution can give several intervals,
+each in its own row. This setting ignores \code{method}.
 \itemize{
 \item \code{method = "samples"} (default) sorts the \code{n} draws and takes the
 narrowest window of \code{ceiling(ci * n) + 1} neighboring sorted draws. The

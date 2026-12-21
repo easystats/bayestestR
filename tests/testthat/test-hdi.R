@@ -123,10 +123,24 @@ test_that("hdi(continuous = FALSE) returns disjoint intervals for bimodal draws"
   expect_lt(out$CI_high[1], 0)
   expect_gt(out$CI_low[2], 0)
   expect_gt(out$CI_low[2] - out$CI_high[1], 4)
-  # the kernel density estimate is wider than the draws, so the union holds
-  # at least the requested mass
-  inside <- (x >= out$CI_low[1] & x <= out$CI_high[1]) | (x >= out$CI_low[2] & x <= out$CI_high[2])
-  expect_gte(mean(inside), 0.9)
+  for (mass in c(0.5, 0.9)) {
+    regions <- hdi(x, ci = mass, continuous = FALSE)
+    inside <- (x >= regions$CI_low[1] & x <= regions$CI_high[1]) |
+      (x >= regions$CI_low[2] & x <= regions$CI_high[2])
+    expect_lt(abs(mean(inside) - mass), 0.001)
+  }
+})
+
+test_that("disjoint HDIs retain tied draws at the density threshold", {
+  equal <- hdi(rep(2, 3), ci = 0.5, continuous = FALSE)
+  expect_identical(equal$CI_low, 2)
+  expect_identical(equal$CI_high, 2)
+
+  x <- rep(c(-4, 4), each = 3)
+  regions <- hdi(x, ci = 0.9, continuous = FALSE)
+  expect_identical(regions$CI_low[1], -4)
+  expect_identical(regions$CI_high[2], 4)
+  expect_shape(regions, nrow = 2L)
 })
 
 test_that("hdi(continuous = FALSE) equals the continuous interval for unimodal draws", {

@@ -80,12 +80,11 @@
 #' Both methods return one continuous interval for each value of `ci`. For
 #' multimodal distributions, this interval can include values of low density
 #' between the modes. With `continuous = FALSE`, `hdi()` returns the highest
-#' density region instead. It collects the grid points of
-#' [stats::density()] with the highest density until they hold the proportion
-#' `ci` of the density mass. Each run of neighboring grid points is one
-#' interval, and the bounds are its first and last grid point. A multimodal
-#' distribution can give several intervals, each in its own row. This setting
-#' ignores `method`.
+#' density region instead. It estimates the density of each draw using
+#' [stats::density()] and chooses a density threshold to include approximately
+#' the proportion `ci` of the draws. Ties at the threshold can increase the
+#' included proportion. A multimodal distribution can give several intervals,
+#' each in its own row. This setting ignores `method`.
 #'
 #' - `method = "samples"` (default) sorts the `n` draws and takes the
 #'   narrowest window of `ceiling(ci * n) + 1` neighboring sorted draws. The
@@ -613,18 +612,29 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
     return(check_ci)
   }
   dens <- stats::density(x)
-  mass <- dens$y / sum(dens$y)
-  # add grid points from the highest density downwards until they hold `ci`
-  ord <- order(dens$y, decreasing = TRUE)
-  n_keep <- which(cumsum(mass[ord]) >= ci - sqrt(.Machine$double.eps))[1]
-  keep <- sort(ord[seq_len(n_keep)])
-  # split the kept grid indices into runs of neighboring points
-  run <- cumsum(c(1L, diff(keep) > 1L))
+  draw_density <- stats::approx(dens$x, dens$y, xout = x, rule = 2, ties = "ordered")$y
+  threshold <- stats::quantile(draw_density, probs = 1 - ci, names = FALSE)
+  # Keep boundary ties despite rounding during interpolation.
+  threshold <- threshold * (1 - 8 * .Machine$double.eps)
+  transitions <- diff(c(FALSE, dens$y >= threshold, FALSE))
+  first <- which(transitions == 1L)
+  last <- which(transitions == -1L) - 1L
+
+  # Interpolate across each crossing so the returned bounds use the same
+  # density as the thresholds evaluated at the draws.
+  crossing <- function(inside, outside) {
+    bounds <- dens$x[inside]
+    valid <- outside > 0L & outside <= length(dens$x)
+    inside <- inside[valid]
+    outside <- outside[valid]
+    fraction <- (threshold - dens$y[inside]) / (dens$y[outside] - dens$y[inside])
+    bounds[valid] <- dens$x[inside] + fraction * (dens$x[outside] - dens$x[inside])
+    bounds
+  }
   data.frame(
     CI = ci,
-    CI_low = dens$x[tapply(keep, run, min)],
-    CI_high = dens$x[tapply(keep, run, max)],
-    row.names = NULL
+    CI_low = pmax(min(x), crossing(first, first - 1L)),
+    CI_high = pmin(max(x), crossing(last, last + 1L))
   )
 }
 
