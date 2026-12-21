@@ -129,7 +129,11 @@ test_that("stored brms prior draws are used for marginal comparisons by default"
   model <- structure(list(draws = posterior), class = "brmsfit")
   reuse <- TRUE
   resample_calls <- 0L
-  local_mocked_bindings(get_parameters = function(x, ...) x$draws, .package = "insight")
+  local_mocked_bindings(
+    get_parameters = function(x, ...) x$draws,
+    clean_parameters = function(...) NULL,
+    .package = "insight"
+  )
   local_mocked_bindings(
     .brms_prior_draws = function(model, parameters) {
       if (reuse) stored[parameters] else NULL
@@ -138,21 +142,26 @@ test_that("stored brms prior draws are used for marginal comparisons by default"
       resample_calls <<- resample_calls + 1L
       if (identical(model, explicit)) explicit else list(draws = refit)
     },
+    bayesfactor_parameters.data.frame = function(posterior, prior, ...) {
+      list(posterior = posterior, prior = prior)
+    },
     bayesfactor_restricted.data.frame = function(posterior, prior, hypothesis) {
       list(posterior = posterior, prior = prior)
     }
   )
 
-  expect_identical(.clean_priors_and_posteriors(model, NULL), list(posterior = posterior, prior = stored))
+  result <- bayesfactor_parameters(model)
+  expect_identical(result$posterior, posterior)
+  expect_identical(result$prior, stored)
   expect_identical(resample_calls, 0L)
 
   expect_identical(
     bayesfactor_restricted(model, "b_x > b_z"),
     list(posterior = posterior, prior = refit)
   )
-  expect_identical(.clean_priors_and_posteriors(model, explicit)$prior, explicit$draws)
+  expect_identical(bayesfactor_parameters(model, prior = explicit)$prior, explicit$draws)
   reuse <- FALSE
-  expect_identical(.clean_priors_and_posteriors(model, NULL)$prior, refit)
+  expect_identical(bayesfactor_parameters(model)$prior, refit)
   expect_identical(resample_calls, 3L)
 })
 
