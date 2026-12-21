@@ -36,7 +36,7 @@ fit_brm <- function(f) {
 
 test_that("mediation, brms responses keep transformations, not addition terms", {
   m <- brms::brm(
-    bf(log(m_pos) | cens(cens) ~ x) + bf(y ~ x + m_pos) + set_rescor(FALSE),
+    brms::bf(log(m_pos) | cens(cens) ~ x) + brms::bf(y ~ x + m_pos) + set_rescor(FALSE),
     data = transform(d, m_pos = exp(m_a)),
     empty = TRUE
   )
@@ -48,7 +48,7 @@ test_that("mediation, brms responses keep transformations, not addition terms", 
 
 test_that("mediation, binary mediators do not suggest rescaling", {
   model <- brms::brm(
-    bf(am ~ hp, family = bernoulli()) + bf(mpg ~ am + hp) + set_rescor(FALSE),
+    brms::bf(am ~ hp, family = bernoulli()) + brms::bf(mpg ~ am + hp) + set_rescor(FALSE),
     data = mtcars,
     empty = TRUE
   )
@@ -64,7 +64,7 @@ test_that("mediation, binary mediators do not suggest rescaling", {
 
 
 test_that("mediation, censored outcome", {
-  m <- fit_brm(bf(ycens | cens(cens) ~ x + m_a) + bf(m_a ~ x) + set_rescor(FALSE))
+  m <- fit_brm(brms::bf(ycens | cens(cens) ~ x + m_a) + brms::bf(m_a ~ x) + set_rescor(FALSE))
   draws <- .draws_effects(m, "ycens", "ma", "x", "m_a")
 
   out <- mediation(m)
@@ -79,7 +79,7 @@ test_that("mediation, censored outcome", {
 
 test_that("mediation, mo() mediator gives informative error", {
   m <- fit_brm(
-    bf(mo_m ~ x, family = cumulative()) + bf(y ~ x + mo(mo_m)) + set_rescor(FALSE)
+    brms::bf(mo_m ~ x, family = cumulative()) + brms::bf(y ~ x + mo(mo_m)) + set_rescor(FALSE)
   )
   err <- tryCatch(mediation(m), error = function(e) e)
   expect_match(conditionMessage(err), "mo()", fixed = TRUE)
@@ -88,7 +88,7 @@ test_that("mediation, mo() mediator gives informative error", {
 
 
 test_that("mediation, two equations, and missing coefficients", {
-  m <- fit_brm(bf(y ~ x + m_a) + bf(m_a ~ x) + set_rescor(FALSE))
+  m <- fit_brm(brms::bf(y ~ x + m_a) + brms::bf(m_a ~ x) + set_rescor(FALSE))
   draws <- .draws_effects(m, "y", "ma", "x", "m_a")
 
   out <- mediation(m)
@@ -144,8 +144,8 @@ fit_d2 <- function(type) {
   if (is.null(.fits_d2[[type]])) {
     f <- switch(
       type,
-      par = bf(y ~ x + m_a + m_b) + bf(m_a ~ x) + bf(m_b ~ x) + set_rescor(FALSE),
-      ser = bf(y ~ x + m_a + m_b) + bf(m_a ~ x) + bf(m_b ~ x + m_a) + set_rescor(FALSE)
+      par = brms::bf(y ~ x + m_a + m_b) + brms::bf(m_a ~ x) + brms::bf(m_b ~ x) + set_rescor(FALSE),
+      ser = brms::bf(y ~ x + m_a + m_b) + brms::bf(m_a ~ x) + brms::bf(m_b ~ x + m_a) + set_rescor(FALSE)
     )
     .fits_d2[[type]] <- skip_if_fit_failed(brms::brm(
       f,
@@ -315,7 +315,7 @@ test_that("mediation, input errors for brms models", {
     fixed = TRUE
   )
 
-  m1 <- brms::brm(bf(y ~ x + m_a), data = d, empty = TRUE)
+  m1 <- brms::brm(brms::bf(y ~ x + m_a), data = d, empty = TRUE)
   expect_error(mediation(m1), "needs a multivariate model", fixed = TRUE)
 })
 

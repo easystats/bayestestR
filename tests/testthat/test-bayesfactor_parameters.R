@@ -47,7 +47,7 @@ test_that("bayesfactor_parameters data frame", {
   )
   expect_equal(bfsd$log_BF, c(-0.12, 0.37), tolerance = 0.1)
 
-  expect_warning(bayesfactor_parameters(Xposterior, Xprior))
+  expect_warning(bayesfactor_parameters(Xposterior, Xprior), regexp = "Bayes factors")
 
   w <- capture_warnings(bfsd <- bayesfactor_parameters(Xposterior))
   expect_match(w, "Prior", all = FALSE)
@@ -103,7 +103,12 @@ test_that("bayesfactor_parameters RSTANARM", {
 
   set.seed(333)
   fit_p <- unupdate(fit, verbose = FALSE)
-  expect_warning(BF2 <- bayesfactor_parameters(fit, fit_p))
+  expect_warning(
+    {
+      BF2 <- bayesfactor_parameters(fit, fit_p)
+    },
+    regexp = "Bayes factors"
+  )
 
   set.seed(333)
   BF1 <- bayesfactor_parameters(fit, verbose = FALSE)

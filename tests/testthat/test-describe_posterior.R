@@ -615,7 +615,7 @@ test_that("describe_posterior: BayesFactor", {
     ),
     tolerance = 0.1,
     ignore_attr = TRUE
-  ))
+  ), regexp = "good default")
 
   set.seed(123)
   expect_warning(expect_equal(
@@ -753,7 +753,7 @@ test_that("describe_posterior: BayesFactor", {
     ),
     tolerance = 0.1,
     ignore_attr = TRUE
-  ))
+  ), regexp = "good default")
 
   skip_on_os("linux")
 
@@ -931,6 +931,8 @@ test_that("describe_posterior - correct CI column order for emmeans and pd-test"
 
 
 test_that("print shows several responses in one table", {
+  skip_if_not_installed("logspline")
+
   set.seed(123)
   x <- data.frame(
     b_mu4_Intercept = rnorm(500, -11),
