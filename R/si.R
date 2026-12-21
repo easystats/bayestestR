@@ -83,6 +83,7 @@
 #'
 #' @export
 si <- function(posterior, ...) {
+  .check_ci_not_null("si", ...)
   UseMethod("si")
 }
 

@@ -766,11 +766,21 @@ print.bayestestR_mediation <- function(x, digits = 3, ...) {
     "red"
   )
 
-  if (any(prop_mediated_ori$Estimate < 0)) {
-    insight::format_alert(
-      "\nDirect and indirect effects have opposite directions. The proportion mediated is not meaningful."
-    )
+  if (.proportion_outside_unit(prop_mediated_ori)) {
+    insight::format_alert(paste0(
+      "\nThe proportion mediated or its interval lies outside 0% to 100%. ",
+      "This occurs when direct and indirect effects have opposite signs or when uncertainty is high. ",
+      "The proportion mediated may not be meaningful."
+    ))
   }
+}
+
+
+# TRUE if the estimate or an interval limit of the proportion mediated is
+# outside 0 to 1
+.proportion_outside_unit <- function(x) {
+  values <- unlist(x[c("Estimate", "CI_low", "CI_high")], use.names = FALSE)
+  any(values < 0 | values > 1, na.rm = TRUE)
 }
 
 

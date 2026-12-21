@@ -168,11 +168,6 @@ to match the \code{posterior}-type input:
 \itemize{
 \item If \code{rvar_col} is specified, \code{prior} should be \emph{the name of an \code{rvar} column} that represents the prior-estimates.
 }
-\item \strong{INLA models (\code{inla})} - If \code{prior} is \code{NULL}, the priors are simulated
-from the normal priors that \code{\link[insight:get_priors]{insight::get_priors()}} returns, with the same
-number of draws as the posterior. Parameters with a flat (improper) prior,
-such as the default intercept of INLA, are dropped with a message, because
-Bayes factors are not defined for them.
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
 \itemize{
 \item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.

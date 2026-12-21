@@ -37,11 +37,8 @@ options(digits = 2)
 
 set.seed(333)
 
-if (
-  !requireNamespace("rstanarm", quietly = TRUE) ||
-    !requireNamespace("datawizard", quietly = TRUE) ||
-    !requireNamespace("ggplot2", quietly = TRUE)
-) {
+pkgs <- c("datawizard", "ggplot2", "rstanarm")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 }
 

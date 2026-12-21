@@ -109,6 +109,7 @@
 #' }
 #' @export
 equivalence_test <- function(x, ...) {
+  .check_ci_not_null("equivalence_test", ...)
   UseMethod("equivalence_test")
 }
 
