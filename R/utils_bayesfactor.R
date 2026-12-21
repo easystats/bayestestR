@@ -78,9 +78,9 @@
 .brms_prior_can_reuse <- function(parameters, variables) {
   is_prior <- startsWith(variables, "prior_")
   stored <- sub("^prior_", "", variables[is_prior])
-  fitted <- variables[!is_prior]
+  fitted_names <- variables[!is_prior]
 
-  if (!all(parameters %in% fitted)) {
+  if (!all(parameters %in% fitted_names)) {
     return(FALSE)
   }
 
@@ -100,7 +100,7 @@
       sub("__.*", "", parameter),
       sub("\\[.*", "", parameter)
     )
-    !(match_name %in% fitted) && match_name %in% shared
+    !(match_name %in% fitted_names) && match_name %in% shared
   }, logical(1)))
 }
 
