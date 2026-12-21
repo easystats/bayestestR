@@ -385,12 +385,11 @@
   density_method = "logspline",
   ...
 ) {
-  if (.is_known_prior(prior) && all(!vapply(prior, is.function, logical(1)))) {
-    # Cannot estimate density...
+  known_prior <- .is_known_prior(prior)
+  if (known_prior && any(vapply(prior, .is_exact_prior_value, logical(1)))) {
+    # A density or probability at one point cannot be plotted as a curve.
     return(NULL)
   }
-
-  .is_known_prior_list <- is.list(prior) && !is.data.frame(prior)
 
   estimate_samples_density <- function(samples) {
     nm <- insight::safe_deparse_symbol(substitute(samples))
@@ -479,7 +478,7 @@
       function(k, nm, rng) {
         .density_points(.density_model(k), rng, factor(nm, levels = nm))
       },
-      known,
+      known[names(ranges)],
       names(ranges),
       ranges
     )
@@ -489,7 +488,7 @@
 
   # 4b. orgenize
   posterior <- estimate_samples_density(posterior)
-  if (.is_known_prior_list) {
+  if (known_prior) {
     prior <- estimate_known_density(prior, attr(posterior, "ranges"))
   } else {
     prior <- estimate_samples_density(prior)
@@ -503,24 +502,66 @@
 
 # density models ----------------------------------------------------------
 
-# A "density model" is a list with the density `d(x, log = FALSE)` and the
+# A "density model" is a list with the log density `log_d(x)` and the
 # cumulative distribution function `p(q)` of one parameter. It is built from
 # samples (logspline or kernel estimate) or from a known distribution.
 
-# known prior: a function (density) or a list with elements `d` and `p`
+.is_prior_density <- function(x) {
+  is.function(x) || ((is.character(x) || inherits(x, "distribution")) && length(x) == 1L)
+}
+
+.is_exact_prior_value <- function(x) {
+  is.numeric(x) && length(x) == 1L
+}
+
 .is_known_prior <- function(x) {
-  # A list that is not a data frame and contains only functions or numeric values of length 1.
-  (is.list(x) && !is.data.frame(x)) &&
-    # Each element is either a function or a numeric value of length 1.
-    all(
-      vapply(x, is.function, logical(1)) |
-        vapply(x, is.numeric, logical(1)) |
-        vapply(x, is.character, logical(1))
-    ) &&
-    all(lengths(x) == 1L)
+  is.list(x) && !is.data.frame(x) &&
+    all(vapply(x, function(value) .is_prior_density(value) || .is_exact_prior_value(value), logical(1)))
+}
+
+.normalize_known_priors <- function(prior, parameters, allow_exact = TRUE) {
+  if (is.data.frame(prior)) {
+    return(prior)
+  }
+  if (inherits(prior, "distribution")) {
+    prior <- stats::setNames(lapply(seq_along(prior), function(i) prior[[i]]), names(prior))
+  } else if (.is_prior_density(prior) || .is_exact_prior_value(prior)) {
+    prior <- list(prior)
+  }
+
+  if (!.is_known_prior(prior)) {
+    insight::format_error("Supply a data frame of prior draws or supported known priors.")
+  }
+  if (length(prior) != length(parameters)) {
+    insight::format_error("The list of known priors must have one element per parameter of `posterior`.")
+  }
+  if (!allow_exact && any(vapply(prior, .is_exact_prior_value, logical(1)))) {
+    insight::format_error(
+      "Support intervals require prior draws or a known density for each parameter.",
+      "An exact numeric density or probability is insufficient."
+    )
+  }
+
+  prior_names <- names(prior)
+  if (!is.null(prior_names)) {
+    if (anyDuplicated(prior_names) || !setequal(prior_names, parameters)) {
+      insight::format_error("Names of known priors must match the columns of `posterior` exactly.")
+    }
+    prior <- prior[parameters]
+  }
+  names(prior) <- parameters
+  prior
 }
 
 .density_model <- function(x, method = "logspline", ...) {
+  if (inherits(x, "distribution")) {
+    insight::check_if_installed("distributional")
+    return(list(
+      log_d = function(q) stats::density(x, q, log = TRUE)[[1L]],
+      p = function(q) distributional::cdf(x, q)[[1L]]
+    ))
+  }
+
   # Given function name
   if (is.character(x)) {
     d_fun <- match.fun(paste0("d", x))
@@ -534,7 +575,8 @@
 
   # Given function
   if (is.function(x)) {
-    d_fun <- x
+    accepts_log <- any(c("log", "...") %in% names(formals(x)))
+    d_fun <- if (accepts_log) function(q) x(q, log = FALSE) else x
     p_fun <- function(q) {
       if (is.infinite(q)) {
         return(as.numeric(q > 0))
@@ -544,7 +586,7 @@
     }
 
     return(list(
-      log_d = function(q) d_fun(q, log = TRUE),
+      log_d = if (accepts_log) function(q) x(q, log = TRUE) else function(q) log(x(q)),
       p = p_fun
     ))
   }
@@ -555,16 +597,10 @@
   if (method == "logspline") {
     f_x <- .dens_logspline(x, ...)
 
-    list(
+    return(list(
       log_d = function(q) logspline::dlogspline(q, f_x, log = TRUE),
-      p = function(q) {
-        if (is.infinite(q)) {
-          return(as.numeric(q > 0))
-        }
-
-        logspline::plogspline(q, f_x)
-      }
-    )
+      p = function(q) if (is.infinite(q)) as.numeric(q > 0) else logspline::plogspline(q, f_x)
+    ))
   }
 
   # ... or using kernel density estimation
@@ -576,13 +612,10 @@
   cdf <- cdf / max(cdf)
   d_fun <- stats::approxfun(dens$x, dens$y, yleft = 0, yright = 0)
   p_fun <- stats::approxfun(dens$x, cdf, yleft = 0, yright = 1)
-  return(list(
-    log_d = function(q) {
-      out <- d_fun(q)
-      log(out)
-    },
+  list(
+    log_d = function(q) log(d_fun(q)),
     p = p_fun
-  ))
+  )
 }
 
 #' @keywords internal
@@ -607,5 +640,5 @@
       reason = "for density estimation; Install it or use `density_method = 'kernel'` instead"
     )
   }
-  return(method)
+  method
 }

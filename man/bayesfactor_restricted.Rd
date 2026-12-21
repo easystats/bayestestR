@@ -155,43 +155,11 @@ See examples and \link{bayesfactor_methods}.
 }
 \section{Obtaining prior samples}{
 
-
-It is important to provide the correct \code{prior} for meaningful results,
-to match the \code{posterior}-type input. These can either be know prior
-densities, or an object representing prior samples.
-\subsection{Known Prior Densities}{
-
-Any of the following can be used to specify a known prior density, which
-skips the estimation of the prior density (and produce a more accurate and
-stable estimate). These must be \strong{lists} matching \code{posterior} in column
-order or names contatinig either:
-\itemize{
-\item \strong{Function name} such as \code{"norm"} for \code{dnorm} (or \code{"t"} for \code{dt}, etc.)
-of the known prior density. This will be used for both the density and
-cumulative distribution functions.
-\item \strong{Functions} (such as \code{dnorm}, or \code{function(x, ...) dnorm(x, 0, 2, ...)}) of
-the known prior density. If a cumulative distribution function is needed
-(interval nulls and/or directional hypotheses), it will be integrated
-numerically from the density function (but see limitations in \code{\link[stats:integrate]{stats::integrate()}}).
-}
-
-These functions must accept the following arguments:
-\enumerate{
-\item \emph{A vector} of values at which to evaluate the density.
-\item \code{log} (logical) - whether to return the log-density or not.
-}
-
-\code{bayesfactor_parameters()} can also accept a list of the null density /
-probability under the prior distribution.
-\emph{Only use this option if you are 100\% sure you know how to compute these!}
-}
-
-\subsection{Prior Samples}{
 \itemize{
 \item \strong{A data frame} - representing the prior-estimates, matching \code{posterior}
 in column order or names.
 \itemize{
-\item If \verb{posterior is a numeric vector, }prior` should also be a \emph{numeric vector},
+\item If \code{posterior} is a numeric vector, \code{prior} should also be a \emph{numeric vector},
 representing the prior-estimates.
 \item If \code{rvar_col} is specified for the posterior, \code{prior} should be \emph{the name}
 of an \code{rvar} column_ that represents the prior-estimates.
@@ -210,7 +178,6 @@ prior-model (See \code{\link[=unupdate]{unupdate()}}).
 \item \code{prior} can also be \emph{the original (posterior) model}, in which case the function
 will try to "unupdate" the estimates (not supported if the estimates have undergone
 any transformations -- \code{"log"}, \code{"response"}, etc. -- or any \code{regrid}ing).
-}
 }
 }
 }

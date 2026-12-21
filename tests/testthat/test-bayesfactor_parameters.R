@@ -231,6 +231,30 @@ test_that("bayesfactor_parameters, known prior", {
 })
 
 
+test_that("bayesfactor_parameters uses distributional density and cumulative probability", {
+  skip_if_not_installed("distributional")
+  draws <- qnorm(ppoints(2000), mean = 0.5, sd = 0.3)
+  prior <- stats::setNames(distributional::dist_normal(0, 2), "parameter")
+  density <- function(x) dnorm(x, sd = 2)
+  for (null in list(0, c(-Inf, 0))) {
+    res <- bayesfactor_parameters(draws, prior, null = null, density_method = "kernel", verbose = FALSE)
+    reference <- bayesfactor_parameters(draws, density, null = null, density_method = "kernel", verbose = FALSE)
+    expect_equal(res$log_BF, reference$log_BF, tolerance = 1e-10)
+    plot_data <- attr(res, "plot_data")$plot_data
+    prior_rows <- plot_data[plot_data$Distribution == "prior", ]
+    expect_equal(prior_rows$y, dnorm(prior_rows$x, sd = 2), tolerance = 1e-12)
+  }
+})
+
+test_that("bayesfactor_parameters uses logspline by default", {
+  skip_if_not_installed("logspline")
+  draws <- qnorm(ppoints(2000), mean = 0.5, sd = 0.3)
+  fit <- logspline::logspline(draws)
+  actual <- bayesfactor_parameters(draws, dnorm, verbose = FALSE)
+  expected <- dnorm(0, log = TRUE) - logspline::dlogspline(0, fit, log = TRUE)
+  expect_equal(actual$log_BF, expected, tolerance = 1e-10)
+})
+
 test_that("bayesfactor_parameters, kernel density method", {
   set.seed(1)
   posterior <- rnorm(4e4, 0.5, 0.3)

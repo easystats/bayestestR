@@ -54,8 +54,8 @@
 #' This method is used to compute Bayes factors based on prior and posterior
 #' distributions.
 #' \cr \cr
-#' Note that the `logspline` package is used for estimating densities and
-#' probabilities, and must be installed for the function to work.
+#' The default `"logspline"` method requires the `logspline` package. Use
+#' `density_method = "kernel"` to estimate densities with [stats::density()].
 #'
 #'
 #' ## One-sided & Dividing Tests (setting an order restriction):
@@ -84,40 +84,32 @@
 #'
 #' @inheritSection bayesfactor_methods Prior and posterior considerations
 #'
-#' @section Obtaining prior samples:
+#' @section Known prior densities:
 #'
-#' It is important to provide the correct `prior` for meaningful results,
-#' to match the `posterior`-type input. These can either be know prior
-#' densities, or an object representing prior samples.
+#' Supply a known continuous univariate prior to use its density directly.
+#' For a data frame, use one prior per parameter in a list or **distributional**
+#' vector. The names, if present, must match the `posterior` columns.
 #'
-#' ## Known Prior Densities
-#'
-#' Any of the following can be used to specify a known prior density, which
-#' skips the estimation of the prior density (and produce a more accurate and
-#' stable estimate). These must be **lists** matching `posterior` in column
-#' order or names contatinig either:
-#'
-#' - **Function name** such as `"norm"` for `dnorm` (or `"t"` for `dt`, etc.)
-#'   of the known prior density. This will be used for both the density and
-#'   cumulative distribution functions.
-#' - **Functions** (such as `dnorm`, or `function(x, ...) dnorm(x, 0, 2, ...)`) of
-#'   the known prior density. If a cumulative distribution function is needed
-#'   (interval nulls and/or directional hypotheses), it will be integrated
-#'   numerically from the density function (but see limitations in [stats::integrate()]).
-#'
-#' These functions must accept the following arguments:
-#'   1. _A vector_ of values at which to evaluate the density.
-#'   2. `log` (logical) - whether to return the log-density or not.
+#' - **Family name** such as `"norm"` to use `dnorm()` and `pnorm()` with their
+#'   default parameters.
+#' - **Density function** such as `dnorm` or `function(x) dnorm(x, sd = 2)`.
+#'   The function must accept a vector of values. A `log` argument, whether
+#'   explicit or forwarded through `...`, is used to obtain the log density.
+#'   For interval nulls or directional hypotheses, [stats::integrate()] computes
+#'   the cumulative distribution function from the density.
+#' - **A distribution** from the **distributional** package, such as
+#'   `distributional::dist_normal(0, 2)`. Its density and cumulative distribution
+#'   function are evaluated directly.
 #'
 #' `bayesfactor_parameters()` can also accept a list of the null density /
 #' probability under the prior distribution.
 #' _Only use this option if you are 100% sure you know how to compute these!_
 
-#' ## Prior Samples
+#' @section Obtaining prior samples:
 #'
 #' - **A data frame** - representing the prior-estimates, matching `posterior`
 #'   in column order or names.
-#'   - If `posterior is a numeric vector, `prior` should also be a _numeric vector_,
+#'   - If `posterior` is a numeric vector, `prior` should also be a _numeric vector_,
 #'     representing the prior-estimates.
 #'   - If `rvar_col` is specified for the posterior, `prior` should be _the name_
 #'     of an `rvar` column_ that represents the prior-estimates.
@@ -313,9 +305,8 @@ bayesfactor_parameters.data.frame <- function(
     cl[[1]] <- bayestestR::bayesfactor_parameters
     cl$posterior <- x_rvar
     cl$rvar_col <- NULL
-    prior_rvar <- .possibly_extract_rvar_col(posterior, prior)
-    if (length(prior_rvar) > 0L) {
-      cl$prior <- prior_rvar
+    if (is.character(prior) && length(prior) == 1L && inherits(posterior[[prior]], "rvar")) {
+      cl$prior <- posterior[[prior]]
     }
     out <- eval.parent(cl)
 
@@ -347,24 +338,10 @@ bayesfactor_parameters.data.frame <- function(
     }
   }
 
-  if (.is_known_prior(prior)) {
-    if (length(prior) != ncol(posterior)) {
-      insight::format_error(
-        "The list of known priors must have one element per parameter of `posterior`."
-      )
-    }
-
-    prior_names <- names(prior)
-    if (!is.null(prior_names)) {
-      if (anyDuplicated(prior_names) || !setequal(prior_names, colnames(posterior))) {
-        insight::format_error(
-          "Names of known priors must match the columns of `posterior` exactly."
-        )
-      }
-      prior <- prior[colnames(posterior)]
-    }
-  } else if (
-    verbose && length(null) == 1L && (nrow(posterior) < 4e4 || nrow(prior) < 4e4)
+  prior <- .normalize_known_priors(prior, colnames(posterior))
+  if (
+    !.is_known_prior(prior) &&
+      verbose && length(null) == 1L && (nrow(posterior) < 4e4 || nrow(prior) < 4e4)
   ) {
     insight::format_warning(
       "Bayes factors might not be precise.",
@@ -432,14 +409,11 @@ bayesfactor_parameters.numeric <- function(
       )
     }
   }
-  if (
-    is.function(prior) ||
-      ((is.numeric(prior) || is.character(prior)) && length(prior) == 1L)
-  ) {
-    prior <- list(X = prior)
-  } else if (is.numeric(prior)) {
+  if (is.numeric(prior) && length(prior) != 1L) {
     prior <- data.frame(X = prior)
-  } else {
+  } else if (inherits(prior, "distribution") && length(prior) == 1L) {
+    prior <- unname(prior)
+  } else if (!.is_prior_density(prior) && !.is_exact_prior_value(prior)) {
     insight::format_error(
       "Prior must be a vector of prior samples, or a known prior density (see ?bayesfactor_parameters)."
     )
@@ -471,9 +445,12 @@ bayesfactor_parameters.draws <- function(
   ...,
   verbose = TRUE
 ) {
+  if (inherits(prior, c("draws", "rvar"))) {
+    prior <- .posterior_draws_to_df(prior)
+  }
   bayesfactor_parameters(
     .posterior_draws_to_df(posterior),
-    prior = if (!is.null(prior)) .posterior_draws_to_df(prior),
+    prior = prior,
     direction = direction,
     null = null,
     verbose = verbose,
