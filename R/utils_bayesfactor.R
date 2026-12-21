@@ -10,25 +10,11 @@
   posterior,
   prior,
   verbose = TRUE,
-  use_prior_draws = FALSE,
   ...
 ) {
   # Get Priors
   if (is.null(prior)) {
     prior <- posterior
-    # reuse prior draws stored in the model, if there are any
-    if (isTRUE(use_prior_draws) && inherits(posterior, "brmsfit")) {
-      posterior_draws <- insight::get_parameters(posterior, ...)
-      prior_draws <- .brms_prior_draws(posterior, posterior_draws)
-      if (!is.null(prior_draws)) {
-        return(list(posterior = posterior_draws, prior = prior_draws))
-      }
-      if (verbose) {
-        insight::format_alert(
-          "The model has no prior draws for all parameters, sampling the priors instead."
-        )
-      }
-    }
   }
 
   prior <- try(unupdate(prior, verbose = verbose), silent = TRUE)
@@ -55,44 +41,67 @@
 }
 
 #' @keywords internal
-.clean_priors_and_posteriors.brmsfit <- .clean_priors_and_posteriors.stanreg
+.clean_priors_and_posteriors.brmsfit <- function(posterior, prior, verbose = TRUE, ...) {
+  if (is.null(prior)) {
+    posterior_draws <- insight::get_parameters(posterior, ...)
+    prior_draws <- .brms_prior_draws(posterior, names(posterior_draws))
+    if (!is.null(prior_draws)) {
+      return(list(posterior = posterior_draws, prior = prior_draws))
+    }
+  }
+
+  .clean_priors_and_posteriors.stanreg(posterior, prior, verbose = verbose, ...)
+}
 
 
-# Prior draws that `brms` stores with `sample_prior = "yes"`. Returns a data
-# frame with one column per column of `posterior_draws`, or `NULL` if a
-# parameter has no prior draws (e.g., a flat prior).
-.brms_prior_draws <- function(model, posterior_draws) {
-  all_draws <- as.data.frame(model)
-  prior_draws <- all_draws[startsWith(names(all_draws), "prior_")]
-  if (!ncol(prior_draws)) {
+.brms_prior_draws <- function(model, parameters) {
+  if (!length(parameters) || !"prior_draws" %in% getNamespaceExports("brms")) {
     return(NULL)
   }
-  # the prior column of a parameter is its own prior, or the prior of its
-  # group (`sd_g`) or class (`b`, `sd`, `cor`)
-  source_column <- vapply(
-    names(posterior_draws),
-    function(nm) {
-      candidates <- paste0(
-        "prior_",
-        unique(c(nm, sub("__.*", "", nm), sub("_.*", "", nm)))
-      )
-      if (nm == "b_Intercept") {
-        candidates <- c("prior_Intercept", candidates)
-      }
-      candidates <- candidates[candidates %in% names(prior_draws)]
-      if (length(candidates)) candidates[1] else NA_character_
-    },
-    character(1)
-  )
-  if (anyNA(source_column)) {
+  # brms cannot supply stored draws for a centered overall intercept.
+  if (
+    "Intercept" %in% model$prior$class &&
+      any(grepl("^b_.*Intercept($|\\[)", parameters))
+  ) {
     return(NULL)
   }
-  out <- prior_draws[source_column]
-  # parameters sharing a prior column get independent copies of its draws
-  duplicated_source <- duplicated(source_column)
-  out[duplicated_source] <- lapply(out[duplicated_source], sample)
-  names(out) <- names(posterior_draws)
-  out
+  if (!.brms_prior_can_reuse(parameters, posterior::variables(model))) {
+    return(NULL)
+  }
+  draws <- brms::prior_draws(model, variable = parameters)
+  if (!all(parameters %in% names(draws))) {
+    return(NULL)
+  }
+  draws[parameters]
+}
+
+.brms_prior_can_reuse <- function(parameters, variables) {
+  is_prior <- startsWith(variables, "prior_")
+  stored <- sub("^prior_", "", variables[is_prior])
+  fitted <- variables[!is_prior]
+
+  if (!all(parameters %in% fitted)) {
+    return(FALSE)
+  }
+
+  all(vapply(parameters, function(parameter) {
+    # brms selects the longest prefix. A different coefficient can share that
+    # prefix, so verify the match before asking brms to extract the draws.
+    matches <- stored[startsWith(parameter, stored)]
+    if (!length(matches)) {
+      return(FALSE)
+    }
+    match_name <- matches[which.max(nchar(matches))]
+    if (identical(match_name, parameter)) {
+      return(TRUE)
+    }
+    shared <- c(
+      sub("_.*", "", parameter),
+      sub("__.*", "", parameter),
+      sub("\\[.*", "", parameter)
+    )
+    !(match_name %in% fitted) && match_name %in% shared
+  }, logical(1)))
 }
 
 

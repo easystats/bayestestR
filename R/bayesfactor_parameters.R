@@ -31,11 +31,6 @@
 #'   tailed) or `1`, `"right"` (right tailed).
 #' @param null Value of the null, either a scalar (for point-null) or a range
 #'   (for a interval-null).
-#' @param use_prior_draws Logical, only used for `brmsfit` objects when `prior`
-#'   is `NULL`. If `TRUE`, the function uses the prior draws stored in the
-#'   model (fitted with `sample_prior = "yes"`) and does not sample the priors
-#'   again with [unupdate()]. See 'Details'. If the model does not contain
-#'   prior draws for all parameters, the function falls back to [unupdate()].
 #' @param ... Arguments passed to and from other methods. (Can be used to pass
 #'   arguments to internal [logspline::logspline()].)
 #' @inheritParams hdi
@@ -93,14 +88,13 @@
 #'   - If `rvar_col` is specified, `prior` should be _the name of an `rvar` column_ that represents the prior-estimates.
 #' - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 #'   - `prior` should be _a model an equivalent model with MCMC samples from the priors **only**_. See [unupdate()].
-#'   - If `prior` is set to `NULL`, [unupdate()] is called internally (not supported for `brmsfit_multiple` model).
-#'   - For `brmsfit` models fitted with `sample_prior = "yes"`, `use_prior_draws = TRUE`
-#'     takes the prior draws from the model (the `prior_*` columns). A parameter
-#'     `b_x` uses `prior_b_x` if it exists, otherwise the shared prior `prior_b`
-#'     (similarly for `sd_*`, `cor_*`, `b_Intercept`, and `sigma`). Parameters that
-#'     share a prior column get an independently shuffled copy of its draws.
-#'     Parameters with a flat prior have no prior draws, so the function falls back
-#'     to [unupdate()], which fails for flat priors.
+#'   - For marginal comparisons of a `brmsfit` model with `prior = NULL`,
+#'     stored prior draws from `sample_prior = "yes"` are used when they can be
+#'     matched to every requested parameter without ambiguity.
+#'   - When a model supports refitting and the comparison needs prior draws,
+#'     [unupdate()] can fit a prior-only model.
+#'   - [bayesfactor_restricted()] uses [unupdate()] to obtain joint prior draws
+#'     for order restrictions.
 #' - **Output from a `{marginaleffects}` function** - `prior` should also be _an equivalent output_ from a `{marginaleffects}` function based on a prior-model
 #'  (See [unupdate()]).
 #' - **Output from an `{emmeans}` function**
@@ -312,7 +306,6 @@ bayesfactor_parameters.stanreg <- function(
   effects = "fixed",
   component = "conditional",
   parameters = NULL,
-  use_prior_draws = FALSE,
   ...,
   verbose = TRUE
 ) {
@@ -321,7 +314,6 @@ bayesfactor_parameters.stanreg <- function(
   samps <- .clean_priors_and_posteriors(
     posterior,
     prior,
-    use_prior_draws = use_prior_draws,
     effects = effects,
     component = component,
     parameters = parameters,

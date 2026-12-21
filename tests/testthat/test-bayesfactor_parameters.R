@@ -121,31 +121,50 @@ test_that("bayesfactor_parameters BRMS", {
   expect_error(bayesfactor_parameters(brms_mixed_1))
 })
 
-test_that("brms prior draws are matched to parameters", {
-  registerS3method("as.data.frame", "fake_brms", function(x, ...) x$draws)
-  set.seed(1)
-  n <- 50
-  draws <- data.frame(
-    b_Intercept = rnorm(n), b_x = rnorm(n), b_z = rnorm(n), sigma = rexp(n),
-    sd_g__Intercept = rexp(n), prior_Intercept = rnorm(n), prior_b = rnorm(n),
-    prior_sigma = rexp(n), prior_sd_g = rexp(n)
+test_that("stored brms prior draws are used for marginal comparisons by default", {
+  posterior <- data.frame(b_x = c(1, 2), b_z = c(3, 4))
+  stored <- data.frame(b_x = c(-1, 1), b_z = c(-2, 2))
+  refit <- data.frame(b_x = c(-2, 2), b_z = c(-3, 3))
+  explicit <- structure(list(draws = stored * 2), class = "brmsfit")
+  model <- structure(list(draws = posterior), class = "brmsfit")
+  reuse <- TRUE
+  resample_calls <- 0L
+  local_mocked_bindings(get_parameters = function(x, ...) x$draws, .package = "insight")
+  local_mocked_bindings(
+    .brms_prior_draws = function(model, parameters) {
+      if (reuse) stored[parameters] else NULL
+    },
+    unupdate = function(model, ...) {
+      resample_calls <<- resample_calls + 1L
+      if (identical(model, explicit)) explicit else list(draws = refit)
+    },
+    bayesfactor_restricted.data.frame = function(posterior, prior, hypothesis) {
+      list(posterior = posterior, prior = prior)
+    }
   )
-  model <- structure(list(draws = draws), class = "fake_brms")
-  post <- draws[c("b_Intercept", "b_x", "b_z", "sigma", "sd_g__Intercept")]
-  out <- bayestestR:::.brms_prior_draws(model, post)
-  expect_named(out, names(post))
-  expect_identical(out$b_Intercept, draws$prior_Intercept)
-  expect_identical(out$b_x, draws$prior_b)
-  expect_identical(out$sigma, draws$prior_sigma)
-  expect_identical(out$sd_g__Intercept, draws$prior_sd_g)
-  # b_z shares prior_b with b_x, but holds shuffled draws
-  expect_false(identical(out$b_z, out$b_x))
-  expect_identical(sort(out$b_z), sort(draws$prior_b))
 
-  # a parameter without a prior column (flat prior)
-  post$phi <- rnorm(n)
-  expect_null(bayestestR:::.brms_prior_draws(model, post))
-  # no prior draws at all
-  model$draws <- draws[names(post)[1:4]]
-  expect_null(bayestestR:::.brms_prior_draws(model, post[1:4]))
+  expect_identical(.clean_priors_and_posteriors(model, NULL), list(posterior = posterior, prior = stored))
+  expect_identical(resample_calls, 0L)
+
+  expect_identical(
+    bayesfactor_restricted(model, "b_x > b_z"),
+    list(posterior = posterior, prior = refit)
+  )
+  expect_identical(.clean_priors_and_posteriors(model, explicit)$prior, explicit$draws)
+  reuse <- FALSE
+  expect_identical(.clean_priors_and_posteriors(model, NULL)$prior, refit)
+  expect_identical(resample_calls, 3L)
+})
+
+test_that("stored brms priors need unambiguous coefficient matches", {
+  variables <- c(
+    "b_x", "b_xy", "b_x_y", "b_z", "sigma", "sd_site__Intercept",
+    "prior_b", "prior_b_x", "prior_sigma", "prior_sd_site"
+  )
+  expect_true(.brms_prior_can_reuse(c("b_x", "b_z", "sigma", "sd_site__Intercept"), variables))
+  expect_false(.brms_prior_can_reuse("b_xy", variables))
+  expect_false(.brms_prior_can_reuse("b_x_y", variables))
+  expect_false(.brms_prior_can_reuse("bogus", variables))
+  expect_false(.brms_prior_can_reuse("b_z", setdiff(variables, "prior_b")))
+  expect_false(.brms_prior_can_reuse("sd_g_a__Intercept", c("sd_g_a__Intercept", "prior_sd", "prior_sd_g")))
 })

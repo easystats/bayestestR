@@ -28,11 +28,8 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
-* `bayesfactor_parameters()` gains a `use_prior_draws` argument for `brmsfit`
-  models. With `use_prior_draws = TRUE` and `prior = NULL`, the function uses
-  the prior draws of a model fitted with `sample_prior = "yes"` and does not
-  sample the priors again with `unupdate()`. The default `FALSE` keeps the
-  current behavior (#650).
+* `bayesfactor_parameters()` reuses stored `brmsfit` prior draws when they
+  cover all requested parameters and `prior = NULL` (#650).
 
 * `estimate_density()` with the default kernel method, and the functions that
   use it (such as `map_estimate()`, `p_map()` and `describe_posterior()`), are

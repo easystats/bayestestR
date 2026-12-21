@@ -153,7 +153,13 @@ bayesfactor_restricted.stanreg <- function(
   component = "conditional",
   ...
 ) {
-  samps <- .clean_priors_and_posteriors(
+  # Order restrictions need joint prior draws. brms stores marginal draws.
+  clean_draws <- if (inherits(posterior, "brmsfit")) {
+    .clean_priors_and_posteriors.stanreg
+  } else {
+    .clean_priors_and_posteriors
+  }
+  samps <- clean_draws(
     posterior,
     prior,
     effects = effects,
