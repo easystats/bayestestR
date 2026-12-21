@@ -68,11 +68,20 @@
   if (!.brms_prior_can_reuse(parameters, posterior::variables(model))) {
     return(NULL)
   }
-  draws <- brms::prior_draws(model, variable = parameters)
+  draws <- tryCatch(brms::prior_draws(model, variable = parameters), error = function(e) NULL)
   if (!all(parameters %in% names(draws))) {
     return(NULL)
   }
-  draws[parameters]
+  draws <- draws[parameters]
+  usable <- vapply(
+    draws,
+    function(x) is.numeric(x) && all(is.finite(x)) && length(unique(x)) >= 3L,
+    logical(1)
+  )
+  if (!all(usable)) {
+    return(NULL)
+  }
+  draws
 }
 
 .brms_prior_can_reuse <- function(parameters, variables) {

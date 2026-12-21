@@ -168,3 +168,43 @@ test_that("stored brms priors need unambiguous coefficient matches", {
   expect_false(.brms_prior_can_reuse("b_z", setdiff(variables, "prior_b")))
   expect_false(.brms_prior_can_reuse("sd_g_a__Intercept", c("sd_g_a__Intercept", "prior_sd", "prior_sd_g")))
 })
+
+test_that("unusable stored brms prior draws are refitted", {
+  skip_if_not_installed("brms")
+  skip_if_not_installed("posterior")
+  skip_if_not_or_load_if_installed("logspline", "2.1.21")
+
+  draws <- qnorm(ppoints(100))
+  posterior <- data.frame(b_x = draws + 0.4)
+  refit <- data.frame(b_x = draws)
+  model <- structure(list(posterior = posterior), class = "brmsfit")
+
+  local_mocked_bindings(
+    get_parameters = function(x, ...) x$posterior,
+    clean_parameters = function(...) NULL,
+    .package = "insight"
+  )
+  local_mocked_bindings(variables = function(...) c("b_x", "prior_b_x"), .package = "posterior")
+  local_mocked_bindings(
+    prior_draws = function(x, ...) {
+      if (is.null(x$stored)) {
+        stop("Cannot extract stored draws from this fit", call. = FALSE)
+      }
+      x$stored
+    },
+    .package = "brms"
+  )
+  local_mocked_bindings(
+    update = function(object, sample_prior, ...) {
+      stopifnot(identical(sample_prior, "only"))
+      list(posterior = refit)
+    },
+    .package = "stats"
+  )
+
+  expected <- bayesfactor_parameters(posterior, refit, verbose = FALSE)$log_BF
+  for (unavailable in list(data.frame(b_x = rep(NA_real_, 100)), data.frame(b_x = rep(1, 100)), NULL)) {
+    model$stored <- unavailable
+    expect_identical(bayesfactor_parameters(model, verbose = FALSE)$log_BF, expected)
+  }
+})
