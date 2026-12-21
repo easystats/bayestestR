@@ -153,18 +153,14 @@ bayesfactor_restricted.stanreg <- function(
   component = "conditional",
   ...
 ) {
-  # Order restrictions need joint prior draws. brms stores marginal draws.
-  clean_draws <- if (inherits(posterior, "brmsfit")) {
-    .clean_priors_and_posteriors.stanreg
-  } else {
-    .clean_priors_and_posteriors
-  }
-  samps <- clean_draws(
+  # Order restrictions need joint prior draws.
+  samps <- .clean_priors_and_posteriors(
     posterior,
     prior,
     effects = effects,
     component = component,
-    verbose = verbose
+    verbose = verbose,
+    joint_prior = TRUE
   )
 
   # Get savage-dickey BFs

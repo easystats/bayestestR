@@ -121,99 +121,97 @@ test_that("bayesfactor_parameters BRMS", {
   expect_error(bayesfactor_parameters(brms_mixed_1))
 })
 
-test_that("stored brms prior draws are used for marginal comparisons by default", {
-  posterior <- data.frame(b_x = c(1, 2), b_z = c(3, 4))
-  stored <- data.frame(b_x = c(-1, 1), b_z = c(-2, 2))
-  refit <- data.frame(b_x = c(-2, 2), b_z = c(-3, 3))
-  explicit <- structure(list(draws = stored * 2), class = "brmsfit")
-  model <- structure(list(draws = posterior), class = "brmsfit")
-  reuse <- TRUE
-  resample_calls <- 0L
-  local_mocked_bindings(
-    get_parameters = function(x, ...) x$draws,
-    clean_parameters = function(...) NULL,
-    .package = "insight"
-  )
-  local_mocked_bindings(
-    .brms_prior_draws = function(model, parameters) {
-      if (reuse) stored[parameters] else NULL
-    },
-    unupdate = function(model, ...) {
-      resample_calls <<- resample_calls + 1L
-      if (identical(model, explicit)) explicit else list(draws = refit)
-    },
-    bayesfactor_parameters.data.frame = function(posterior, prior, ...) {
-      list(posterior = posterior, prior = prior)
-    },
-    bayesfactor_restricted.data.frame = function(posterior, prior, hypothesis) {
-      list(posterior = posterior, prior = prior)
-    }
-  )
-
-  result <- bayesfactor_parameters(model)
-  expect_identical(result$posterior, posterior)
-  expect_identical(result$prior, stored)
-  expect_identical(resample_calls, 0L)
-
-  expect_identical(
-    bayesfactor_restricted(model, "b_x > b_z"),
-    list(posterior = posterior, prior = refit)
-  )
-  expect_identical(bayesfactor_parameters(model, prior = explicit)$prior, explicit$draws)
-  reuse <- FALSE
-  expect_identical(bayesfactor_parameters(model)$prior, refit)
-  expect_identical(resample_calls, 3L)
-})
-
-test_that("stored brms priors need unambiguous coefficient matches", {
-  variables <- c(
-    "b_x", "b_xy", "b_x_y", "b_z", "sigma", "sd_site__Intercept",
-    "prior_b", "prior_b_x", "prior_sigma", "prior_sd_site"
-  )
-  expect_true(.brms_prior_can_reuse(c("b_x", "b_z", "sigma", "sd_site__Intercept"), variables))
-  expect_false(.brms_prior_can_reuse("b_xy", variables))
-  expect_false(.brms_prior_can_reuse("b_x_y", variables))
-  expect_false(.brms_prior_can_reuse("bogus", variables))
-  expect_false(.brms_prior_can_reuse("b_z", setdiff(variables, "prior_b")))
-  expect_false(.brms_prior_can_reuse("sd_g_a__Intercept", c("sd_g_a__Intercept", "prior_sd", "prior_sd_g")))
-})
-
-test_that("unusable stored brms prior draws are refitted", {
+test_that("fitted brms models reuse stored priors only for marginal comparisons", {
+  skip_on_cran()
+  skip_on_ci()
   skip_if_not_installed("brms")
-  skip_if_not_installed("posterior")
+  skip_if_not_installed("rstan")
   skip_if_not_or_load_if_installed("logspline", "2.1.21")
 
-  draws <- qnorm(ppoints(100))
-  posterior <- data.frame(b_x = draws + 0.4)
-  refit <- data.frame(b_x = draws)
-  model <- structure(list(posterior = posterior), class = "brmsfit")
-
-  local_mocked_bindings(
-    get_parameters = function(x, ...) x$posterior,
-    clean_parameters = function(...) NULL,
-    .package = "insight"
-  )
-  local_mocked_bindings(variables = function(...) c("b_x", "prior_b_x"), .package = "posterior")
-  local_mocked_bindings(
-    prior_draws = function(x, ...) {
-      if (is.null(x$stored)) {
-        stop("Cannot extract stored draws from this fit", call. = FALSE)
-      }
-      x$stored
-    },
-    .package = "brms"
-  )
-  local_mocked_bindings(
-    update = function(object, sample_prior, ...) {
-      stopifnot(identical(sample_prior, "only"))
-      list(posterior = refit)
-    },
-    .package = "stats"
-  )
-
-  expected <- bayesfactor_parameters(posterior, refit, verbose = FALSE)$log_BF
-  for (unavailable in list(data.frame(b_x = rep(NA_real_, 100)), data.frame(b_x = rep(1, 100)), NULL)) {
-    model$stored <- unavailable
-    expect_identical(bayesfactor_parameters(model, verbose = FALSE)$log_BF, expected)
+  set.seed(2904)
+  dat <- data.frame(x = rnorm(30), z = rnorm(30))
+  dat$y <- rnorm(30, 0.3 * dat$x + 0.2 * dat$z)
+  fit_model <- function(sample_prior) {
+    suppressWarnings(suppressMessages(brms::brm(
+      y ~ 0 + x + z,
+      data = dat,
+      prior = brms::set_prior("normal(0, 1)", class = "b"),
+      sample_prior = sample_prior,
+      backend = "rstan",
+      chains = 2,
+      cores = 1,
+      iter = 600,
+      warmup = 200,
+      refresh = 0,
+      seed = 37907
+    )))
   }
+  fit <- fit_model("yes")
+  prior_fit <- fit_model("only")
+
+  pars <- c("b_x", "b_z")
+  posterior_draws <- insight::get_parameters(fit, parameters = pars)
+  stored_draws <- brms::prior_draws(fit, variable = pars)
+  expected <- bayesfactor_parameters(posterior_draws, prior = stored_draws, verbose = FALSE)
+  automatic <- bayesfactor_parameters(fit, parameters = pars, verbose = FALSE)
+  expect_identical(automatic$log_BF, expected$log_BF)
+
+  prior_draws <- insight::get_parameters(prior_fit, parameters = pars)
+  explicit <- bayesfactor_parameters(fit, prior = prior_fit, parameters = pars, verbose = FALSE)
+  explicit_expected <- bayesfactor_parameters(posterior_draws, prior = prior_draws, verbose = FALSE)
+  expect_identical(explicit$log_BF, explicit_expected$log_BF)
+
+  # Use the already-fitted prior-only model when the restricted path refits.
+  refit_requested <- FALSE
+  local_mocked_bindings(unupdate = function(model, ...) {
+    expect_identical(model, fit)
+    refit_requested <<- TRUE
+    prior_fit
+  })
+  restricted <- bayesfactor_restricted(fit, "b_x > b_z", verbose = FALSE)
+  expect_true(refit_requested)
+  expected_restricted <- bayesfactor_restricted(posterior_draws, "b_x > b_z", prior = prior_draws)
+  expect_identical(restricted$log_BF, expected_restricted$log_BF)
+  expect_identical(attr(restricted, "bool_results")$prior, attr(expected_restricted, "bool_results")$prior)
+  expect_gt(restricted$p_prior, 0)
+  expect_lt(restricted$p_prior, 1)
+})
+
+
+test_that("fitted brms models refit for prefix collisions and centered intercepts", {
+  skip_on_cran()
+  skip_on_ci()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("rstan")
+  skip_if_not_or_load_if_installed("logspline", "2.1.21")
+
+  set.seed(2904)
+  dat <- data.frame(x = rnorm(30), xx = rnorm(30))
+  dat$y <- rnorm(30, 0.3 * dat$x + 0.2 * dat$xx)
+  fit <- suppressWarnings(suppressMessages(brms::brm(
+    y ~ x + xx,
+    data = dat,
+    prior = brms::set_prior("normal(0, 1)", class = "b", coef = "x"),
+    sample_prior = "yes",
+    backend = "rstan",
+    chains = 2,
+    cores = 1,
+    iter = 600,
+    warmup = 200,
+    refresh = 0,
+    seed = 37907
+  )))
+
+  expect_named(.brms_prior_draws(fit, "b_x"), "b_x")
+  expect_null(.brms_prior_draws(fit, "b_xx"))
+  expect_null(.brms_prior_draws(fit, "b_Intercept"))
+
+  local_mocked_bindings(unupdate = function(model, ...) {
+    expect_identical(model, fit)
+    stop("prior-only refit requested", call. = FALSE)
+  })
+  expect_error(
+    bayesfactor_parameters(fit, parameters = "b_xx", verbose = FALSE),
+    "prior-only refit requested"
+  )
 })

@@ -10,7 +10,8 @@
   posterior,
   prior,
   verbose = TRUE,
-  ...
+  ...,
+  joint_prior = FALSE
 ) {
   # Get Priors
   if (is.null(prior)) {
@@ -41,8 +42,8 @@
 }
 
 #' @keywords internal
-.clean_priors_and_posteriors.brmsfit <- function(posterior, prior, verbose = TRUE, ...) {
-  if (is.null(prior)) {
+.clean_priors_and_posteriors.brmsfit <- function(posterior, prior, verbose = TRUE, ..., joint_prior = FALSE) {
+  if (is.null(prior) && !joint_prior) {
     posterior_draws <- insight::get_parameters(posterior, ...)
     prior_draws <- .brms_prior_draws(posterior, names(posterior_draws))
     if (!is.null(prior_draws)) {
@@ -54,6 +55,8 @@
 }
 
 
+# Reuse stored marginal draws only when each requested parameter has a usable
+# prior column. A NULL result sends the caller through the prior-only refit.
 .brms_prior_draws <- function(model, parameters) {
   if (!length(parameters) || !"prior_draws" %in% getNamespaceExports("brms")) {
     return(NULL)
@@ -84,6 +87,9 @@
   draws
 }
 
+# brms stores priors under names such as prior_b_x (one coefficient) and
+# prior_b (all coefficients in a class). Its longest-prefix lookup can map b_xx
+# to prior_b_x, so accept exact matches and recognized shared prior names only.
 .brms_prior_can_reuse <- function(parameters, variables) {
   is_prior <- startsWith(variables, "prior_")
   stored <- sub("^prior_", "", variables[is_prior])
@@ -94,8 +100,6 @@
   }
 
   all(vapply(parameters, function(parameter) {
-    # brms selects the longest prefix. A different coefficient can share that
-    # prefix, so verify the match before asking brms to extract the draws.
     matches <- stored[startsWith(parameter, stored)]
     if (!length(matches)) {
       return(FALSE)
