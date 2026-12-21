@@ -177,6 +177,7 @@
 #'
 #' @export
 hdi <- function(x, ...) {
+  .check_ci_not_null("hdi", ...)
   UseMethod("hdi")
 }
 
@@ -390,6 +391,9 @@ hdi.mcmc.list <- hdi.bcplm
 
 #' @export
 hdi.BGGM <- hdi.bcplm
+
+#' @export
+hdi.inla <- hdi.bcplm
 
 
 #' @export

@@ -24,14 +24,8 @@ This vignette can be referred to by citing the package:
 ---
 
 ```{r message=FALSE, warning=FALSE, include=FALSE}
-if (!requireNamespace("see", quietly = TRUE) ||
-  !requireNamespace("datawizard", quietly = TRUE) ||
-  !requireNamespace("ggplot2", quietly = TRUE) ||
-  !requireNamespace("logspline", quietly = TRUE) ||
-  !requireNamespace("correlation", quietly = TRUE) ||
-  !requireNamespace("patchwork", quietly = TRUE) ||
-  !requireNamespace("KernSmooth", quietly = TRUE) ||
-  !requireNamespace("bayesplot", quietly = TRUE)) {
+pkgs <- c("bayesplot", "correlation", "datawizard", "ggplot2", "KernSmooth", "logspline", "patchwork", "see")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 }
 
@@ -87,6 +81,11 @@ correspond approximately to a *pd* of **95\%**, **97.5\%**, **99.5\%** and
 
 
 ```{r message=FALSE, warning=FALSE, echo=FALSE, fig.cap="Correlation between the frequentist p-value and the probability of direction (pd)", fig.align='center'}
+#| fig.alt: >-
+#|   Scatter plot of the frequentist p-value (reversed axis) against the
+#|   probability of direction in percent, colored by presence (green) or
+#|   absence (red) of a true effect. Dashed lines mark pd = 95% at p = 0.1
+#|   and pd = 97.5% at p = 0.05.
 library(ggplot2)
 library(see)
 
@@ -158,6 +157,10 @@ Let's start by testing the proximity and similarity of the results obtained by d
 
 
 ```{r echo=FALSE, message=FALSE, warning=FALSE, fig.align='center'}
+#| fig.alt: >-
+#|   Three scatter plots side by side with regression lines, each correlating
+#|   the directly computed probability of direction with the kernel,
+#|   logspline or KernSmooth estimate.
 library(bayestestR)
 library(patchwork)
 
@@ -226,6 +229,10 @@ data <- as.data.frame(sapply(data, as.numeric))
 ```
 
 ```{r message=FALSE, warning=FALSE, fig.align='center'}
+#| fig.alt: >-
+#|   Scatter plot of the difference between estimated and true probability of
+#|   direction against distribution size, one color per method, with smoothed
+#|   trend lines and a horizontal line at 0.
 library(datawizard) # for reshape_longer
 
 data <- reshape_longer(data, select = 3:6, names_to = "Method", values_to = "Distance")
