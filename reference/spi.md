@@ -50,5 +50,5 @@ library(bayestestR)
 posterior <- rnorm(1000)
 # instead of spi(posterior), use:
 hdi(posterior, method = "density")
-#> 95% SPI: [-1.90, 1.92]
+#> 95% SPI: [-1.98, 1.92]
 ```

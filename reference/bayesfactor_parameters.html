@@ -382,7 +382,12 @@ to match the <code>posterior</code>-type input:</p><ul><li><p><strong>A numeric 
 <li><p><strong>A data frame</strong> - <code>prior</code> should also be a <em>data frame</em>, representing the prior-estimates, in matching column order.</p><ul><li><p>If <code>rvar_col</code> is specified, <code>prior</code> should be <em>the name of an <code>rvar</code> column</em> that represents the prior-estimates.</p></li>
 </ul></li>
 <li><p><strong>Supported Bayesian model (<code>stanreg</code>, <code>brmsfit</code>, etc.)</strong></p><ul><li><p><code>prior</code> should be <em>a model an equivalent model with MCMC samples from the priors <strong>only</strong></em>. See <code><a href="unupdate.html">unupdate()</a></code>.</p></li>
-<li><p>If <code>prior</code> is set to <code>NULL</code>, <code><a href="unupdate.html">unupdate()</a></code> is called internally (not supported for <code>brmsfit_multiple</code> model).</p></li>
+<li><p>If <code>prior</code> is set to <code>NULL</code>, <code><a href="unupdate.html">unupdate()</a></code> is called internally (not supported for <code>brmsfit_multiple</code> model).</p><ul><li><p>A special case is <code>brmsfit</code> model with fit with <code>sample_prior = "yes"</code>:
+stored prior draws are used when they can be matched to requested parameters.
+Note that Bayes factors are <em>not</em> estimated for parameters with improper
+priors and the overall intercept (see <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brms::brm()</a></code>) - which they shouldn't
+be estimated for anyway. (Not supported for <code><a href="bayesfactor_restricted.html">bayesfactor_restricted()</a></code>.)</p></li>
+</ul></li>
 </ul></li>
 <li><p><strong>Output from a <code>{marginaleffects}</code> function</strong> - <code>prior</code> should also be <em>an equivalent output</em> from a <code>{marginaleffects}</code> function based on a prior-model
 (See <code><a href="unupdate.html">unupdate()</a></code>).</p></li>
@@ -568,15 +573,7 @@ Science, 6(3), 291–298. <a href="https://doi.org/10.1177/1745691611406923" cla
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Start sampling</span>
 <span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">brms_model</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |    BF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  7.54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 11.13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in stack.data.frame(samples):</span> no vector columns were selected</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

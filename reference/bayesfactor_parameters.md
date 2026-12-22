@@ -295,6 +295,15 @@ to match the `posterior`-type input:
     [`unupdate()`](https://easystats.github.io/bayestestR/reference/unupdate.md)
     is called internally (not supported for `brmsfit_multiple` model).
 
+    - A special case is `brmsfit` model with fit with
+      `sample_prior = "yes"`: stored prior draws are used when they can
+      be matched to requested parameters. Note that Bayes factors are
+      *not* estimated for parameters with improper priors and the
+      overall intercept (see
+      [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html)) -
+      which they shouldn't be estimated for anyway. (Not supported for
+      [`bayesfactor_restricted()`](https://easystats.github.io/bayestestR/reference/bayesfactor_restricted.md).)
+
 - **Output from a `{marginaleffects}` function** - `prior` should also
   be *an equivalent output* from a `{marginaleffects}` function based on
   a prior-model (See
@@ -497,14 +506,6 @@ brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
 #> Compiling Stan program...
 #> Start sampling
 bayesfactor_parameters(brms_model, verbose = FALSE)
-#> Bayes Factor (Savage-Dickey density ratio) 
-#> 
-#> Parameter   |    BF
-#> -------------------
-#> (Intercept) |  7.54
-#> group1      | 11.13
-#> 
-#> * Evidence Against The Null: 0
-#> 
+#> Error in stack.data.frame(samples): no vector columns were selected
 # }
 ```
