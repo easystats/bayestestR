@@ -25,7 +25,7 @@
 #' @param posterior A numerical vector, `stanreg` / `brmsfit` object,
 #'   `emmGrid` or a data frame - representing a posterior distribution(s)
 #'   from (see 'Details').
-#' @param prior An object representing a prior distribution (see 'Details' in
+#' @param prior An object representing a prior distribution (see 'Obtaining Prior Densities' in
 #'   [bayesfactor_parameters()]).
 #' @param direction Test type (see 'Details'). One of `0`,
 #'   `"two-sided"` (default, two tailed), `-1`, `"left"` (left
@@ -84,22 +84,31 @@
 #'
 #' @inheritSection bayesfactor_methods Prior and posterior considerations
 #'
-#' @section Known prior densities:
+#' @section Obtaining Prior Densities:
 #'
-#' Supply a known continuous univariate prior to use its density directly.
-#' For a data frame, use one prior per parameter in a list or **distributional**
-#' vector. The names, if present, must match the `posterior` columns.
+#' The computation of Bayes factors requires the prior density at the null value / interval.
+#' This can be obtained in two ways:
+#' - Via a known prior density.
+#' - Estimated from _prior_ MCMC samples.
+#'
+#' ## Known prior densities
+#'
+#' Any of the following can be used to specify a known prior density, which
+#' skips the estimation of the prior density (and produce a more accurate and
+#' stable estimate). These must be **lists** matching `posterior` in column
+#' order or names contatinig either:
 #'
 #' - **Family name** such as `"norm"` to use `dnorm()` and `pnorm()` with their
 #'   default parameters.
-#' - **Density function** such as `dnorm` or `function(x) dnorm(x, sd = 2)`.
-#'   The function must accept a vector of values. A `log` argument, whether
-#'   explicit or forwarded through `...`, is used to obtain the log density.
-#'   For interval nulls or directional hypotheses, [stats::integrate()] computes
-#'   the cumulative distribution function from the density.
 #' - **A distribution** from the **distributional** package, such as
 #'   `distributional::dist_normal(0, 2)`. Its density and cumulative distribution
 #'   function are evaluated directly.
+#' - **Density function** such as `dnorm` or `function(x) dnorm(x, sd = 2)`.
+#'   The function must accept a vector of values. A `log` argument, whether
+#'   explicit or forwarded through `...`, is used to obtain the log density.
+#'   For interval nulls or directional hypotheses, the function will be
+#'   integrated numerically (which might not be exact - see limitations in
+#'   [stats::integrate()]).
 #'
 #' `bayesfactor_parameters()` can also accept a list of the null density /
 #' probability under the prior distribution.
@@ -305,7 +314,9 @@ bayesfactor_parameters.data.frame <- function(
     cl[[1]] <- bayestestR::bayesfactor_parameters
     cl$posterior <- x_rvar
     cl$rvar_col <- NULL
-    if (is.character(prior) && length(prior) == 1L && inherits(posterior[[prior]], "rvar")) {
+    if (
+      is.character(prior) && length(prior) == 1L && inherits(posterior[[prior]], "rvar")
+    ) {
       cl$prior <- posterior[[prior]]
     }
     out <- eval.parent(cl)
@@ -341,7 +352,9 @@ bayesfactor_parameters.data.frame <- function(
   prior <- .normalize_known_priors(prior, colnames(posterior))
   if (
     !.is_known_prior(prior) &&
-      verbose && length(null) == 1L && (nrow(posterior) < 4e4 || nrow(prior) < 4e4)
+      verbose &&
+      length(null) == 1L &&
+      (nrow(posterior) < 4e4 || nrow(prior) < 4e4)
   ) {
     insight::format_warning(
       "Bayes factors might not be precise.",

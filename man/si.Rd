@@ -14,9 +14,9 @@ si(posterior, ...)
   posterior,
   prior = NULL,
   BF = 1,
+  density_method = "logspline",
   verbose = TRUE,
-  ...,
-  density_method = "logspline"
+  ...
 )
 
 \method{si}{stanreg}(
@@ -44,9 +44,9 @@ si(posterior, ...)
   prior = NULL,
   BF = 1,
   rvar_col = NULL,
+  density_method = "logspline",
   verbose = TRUE,
-  ...,
-  density_method = "logspline"
+  ...
 )
 }
 \arguments{
@@ -57,22 +57,18 @@ from (see 'Details').}
 \item{...}{Arguments passed to and from other methods. (Can be used to pass
 arguments to internal \code{\link[logspline:logspline]{logspline::logspline()}}.)}
 
-\item{prior}{Prior draws or a known continuous univariate prior. For numeric
-\code{posterior}, supply a density function, a family name such as \code{"norm"}, or
-one distribution from the \strong{distributional} package. For a data frame,
-supply one prior per parameter in a list or \strong{distributional} vector. Names,
-if present, must match the posterior columns. An exact numeric density or
-probability is insufficient because a support interval uses a density curve.}
+\item{prior}{An object representing a prior distribution (see 'Obtaining Prior Densities' in
+\code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}).}
 
 \item{BF}{The amount of support required to be included in the support interval.}
-
-\item{verbose}{Toggle off warnings.}
 
 \item{density_method}{Method used to estimate the densities of posterior
 (and prior) samples. One of \code{"logspline"} (default, uses the
 \pkg{logspline} package) or \code{"kernel"} (uses \code{\link[stats:density]{stats::density()}}). Only
 used by the methods for numeric vectors and data frames, and passed on
 from the other methods via \code{...}.}
+
+\item{verbose}{Toggle off warnings.}
 
 \item{effects}{Should variables for fixed effects (\code{"fixed"}), random effects
 (\code{"random"}) or both (\code{"all"}) be returned? Only applies to mixed models. May

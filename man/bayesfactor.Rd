@@ -21,7 +21,7 @@ bayesfactor(
 \item{...}{A numeric vector, model object(s), or the output from
 \code{bayesfactor_models}.}
 
-\item{prior}{An object representing a prior distribution (see 'Details' in
+\item{prior}{An object representing a prior distribution (see 'Obtaining Prior Densities' in
 \code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}).}
 
 \item{direction}{Test type (see 'Details'). One of \code{0},

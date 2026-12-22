@@ -515,16 +515,27 @@
 }
 
 .is_known_prior <- function(x) {
-  is.list(x) && !is.data.frame(x) &&
-    all(vapply(x, function(value) .is_prior_density(value) || .is_exact_prior_value(value), logical(1)))
+  is.list(x) &&
+    !is.data.frame(x) &&
+    all(vapply(
+      x,
+      function(value) .is_prior_density(value) || .is_exact_prior_value(value),
+      logical(1)
+    ))
 }
 
 .normalize_known_priors <- function(prior, parameters, allow_exact = TRUE) {
+  if (is.matrix(prior)) {
+    prior <- as.data.frame(prior)
+  }
   if (is.data.frame(prior)) {
     return(prior)
   }
   if (inherits(prior, "distribution")) {
-    prior <- stats::setNames(lapply(seq_along(prior), function(i) prior[[i]]), names(prior))
+    prior <- stats::setNames(
+      lapply(seq_along(prior), function(i) prior[[i]]),
+      names(prior)
+    )
   } else if (.is_prior_density(prior) || .is_exact_prior_value(prior)) {
     prior <- list(prior)
   }
@@ -533,7 +544,9 @@
     insight::format_error("Supply a data frame of prior draws or supported known priors.")
   }
   if (length(prior) != length(parameters)) {
-    insight::format_error("The list of known priors must have one element per parameter of `posterior`.")
+    insight::format_error(
+      "The list of known priors must have one element per parameter of `posterior`."
+    )
   }
   if (!allow_exact && any(vapply(prior, .is_exact_prior_value, logical(1)))) {
     insight::format_error(
@@ -545,7 +558,9 @@
   prior_names <- names(prior)
   if (!is.null(prior_names)) {
     if (anyDuplicated(prior_names) || !setequal(prior_names, parameters)) {
-      insight::format_error("Names of known priors must match the columns of `posterior` exactly.")
+      insight::format_error(
+        "Names of known priors must match the columns of `posterior` exactly."
+      )
     }
     prior <- prior[parameters]
   }
@@ -599,7 +614,9 @@
 
     return(list(
       log_d = function(q) logspline::dlogspline(q, f_x, log = TRUE),
-      p = function(q) if (is.infinite(q)) as.numeric(q > 0) else logspline::plogspline(q, f_x)
+      p = function(q) {
+        if (is.infinite(q)) as.numeric(q > 0) else logspline::plogspline(q, f_x)
+      }
     ))
   }
 

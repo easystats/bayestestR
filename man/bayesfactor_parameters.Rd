@@ -115,7 +115,7 @@ bf_rope(
 \code{emmGrid} or a data frame - representing a posterior distribution(s)
 from (see 'Details').}
 
-\item{prior}{An object representing a prior distribution (see 'Details' in
+\item{prior}{An object representing a prior distribution (see 'Obtaining Prior Densities' in
 \code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}).}
 
 \item{direction}{Test type (see 'Details'). One of \code{0},
@@ -251,28 +251,39 @@ There is also a
 implemented in the
 \href{https://easystats.github.io/see/}{\pkg{see}-package}.
 }
-\section{Known prior densities}{
+\section{Obtaining Prior Densities}{
 
 
-Supply a known continuous univariate prior to use its density directly.
-For a data frame, use one prior per parameter in a list or \strong{distributional}
-vector. The names, if present, must match the \code{posterior} columns.
+The computation of Bayes factors requires the prior density at the null value / interval.
+This can be obtained in two ways:
+\itemize{
+\item Via a known prior density.
+\item Estimated from \emph{prior} MCMC samples.
+}
+\subsection{Known prior densities}{
+
+Any of the following can be used to specify a known prior density, which
+skips the estimation of the prior density (and produce a more accurate and
+stable estimate). These must be \strong{lists} matching \code{posterior} in column
+order or names contatinig either:
 \itemize{
 \item \strong{Family name} such as \code{"norm"} to use \code{dnorm()} and \code{pnorm()} with their
 default parameters.
-\item \strong{Density function} such as \code{dnorm} or \code{function(x) dnorm(x, sd = 2)}.
-The function must accept a vector of values. A \code{log} argument, whether
-explicit or forwarded through \code{...}, is used to obtain the log density.
-For interval nulls or directional hypotheses, \code{\link[stats:integrate]{stats::integrate()}} computes
-the cumulative distribution function from the density.
 \item \strong{A distribution} from the \strong{distributional} package, such as
 \code{distributional::dist_normal(0, 2)}. Its density and cumulative distribution
 function are evaluated directly.
+\item \strong{Density function} such as \code{dnorm} or \code{function(x) dnorm(x, sd = 2)}.
+The function must accept a vector of values. A \code{log} argument, whether
+explicit or forwarded through \code{...}, is used to obtain the log density.
+For interval nulls or directional hypotheses, the function will be
+integrated numerically (which might not be exact - see limitations in
+\code{\link[stats:integrate]{stats::integrate()}}).
 }
 
 \code{bayesfactor_parameters()} can also accept a list of the null density /
 probability under the prior distribution.
 \emph{Only use this option if you are 100\% sure you know how to compute these!}
+}
 }
 
 \section{Obtaining prior samples}{

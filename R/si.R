@@ -9,12 +9,6 @@
 #' \strong{For more info, see [the Bayes factors vignette](https://easystats.github.io/bayestestR/articles/bayes_factors.html).}
 #'
 #' @param BF The amount of support required to be included in the support interval.
-#' @param prior Prior draws or a known continuous univariate prior. For numeric
-#'   `posterior`, supply a density function, a family name such as `"norm"`, or
-#'   one distribution from the **distributional** package. For a data frame,
-#'   supply one prior per parameter in a list or **distributional** vector. Names,
-#'   if present, must match the posterior columns. An exact numeric density or
-#'   probability is insufficient because a support interval uses a density curve.
 #' @inheritParams bayesfactor_parameters
 #' @inheritParams hdi
 #' @inherit hdi seealso
@@ -95,7 +89,14 @@ si <- function(posterior, ...) {
 
 #' @rdname si
 #' @export
-si.numeric <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ..., density_method = "logspline") {
+si.numeric <- function(
+  posterior,
+  prior = NULL,
+  BF = 1,
+  density_method = "logspline",
+  verbose = TRUE,
+  ...
+) {
   if (is.null(prior)) {
     prior <- posterior
     if (verbose) {
@@ -301,9 +302,9 @@ si.data.frame <- function(
   prior = NULL,
   BF = 1,
   rvar_col = NULL,
+  density_method = "logspline",
   verbose = TRUE,
-  ...,
-  density_method = "logspline"
+  ...
 ) {
   x_rvar <- .possibly_extract_rvar_col(posterior, rvar_col)
   if (length(x_rvar) > 0L) {
@@ -311,7 +312,9 @@ si.data.frame <- function(
     cl[[1]] <- bayestestR::si
     cl$posterior <- x_rvar
     cl$rvar_col <- NULL
-    if (is.character(prior) && length(prior) == 1L && inherits(posterior[[prior]], "rvar")) {
+    if (
+      is.character(prior) && length(prior) == 1L && inherits(posterior[[prior]], "rvar")
+    ) {
       cl$prior <- posterior[[prior]]
     }
     out <- eval.parent(cl)
@@ -333,7 +336,9 @@ si.data.frame <- function(
 
   prior <- .normalize_known_priors(prior, colnames(posterior), allow_exact = FALSE)
   density_method <- .check_density_method(density_method)
-  if (verbose && (nrow(posterior) < 4e4 || (!.is_known_prior(prior) && nrow(prior) < 4e4))) {
+  if (
+    verbose && (nrow(posterior) < 4e4 || (!.is_known_prior(prior) && nrow(prior) < 4e4))
+  ) {
     insight::format_warning(
       "Support intervals might not be precise.",
       "For precise support intervals, sampling at least 40,000 posterior samples is recommended."
@@ -341,14 +346,26 @@ si.data.frame <- function(
   }
 
   out <- lapply(BF, function(BFi) {
-    .si.data.frame(posterior, prior, BFi, verbose = verbose, density_method = density_method, ...)
+    .si.data.frame(
+      posterior,
+      prior,
+      BFi,
+      verbose = verbose,
+      density_method = density_method,
+      ...
+    )
   })
   out <- do.call(rbind, out)
 
   attr(out, "ci_method") <- "SI"
   attr(out, "ci") <- BF
   attr(out, "plot_data") <- .make_BF_plot_data(
-    posterior, prior, 0, 0, density_method = density_method, ...
+    posterior,
+    prior,
+    0,
+    0,
+    density_method = density_method,
+    ...
   )$plot_data
   class(out) <- unique(c(
     "bayestestR_si",
@@ -405,8 +422,8 @@ si.rvar <- si.draws
   BF = 1,
   extend_scale = 0.05,
   precision = 2^8,
-  verbose = TRUE,
   density_method = "logspline",
+  verbose = TRUE,
   ...
 ) {
   if (is.numeric(prior) && isTRUE(all.equal(prior, posterior))) {
