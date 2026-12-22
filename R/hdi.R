@@ -4,6 +4,9 @@
 #' All points within this interval have a higher probability density than points
 #' outside the interval. The HDI can be used in the context of uncertainty
 #' characterisation of posterior distributions as **Credible Interval (CI)**.
+#' \cr\cr
+#' `spi()` is an alias for `hdi(continuous = TRUE, method = "density")`;
+#' `hdr()` is an alias for `hdi(continuous = FALSE)`.
 #'
 #' @param x Vector representing a posterior distribution, or a data frame of such
 #'   vectors. Can also be a Bayesian model. **bayestestR** supports a wide range
@@ -39,9 +42,10 @@
 #' @param method The algorithm that finds the interval. Can be `"samples"`
 #'   (default) or `"density"`. See section _Algorithms_.
 #' @param continuous Logical. If `TRUE` (default), the interval is one
-#'   continuous interval for each value of `ci`. If `FALSE`, the function
-#'   returns the highest density region (HDR) of a kernel density estimate.
-#'   The HDR can consist of several disjoint intervals, which are returned as
+#'   continuous interval for each value of `ci` (aka the smallest-probability
+#'   interval, SPI; or highest-density-continious Interval, HDCI). If `FALSE`,
+#'   the function returns the highest density region (HDR) of a kernel density
+#'   estimate, which can consist of several disjoint intervals, returned as
 #'   separate rows with the same `CI` value. Only the methods for numeric
 #'   vectors and data frames have this argument. See section _Algorithms_.
 #' @param ... Currently not used.
@@ -77,14 +81,9 @@
 #'
 #' @section Algorithms:
 #'
-#' Both methods return one continuous interval for each value of `ci`. For
-#' multimodal distributions, this interval can include values of low density
-#' between the modes. With `continuous = FALSE`, `hdi()` returns the highest
-#' density region instead. It estimates the density of each draw using
-#' [stats::density()] and chooses a density threshold to include approximately
-#' the proportion `ci` of the draws. Ties at the threshold can increase the
-#' included proportion. A multimodal distribution can give several intervals,
-#' each in its own row. This setting ignores `method`.
+#' For `continuous = TRUE` (the default), both methods return one continuous
+#' interval for each value of `ci`. For multimodal distributions, this interval
+#' can include values of low density between the modes.
 #'
 #' - `method = "samples"` (default) sorts the `n` draws and takes the
 #'   narrowest window of `ceiling(ci * n) + 1` neighboring sorted draws. The
@@ -96,8 +95,14 @@
 #'   programming, with an objective that uses a kernel density estimate
 #'   ([stats::density()]). Liu et al. (2015) report that these bounds have a
 #'   lower Monte Carlo error than the bounds of the samples method. This
-#'   method needs the **quadprog** package. The deprecated `spi()` returns
-#'   the same interval.
+#'   method needs the **quadprog** package. `spi()` is an alias for this method.
+#'
+#' With `continuous = FALSE`, `hdi()` returns the highest density region
+#' instead. It estimates the density of each draw using [stats::density()] and
+#' chooses a density threshold to include approximately the proportion `ci` of
+#' the draws. Ties at the threshold can increase the included proportion. A
+#' multimodal distribution can give several intervals, each in its own row. This
+#' setting ignores `method`. `hdr()` is an alias for this method.
 #'
 #' @details Unlike equal-tailed intervals (see [`eti()`]) that typically exclude
 #' 2.5% from each tail of the distribution and always include the median, the
@@ -178,6 +183,25 @@
 hdi <- function(x, ...) {
   .check_ci_not_null("hdi", ...)
   UseMethod("hdi")
+}
+
+#' @rdname hdi
+#' @export
+spi <- function(x, ...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::hdi)
+  cl$continuous <- TRUE
+  cl$method <- "density"
+  eval.parent(cl)
+}
+
+#' @rdname hdi
+#' @export
+hdr <- function(x, ...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::hdi)
+  cl$continuous <- FALSE
+  eval.parent(cl)
 }
 
 

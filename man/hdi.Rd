@@ -2,6 +2,8 @@
 % Please edit documentation in R/hdi.R
 \name{hdi}
 \alias{hdi}
+\alias{spi}
+\alias{hdr}
 \alias{hdi.numeric}
 \alias{hdi.density}
 \alias{hdi.data.frame}
@@ -10,6 +12,10 @@
 \title{Highest Density Interval (HDI)}
 \usage{
 hdi(x, ...)
+
+spi(x, ...)
+
+hdr(x, ...)
 
 \method{hdi}{numeric}(x, ci = 0.95, verbose = TRUE, method = "samples", continuous = TRUE, ...)
 
@@ -56,9 +62,10 @@ resemble the arguments of the \code{.numeric} or \code{.data.frame}methods.}
 (default) or \code{"density"}. See section \emph{Algorithms}.}
 
 \item{continuous}{Logical. If \code{TRUE} (default), the interval is one
-continuous interval for each value of \code{ci}. If \code{FALSE}, the function
-returns the highest density region (HDR) of a kernel density estimate.
-The HDR can consist of several disjoint intervals, which are returned as
+continuous interval for each value of \code{ci} (aka the smallest-probability
+interval, SPI; or highest-density-continious Interval, HDCI). If \code{FALSE},
+the function returns the highest density region (HDR) of a kernel density
+estimate, which can consist of several disjoint intervals, returned as
 separate rows with the same \code{CI} value. Only the methods for numeric
 vectors and data frames have this argument. See section \emph{Algorithms}.}
 
@@ -125,6 +132,9 @@ Compute the \strong{Highest Density Interval (HDI)} of posterior distributions.
 All points within this interval have a higher probability density than points
 outside the interval. The HDI can be used in the context of uncertainty
 characterisation of posterior distributions as \strong{Credible Interval (CI)}.
+\cr\cr
+\code{spi()} is an alias for \code{hdi(continuous = TRUE, method = "density")};
+\code{hdr()} is an alias for \code{hdi(continuous = FALSE)}.
 }
 \details{
 Unlike equal-tailed intervals (see \code{\link[=eti]{eti()}}) that typically exclude
@@ -195,14 +205,9 @@ here. See also \href{https://easystats.github.io/insight/reference/find_paramete
 \section{Algorithms}{
 
 
-Both methods return one continuous interval for each value of \code{ci}. For
-multimodal distributions, this interval can include values of low density
-between the modes. With \code{continuous = FALSE}, \code{hdi()} returns the highest
-density region instead. It estimates the density of each draw using
-\code{\link[stats:density]{stats::density()}} and chooses a density threshold to include approximately
-the proportion \code{ci} of the draws. Ties at the threshold can increase the
-included proportion. A multimodal distribution can give several intervals,
-each in its own row. This setting ignores \code{method}.
+For \code{continuous = TRUE} (the default), both methods return one continuous
+interval for each value of \code{ci}. For multimodal distributions, this interval
+can include values of low density between the modes.
 \itemize{
 \item \code{method = "samples"} (default) sorts the \code{n} draws and takes the
 narrowest window of \code{ceiling(ci * n) + 1} neighboring sorted draws. The
@@ -214,9 +219,15 @@ average of the sorted draws near it. The weights come from quadratic
 programming, with an objective that uses a kernel density estimate
 (\code{\link[stats:density]{stats::density()}}). Liu et al. (2015) report that these bounds have a
 lower Monte Carlo error than the bounds of the samples method. This
-method needs the \strong{quadprog} package. The deprecated \code{spi()} returns
-the same interval.
+method needs the \strong{quadprog} package. \code{spi()} is an alias for this method.
 }
+
+With \code{continuous = FALSE}, \code{hdi()} returns the highest density region
+instead. It estimates the density of each draw using \code{\link[stats:density]{stats::density()}} and
+chooses a density threshold to include approximately the proportion \code{ci} of
+the draws. Ties at the threshold can increase the included proportion. A
+multimodal distribution can give several intervals, each in its own row. This
+setting ignores \code{method}. \code{hdr()} is an alias for this method.
 }
 
 \examples{

@@ -5,9 +5,7 @@
 * The `resp` argument of `bayesian_as_frequentist()` is renamed to `response`.
   `resp =` still works by partial matching.
 
-* `spi()` is deprecated. Use `hdi(method = "density")`, which returns the same
-  interval (#719). `spi()` is no longer an S3 generic, so its methods (such as
-  `spi.numeric()`) are gone.
+* `spi()` is now simply an alias for `hdi(method = "density")`.
 
 * `bayesian_as_frequentist()` with `REML = FALSE` returned a REML fit for models
   refit with `lme4::lmer()` or `gamm4::gamm4()`. It now returns a maximum
@@ -42,7 +40,7 @@
   `continuous = FALSE` returns the highest density region of a kernel density
   estimate. For multimodal distributions, it returns several intervals per `ci`
   value, one per row. The default `continuous = TRUE` keeps the current
-  result (#719).
+  result. `hdr()` is an alias for `hdi(continuous = FALSE)`. (#719)
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
