@@ -175,7 +175,9 @@ to match the \code{posterior}-type input:
 \itemize{
 \item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
 stored prior draws are used when they can be matched to requested parameters.
-(not supported for \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}}.)
+Note that Bayes factors are \emph{not} estimated for parameters with improper
+priors and the overall intercept (see \code{\link[brms:brm]{brms::brm()}}) - which they shouldn't
+be estimated for anyway. (Not supported for \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}}.)
 }
 }
 \item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model

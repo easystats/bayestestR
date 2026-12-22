@@ -42,12 +42,48 @@
 }
 
 #' @keywords internal
-.clean_priors_and_posteriors.brmsfit <- function(posterior, prior, verbose = TRUE, ..., joint_prior = FALSE) {
+.clean_priors_and_posteriors.brmsfit <- function(
+  posterior,
+  prior,
+  verbose = TRUE,
+  ...,
+  joint_prior = FALSE
+) {
   if (is.null(prior) && !joint_prior) {
-    posterior_draws <- insight::get_parameters(posterior, ...)
-    prior_draws <- .brms_prior_draws(posterior, names(posterior_draws))
-    if (!is.null(prior_draws)) {
-      return(list(posterior = posterior_draws, prior = prior_draws))
+    if (!"prior_draws" %in% getNamespaceExports("brms")) {
+      return(NULL)
+    }
+    model <- posterior
+    posterior <- insight::get_parameters(model, ...)
+    pars <- colnames(posterior)
+    pars <- pars[!grepl("^b_.*Intercept($|\\[)", pars)]
+
+    prior <- tryCatch(
+      brms::prior_draws(model, variable = pars),
+      error = function(e) NULL
+    )
+
+    if (!is.null(prior)) {
+      if (ncol(prior) != ncol(posterior)) {
+        i <- intersect(colnames(posterior), colnames(prior))
+        i_missing <- setdiff(colnames(posterior), colnames(prior))
+        prior <- prior[, i, drop = FALSE]
+        posterior <- posterior[, i, drop = FALSE]
+        if (length(i_missing) == 1) {
+          msg <- sprintf("(%s)", i_missing)
+        } else {
+          msg <- sprintf("(e.g., %s)", i_missing[1])
+        }
+
+        if (verbose) {
+          insight::format_warning(
+            sprintf("Not all posterior draws were matched by prior draws %s. ", msg),
+            "Please provide a prior model or prior draws explicitly."
+          )
+        }
+      }
+
+      return(list(posterior = posterior, prior = prior))
     }
   }
 
@@ -55,72 +91,19 @@
 }
 
 
-# Reuse stored marginal draws only when each requested parameter has a usable
-# prior column. A NULL result sends the caller through the prior-only refit.
-.brms_prior_draws <- function(model, parameters) {
-  if (!length(parameters) || !"prior_draws" %in% getNamespaceExports("brms")) {
-    return(NULL)
-  }
-  # brms cannot supply stored draws for a centered overall intercept.
-  if (
-    "Intercept" %in% model$prior$class &&
-      any(grepl("^b_.*Intercept($|\\[)", parameters))
-  ) {
-    return(NULL)
-  }
-  if (!.brms_prior_can_reuse(parameters, posterior::variables(model))) {
-    return(NULL)
-  }
-  draws <- tryCatch(brms::prior_draws(model, variable = parameters), error = function(e) NULL)
-  if (!all(parameters %in% names(draws))) {
-    return(NULL)
-  }
-  draws <- draws[parameters]
-  usable <- vapply(
-    draws,
-    function(x) is.numeric(x) && all(is.finite(x)) && length(unique(x)) >= 3L,
-    logical(1)
-  )
-  if (!all(usable)) {
-    return(NULL)
-  }
-  draws
-}
-
-# brms stores priors under names such as prior_b_x (one coefficient) and
-# prior_b (all coefficients in a class). Its longest-prefix lookup can map b_xx
-# to prior_b_x, so accept exact matches and recognized shared prior names only.
-.brms_prior_can_reuse <- function(parameters, variables) {
-  is_prior <- startsWith(variables, "prior_")
-  stored <- sub("^prior_", "", variables[is_prior])
-  fitted_names <- variables[!is_prior]
-
-  if (!all(parameters %in% fitted_names)) {
-    return(FALSE)
-  }
-
-  all(vapply(parameters, function(parameter) {
-    matches <- stored[startsWith(parameter, stored)]
-    if (!length(matches)) {
-      return(FALSE)
-    }
-    match_name <- matches[which.max(nchar(matches))]
-    if (identical(match_name, parameter)) {
-      return(TRUE)
-    }
-    shared <- c(
-      sub("_.*", "", parameter),
-      sub("__.*", "", parameter),
-      sub("\\[.*", "", parameter)
-    )
-    !(match_name %in% fitted_names) && match_name %in% shared
-  }, logical(1)))
-}
-
-
 #' @keywords internal
-.clean_priors_and_posteriors.inla <- function(posterior, prior, iterations = 40000, verbose = TRUE, ...) {
-  posterior_draws <- insight::get_parameters(posterior, iterations = iterations, verbose = FALSE)
+.clean_priors_and_posteriors.inla <- function(
+  posterior,
+  prior,
+  iterations = 40000,
+  verbose = TRUE,
+  ...
+) {
+  posterior_draws <- insight::get_parameters(
+    posterior,
+    iterations = iterations,
+    verbose = FALSE
+  )
 
   # prior draws can be provided by the user
   if (!is.null(prior) && !inherits(prior, "inla")) {

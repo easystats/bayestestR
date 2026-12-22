@@ -91,7 +91,9 @@
 #'   - If `prior` is set to `NULL`, [unupdate()] is called internally (not supported for `brmsfit_multiple` model).
 #'     - A special case is `brmsfit` model with fit with `sample_prior = "yes"`:
 #'       stored prior draws are used when they can be matched to requested parameters.
-#'       (not supported for [bayesfactor_restricted()].)
+#'       Note that Bayes factors are _not_ estimated for parameters with improper
+#'       priors and the overall intercept (see [brms::brm()]) - which they shouldn't
+#'       be estimated for anyway. (Not supported for [bayesfactor_restricted()].)
 #' - **Output from a `{marginaleffects}` function** - `prior` should also be _an equivalent output_ from a `{marginaleffects}` function based on a prior-model
 #'  (See [unupdate()]).
 #' - **Output from an `{emmeans}` function**
