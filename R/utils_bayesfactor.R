@@ -18,7 +18,7 @@
       prior <- paste0(
         prior,
         "Could not therefore compute Bayes factors, as these inform about ",
-        "the raltive likelihood of two 'hypotheses', and flat priors provide no ",
+        "the relative likelihood of two 'hypotheses', and flat priors provide no ",
         "likelihood.\n",
         "See '?bayesfactor_parameters' for more information.\n"
       )
@@ -151,7 +151,7 @@
         prior <- paste0(
           prior,
           "Could not therefore compute Bayes factors, as these inform about ",
-          "the raltive likelihood of two 'hypotheses', and flat priors provide no ",
+          "the relative likelihood of two 'hypotheses', and flat priors provide no ",
           "likelihood.\n",
           "See '?bayesfactor_parameters' for more information.\n"
         )
@@ -201,7 +201,7 @@
         prior <- paste0(
           prior,
           "Could not therefore compute Bayes factors, as these inform about ",
-          "the raltive likelihood of two 'hypotheses', and flat priors provide no ",
+          "the relative likelihood of two 'hypotheses', and flat priors provide no ",
           "likelihood.\n",
           "See '?bayesfactor_parameters' for more information.\n"
         )
