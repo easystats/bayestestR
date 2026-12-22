@@ -11,8 +11,13 @@
   prior,
   verbose = TRUE,
   ...,
-  joint_prior = FALSE
+  joint_prior = FALSE,
+  allow_known_prior = FALSE
 ) {
+  if (allow_known_prior && !joint_prior && .is_known_prior_input(prior)) {
+    return(list(posterior = insight::get_parameters(posterior, ...), prior = prior))
+  }
+
   # Get Priors
   if (is.null(prior)) {
     prior <- posterior
@@ -47,7 +52,8 @@
   prior,
   verbose = TRUE,
   ...,
-  joint_prior = FALSE
+  joint_prior = FALSE,
+  allow_known_prior = FALSE
 ) {
   if (is.null(prior) && !joint_prior) {
     if (!"prior_draws" %in% getNamespaceExports("brms")) {
@@ -87,7 +93,14 @@
     }
   }
 
-  .clean_priors_and_posteriors.stanreg(posterior, prior, verbose = verbose, ...)
+  .clean_priors_and_posteriors.stanreg(
+    posterior,
+    prior,
+    verbose = verbose,
+    ...,
+    joint_prior = joint_prior,
+    allow_known_prior = allow_known_prior
+  )
 }
 
 
@@ -148,7 +161,11 @@
 
 
 #' @keywords internal
-.clean_priors_and_posteriors.blavaan <- function(posterior, prior, verbose = TRUE, ...) {
+.clean_priors_and_posteriors.blavaan <- function(posterior, prior, verbose = TRUE, ..., allow_known_prior = FALSE) {
+  if (allow_known_prior && .is_known_prior_input(prior)) {
+    return(list(posterior = insight::get_parameters(posterior), prior = prior))
+  }
+
   # Get Priors
   if (is.null(prior)) {
     prior <- posterior
@@ -306,7 +323,11 @@
 
 .clean_priors_and_posteriors.comparisons <- .clean_priors_and_posteriors.slopes
 
-.clean_priors_and_posteriors.stanfit <- function(posterior, prior, verbose = TRUE, ...) {
+.clean_priors_and_posteriors.stanfit <- function(posterior, prior, verbose = TRUE, ..., allow_known_prior = FALSE) {
+  if (allow_known_prior && .is_known_prior_input(prior)) {
+    return(list(posterior = insight::get_parameters(posterior, ...), prior = prior))
+  }
+
   posterior <- insight::get_parameters(posterior)
 
   # Get Priors
@@ -574,6 +595,10 @@
       function(value) .is_prior_density(value) || .is_exact_prior_value(value),
       logical(1)
     ))
+}
+
+.is_known_prior_input <- function(x) {
+  inherits(x, "distribution") || .is_prior_density(x) || .is_exact_prior_value(x) || .is_known_prior(x)
 }
 
 .normalize_known_priors <- function(prior, parameters, allow_exact = TRUE) {

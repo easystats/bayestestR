@@ -266,9 +266,11 @@ This can be obtained in two ways:
 than estimating the prior density from samples}. This is especially important
 for point nulls, where the prior density at a single point is required.
 
-For "raw" inputs (data frames, \code{rvar}s, etc.), any of the following can be
-used to specify a known prior density. These must
-be \strong{lists} matching \code{posterior} in column order or names contatinig either:
+For posterior draws and supported fitted models, supply one prior per
+posterior column. For fitted models, use the columns returned by
+\code{\link[insight:get_parameters]{insight::get_parameters()}} for the selected parameters.
+Priors must be on the scale of those draws. An unnamed list follows column
+order, and a named list must match the column names. Each element can be one of:
 \itemize{
 \item \strong{Family name} such as \code{"norm"} to use \code{dnorm()} and \code{pnorm()} with their
 default parameters.

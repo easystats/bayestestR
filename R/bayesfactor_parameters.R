@@ -97,9 +97,11 @@
 #' than estimating the prior density from samples**. This is especially important
 #' for point nulls, where the prior density at a single point is required.
 #'
-#' For "raw" inputs (data frames, `rvar`s, etc.), any of the following can be
-#' used to specify a known prior density. These must
-#' be **lists** matching `posterior` in column order or names contatinig either:
+#' For posterior draws and supported fitted models, supply one prior per
+#' posterior column. For fitted models, use the columns returned by
+#' [insight::get_parameters()] for the selected parameters. Priors must be on
+#' the scale of those draws. An unnamed list follows column order, and a named
+#' list must match the column names. Each element can be one of:
 #'
 #' - **Family name** such as `"norm"` to use `dnorm()` and `pnorm()` with their
 #'   default parameters.
@@ -576,7 +578,8 @@ bayesfactor_parameters.stanreg <- function(
     effects = effects,
     component = component,
     parameters = parameters,
-    verbose = verbose
+    verbose = verbose,
+    allow_known_prior = TRUE
   )
 
   # Get BFs
@@ -623,7 +626,12 @@ bayesfactor_parameters.blavaan <- function(
 ) {
   cleaned_parameters <- insight::clean_parameters(posterior)
 
-  samps <- .clean_priors_and_posteriors(posterior, prior, verbose = verbose)
+  samps <- .clean_priors_and_posteriors(
+    posterior,
+    prior,
+    verbose = verbose,
+    allow_known_prior = TRUE
+  )
 
   # Get BFs
   temp <- bayesfactor_parameters.data.frame(

@@ -136,6 +136,9 @@ than \emph{1/k}.
 }
 \details{
 This method is used to compute support intervals based on prior and posterior distributions.
+You can supply known prior densities for supported fitted models using the
+draw column names or order described in \code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}.
+Support intervals require the full prior density for each parameter.
 }
 \note{
 There is also a \href{https://easystats.github.io/see/articles/bayestestR.html}{\code{plot()}-method} implemented in the \href{https://easystats.github.io/see/}{\pkg{see}-package}.

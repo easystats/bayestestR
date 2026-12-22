@@ -391,6 +391,52 @@ test_that("a density-only prior needs a reliable cumulative integral", {
   }
 })
 
+test_that("fitted Stan models match known priors to posterior draw columns", {
+  skip_on_cran()
+  skip_if_not_installed("rstanarm")
+
+  frame <- as.data.frame(scale(mtcars[, c("wt", "hp")]))
+  frame$response <- as.numeric(scale(residuals(lm(mpg ~ wt + hp, data = mtcars))))
+  fit <- rstanarm::stan_glm(
+    response ~ 0 + wt + hp,
+    data = frame,
+    prior = rstanarm::normal(location = c(0, 0), scale = c(1, 2), autoscale = FALSE),
+    chains = 2,
+    cores = 1,
+    iter = 1000,
+    refresh = 0,
+    seed = 16523
+  )
+
+  priors <- list(hp = function(x, log = FALSE) dnorm(x, sd = 2, log = log), wt = "norm")
+  parameters <- "^(wt|hp)$"
+  for (model in list(fit, fit$stanfit)) {
+    draws <- insight::get_parameters(model, parameters = parameters)
+    expect_setequal(names(draws), names(priors))
+    expected <- bayesfactor_parameters(draws, priors, density_method = "kernel", verbose = FALSE)
+    expect_true(all(is.finite(expected$log_BF)))
+    for (prior in list(priors, unname(priors[names(draws)]))) {
+      actual <- bayesfactor_parameters(
+        model,
+        prior,
+        parameters = parameters,
+        density_method = "kernel",
+        verbose = FALSE
+      )
+      expect_identical(actual$Parameter, expected$Parameter)
+      expect_identical(actual$log_BF, expected$log_BF)
+      expect_identical(attr(actual, "plot_data"), attr(expected, "plot_data"))
+    }
+  }
+
+  draws <- insight::get_parameters(fit, parameters = parameters)
+  expected_si <- si(draws, priors, density_method = "kernel", verbose = FALSE)
+  actual_si <- si(fit, priors, parameters = parameters, density_method = "kernel", verbose = FALSE)
+  expect_identical(actual_si$CI_low, expected_si$CI_low)
+  expect_identical(actual_si$CI_high, expected_si$CI_high)
+  expect_identical(attr(actual_si, "plot_data"), attr(expected_si, "plot_data"))
+})
+
 test_that("fitted brms models reuse stored priors only for marginal comparisons", {
   skip_on_cran()
   skip_on_ci()

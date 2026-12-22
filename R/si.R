@@ -15,6 +15,9 @@
 #' @family ci
 #'
 #' @details This method is used to compute support intervals based on prior and posterior distributions.
+#' You can supply known prior densities for supported fitted models using the
+#' draw column names or order described in [bayesfactor_parameters()].
+#' Support intervals require the full prior density for each parameter.
 #'
 #' @section Choosing a value of `BF`:
 #' The choice of `BF` (the level of support) depends on what we want our interval
@@ -148,7 +151,8 @@ si.stanreg <- function(
     effects = effects,
     component = component,
     parameters = parameters,
-    verbose = verbose
+    verbose = verbose,
+    allow_known_prior = TRUE
   )
 
   # Get SIs
