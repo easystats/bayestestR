@@ -601,6 +601,15 @@
   inherits(x, "distribution") || .is_prior_density(x) || .is_exact_prior_value(x) || .is_known_prior(x)
 }
 
+.check_derived_prior <- function(prior) {
+  if (.is_known_prior_input(prior)) {
+    insight::format_error(
+      "Known marginal priors require fitted models or posterior draws.",
+      "See ?bayesfactor_parameters for prior inputs for emmeans and marginaleffects results."
+    )
+  }
+}
+
 .normalize_known_priors <- function(prior, parameters, allow_exact = TRUE) {
   if (is.matrix(prior)) {
     prior <- as.data.frame(prior)

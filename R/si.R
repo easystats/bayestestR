@@ -18,6 +18,8 @@
 #' You can supply known prior densities for supported fitted models using the
 #' draw column names or order described in [bayesfactor_parameters()].
 #' Support intervals require the full prior density for each parameter.
+#' For results from **emmeans** or **marginaleffects**, use prior estimates as
+#' described in *Obtaining prior samples*.
 #'
 #' @section Choosing a value of `BF`:
 #' The choice of `BF` (the level of support) depends on what we want our interval
@@ -211,6 +213,7 @@ si.inla <- function(
 
 #' @export
 si.emmGrid <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ...) {
+  .check_derived_prior(prior)
   samps <- .clean_priors_and_posteriors(posterior, prior, verbose = verbose)
 
   # Get SIs

@@ -515,3 +515,18 @@ test_that("fitted brms models reuse stored priors only for marginal comparisons"
     .package = "bayestestR"
   )
 })
+
+test_that("known marginal priors are rejected for derived estimates", {
+  derived_classes <- c("emmGrid", "emm_list", "slopes", "predictions", "comparisons")
+  for (derived_class in derived_classes) {
+    posterior <- structure(list(), class = derived_class)
+    expect_error(
+      bayesfactor_parameters(posterior, prior = stats::dnorm),
+      "Known marginal priors require fitted models or posterior draws."
+    )
+    expect_error(
+      si(posterior, prior = list("norm")),
+      "Known marginal priors require fitted models or posterior draws."
+    )
+  }
+})

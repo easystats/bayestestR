@@ -288,6 +288,9 @@ integrated numerically (which might not be exact - see limitations in
 \code{bayesfactor_parameters()} can also accept a list of the null density /
 probability under the prior distribution.
 \emph{Only use this option if you are 100\% sure you know how to compute these!}
+
+For results from \strong{emmeans} or \strong{marginaleffects}, use prior estimates as
+described in \emph{Obtaining prior samples}.
 }
 }
 

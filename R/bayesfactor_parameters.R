@@ -118,6 +118,9 @@
 #' `bayesfactor_parameters()` can also accept a list of the null density /
 #' probability under the prior distribution.
 #' _Only use this option if you are 100% sure you know how to compute these!_
+#'
+#' For results from **emmeans** or **marginaleffects**, use prior estimates as
+#' described in *Obtaining prior samples*.
 
 #' @section Obtaining prior samples:
 #'
@@ -696,6 +699,7 @@ bayesfactor_parameters.emmGrid <- function(
   ...,
   verbose = TRUE
 ) {
+  .check_derived_prior(prior)
   samps <- .clean_priors_and_posteriors(
     posterior,
     prior,

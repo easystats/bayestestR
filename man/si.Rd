@@ -139,6 +139,8 @@ This method is used to compute support intervals based on prior and posterior di
 You can supply known prior densities for supported fitted models using the
 draw column names or order described in \code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}.
 Support intervals require the full prior density for each parameter.
+For results from \strong{emmeans} or \strong{marginaleffects}, use prior estimates as
+described in \emph{Obtaining prior samples}.
 }
 \note{
 There is also a \href{https://easystats.github.io/see/articles/bayestestR.html}{\code{plot()}-method} implemented in the \href{https://easystats.github.io/see/}{\pkg{see}-package}.
