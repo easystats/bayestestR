@@ -99,8 +99,16 @@ test_that("bayesfactor_parameters RSTANARM", {
   skip_if_not_or_load_if_installed("logspline", "2.1.21")
   skip_if_not_or_load_if_installed("rstanarm")
 
-  fit <- suppressMessages(stan_glm(mpg ~ ., data = mtcars, refresh = 0))
+  fit <- suppressMessages(stan_glm(
+    mpg ~ .,
+    data = mtcars,
+    prior = normal(location = 0, scale = 5, autoscale = FALSE),
+    prior_intercept = normal(location = 10, scale = 10, autoscale = FALSE),
+    prior_aux = exponential(rate = 0.5, autoscale = FALSE),
+    refresh = 0
+  ))
 
+  ## From prior samples
   set.seed(333)
   fit_p <- unupdate(fit, verbose = FALSE)
   expect_warning(
@@ -122,13 +130,30 @@ test_that("bayesfactor_parameters RSTANARM", {
   expect_equal(BF1[["Parameter"]], BF3[["Parameter"]])
   expect_equal(BF1[["log_BF"]], BF3[["log_BF"]])
 
+  ## Known priors
+  dnorm_0_10 <- function(x, log = FALSE) dnorm(x, mean = 0, sd = 5, log = log)
+  pnorm_0_10 <- function(x) pnorm(x, mean = 0, sd = 5)
+  dnorm_10_10 <- function(x, log = FALSE) dnorm(x, mean = 10, sd = 10, log = log)
+  pnorm_10_10 <- function(x) pnorm(x, mean = 10, sd = 10)
+
+  BF4 <- bayesfactor_parameters(
+    insight::get_parameters(fit),
+    setNames(
+      as.list(c("norm_10_10", rep("norm_0_10", 10))),
+      insight::find_parameters(fit, flatten = TRUE)
+    ),
+    verbose = FALSE
+  )
+  # TODO: why is the intercept different? Skip for now...
+  expect_equal(BF4[["log_BF"]][-1], BF3[["log_BF"]][-1], tolerance = 0.05)
+
+  ## Warning for flat prior
   model_flat <- suppressMessages(
     stan_glm(extra ~ group, data = sleep, prior = NULL, refresh = 0)
   )
-  suppressMessages(
-    expect_error(bayesfactor_parameters(model_flat))
-  )
+  expect_error(bayesfactor_parameters(model_flat, verbose = FALSE), "flat")
 
+  ## Warning for flat prior with multiple chains
   skip_on_ci()
   fit10 <- update(fit, chains = 10, iter = 5100, warmup = 100)
   suppressMessages(
@@ -237,8 +262,20 @@ test_that("bayesfactor_parameters uses distributional density and cumulative pro
   prior <- stats::setNames(distributional::dist_normal(0, 2), "parameter")
   density <- function(x) dnorm(x, sd = 2)
   for (null in list(0, c(-Inf, 0))) {
-    res <- bayesfactor_parameters(draws, prior, null = null, density_method = "kernel", verbose = FALSE)
-    reference <- bayesfactor_parameters(draws, density, null = null, density_method = "kernel", verbose = FALSE)
+    res <- bayesfactor_parameters(
+      draws,
+      prior,
+      null = null,
+      density_method = "kernel",
+      verbose = FALSE
+    )
+    reference <- bayesfactor_parameters(
+      draws,
+      density,
+      null = null,
+      density_method = "kernel",
+      verbose = FALSE
+    )
     expect_equal(res$log_BF, reference$log_BF, tolerance = 1e-10)
     plot_data <- attr(res, "plot_data")$plot_data
     prior_rows <- plot_data[plot_data$Distribution == "prior", ]

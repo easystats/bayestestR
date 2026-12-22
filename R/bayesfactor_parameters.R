@@ -93,10 +93,13 @@
 #'
 #' ## Known prior densities
 #'
-#' Any of the following can be used to specify a known prior density, which
-#' skips the estimation of the prior density (and produce a more accurate and
-#' stable estimate). These must be **lists** matching `posterior` in column
-#' order or names contatinig either:
+#' **Using a known prior density is preferred, as it is more accurate and stable
+#' than estimating the prior density from samples**. This is especially important
+#' for point nulls, where the prior density at a single point is required.
+#'
+#' For "raw" inputs (data frames, `rvar`s, etc.), any of the following can be
+#' used to specify a known prior density. These must
+#' be **lists** matching `posterior` in column order or names contatinig either:
 #'
 #' - **Family name** such as `"norm"` to use `dnorm()` and `pnorm()` with their
 #'   default parameters.
@@ -154,13 +157,22 @@
 #' # rstanarm models
 #' # ---------------
 #' contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
-#' stan_model <- suppressWarnings(stan_lmer(
+#' stan_model <- stan_lmer(
 #'   extra ~ group + (1 | ID),
 #'   data = sleep,
+#'   prior = normal(0, 2, autoscale = FALSE),
 #'   refresh = 0
-#' ))
+#' )
 #' bayesfactor_parameters(stan_model, verbose = FALSE)
 #' bayesfactor_parameters(stan_model, null = rope_range(stan_model))
+#'
+#' # Since the prior is known exactly, we can also specify it directly:
+#' samps <- insight::get_parameters(stan_model)
+#' bayesfactor_parameters(
+#'   samps$group1,
+#'   prior = \(x, ...) dnorm(x, 0, 2, ...),
+#'   verbose = FALSE
+#' )
 #'
 #' # emmGrid objects
 #' # ---------------
