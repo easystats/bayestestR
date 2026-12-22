@@ -6,7 +6,13 @@
 }
 
 #' @keywords internal
-.clean_priors_and_posteriors.stanreg <- function(posterior, prior, verbose = TRUE, ...) {
+.clean_priors_and_posteriors.stanreg <- function(
+  posterior,
+  prior,
+  verbose = TRUE,
+  ...,
+  joint_prior = FALSE
+) {
   # Get Priors
   if (is.null(prior)) {
     prior <- posterior
@@ -36,12 +42,68 @@
 }
 
 #' @keywords internal
-.clean_priors_and_posteriors.brmsfit <- .clean_priors_and_posteriors.stanreg
+.clean_priors_and_posteriors.brmsfit <- function(
+  posterior,
+  prior,
+  verbose = TRUE,
+  ...,
+  joint_prior = FALSE
+) {
+  if (is.null(prior) && !joint_prior) {
+    if (!"prior_draws" %in% getNamespaceExports("brms")) {
+      return(NULL)
+    }
+    model <- posterior
+    posterior <- insight::get_parameters(model, ...)
+    pars <- colnames(posterior)
+    pars <- pars[!grepl("^b_.*Intercept($|\\[)", pars)]
+
+    prior <- tryCatch(
+      brms::prior_draws(model, variable = pars),
+      error = function(e) NULL
+    )
+
+    if (!is.null(prior)) {
+      if (ncol(prior) != ncol(posterior)) {
+        i <- intersect(colnames(posterior), colnames(prior))
+        i_missing <- setdiff(colnames(posterior), colnames(prior))
+        prior <- prior[, i, drop = FALSE]
+        posterior <- posterior[, i, drop = FALSE]
+        if (length(i_missing) == 1) {
+          msg <- sprintf("(%s)", i_missing)
+        } else {
+          msg <- sprintf("(e.g., %s)", i_missing[1])
+        }
+
+        if (verbose) {
+          insight::format_warning(
+            sprintf("Not all posterior draws were matched by prior draws %s. ", msg),
+            "Please provide a prior model or prior draws explicitly."
+          )
+        }
+      }
+
+      return(list(posterior = posterior, prior = prior))
+    }
+  }
+
+  .clean_priors_and_posteriors.stanreg(posterior, prior, verbose = verbose, ...)
+}
 
 
 #' @keywords internal
-.clean_priors_and_posteriors.inla <- function(posterior, prior, iterations = 40000, verbose = TRUE, ...) {
-  posterior_draws <- insight::get_parameters(posterior, iterations = iterations, verbose = FALSE)
+.clean_priors_and_posteriors.inla <- function(
+  posterior,
+  prior,
+  iterations = 40000,
+  verbose = TRUE,
+  ...
+) {
+  posterior_draws <- insight::get_parameters(
+    posterior,
+    iterations = iterations,
+    verbose = FALSE
+  )
 
   # prior draws can be provided by the user
   if (!is.null(prior) && !inherits(prior, "inla")) {
