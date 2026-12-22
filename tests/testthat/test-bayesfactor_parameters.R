@@ -130,23 +130,6 @@ test_that("bayesfactor_parameters RSTANARM", {
   expect_equal(BF1[["Parameter"]], BF3[["Parameter"]])
   expect_equal(BF1[["log_BF"]], BF3[["log_BF"]])
 
-  ## Known priors
-  dnorm_0_10 <- function(x, log = FALSE) dnorm(x, mean = 0, sd = 5, log = log)
-  pnorm_0_10 <- function(x) pnorm(x, mean = 0, sd = 5)
-  dnorm_10_10 <- function(x, log = FALSE) dnorm(x, mean = 10, sd = 10, log = log)
-  pnorm_10_10 <- function(x) pnorm(x, mean = 10, sd = 10)
-
-  BF4 <- bayesfactor_parameters(
-    insight::get_parameters(fit),
-    setNames(
-      as.list(c("norm_10_10", rep("norm_0_10", 10))),
-      insight::find_parameters(fit, flatten = TRUE)
-    ),
-    verbose = FALSE
-  )
-  # TODO: why is the intercept different? Skip for now...
-  expect_equal(BF4[["log_BF"]][-1], BF3[["log_BF"]][-1], tolerance = 0.05)
-
   ## Warning for flat prior
   model_flat <- suppressMessages(
     stan_glm(extra ~ group, data = sleep, prior = NULL, refresh = 0)
@@ -159,6 +142,23 @@ test_that("bayesfactor_parameters RSTANARM", {
   suppressMessages(
     expect_warning(bayesfactor_parameters(fit10), regexp = NA)
   )
+
+  ## Known priors
+  dnorm_0_10 <<- function(x, log = FALSE) dnorm(x, mean = 0, sd = 5, log = log)
+  pnorm_0_10 <<- function(x) pnorm(x, mean = 0, sd = 5)
+  dnorm_10_10 <<- function(x, log = FALSE) dnorm(x, mean = 10, sd = 10, log = log)
+  pnorm_10_10 <<- function(x) pnorm(x, mean = 10, sd = 10)
+
+  BF4 <- bayesfactor_parameters(
+    insight::get_parameters(fit),
+    setNames(
+      as.list(c("norm_10_10", rep("norm_0_10", 10))),
+      insight::find_parameters(fit, flatten = TRUE)
+    ),
+    verbose = FALSE
+  )
+  # TODO: why is the intercept different? Skip for now...
+  expect_equal(BF4[["log_BF"]][-1], BF3[["log_BF"]][-1], tolerance = 0.05)
 })
 
 
