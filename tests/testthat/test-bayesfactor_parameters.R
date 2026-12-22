@@ -104,7 +104,7 @@ test_that("bayesfactor_parameters RSTANARM", {
     data = mtcars,
     prior = normal(location = 0, scale = 5, autoscale = FALSE),
     prior_intercept = normal(location = 10, scale = 10, autoscale = FALSE),
-    prior_aux = exponential(rate = 0.5, autoscale = FALSE),
+    prior_aux = rstanarm::exponential(rate = 0.5, autoscale = FALSE),
     refresh = 0
   ))
 
