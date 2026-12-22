@@ -58,7 +58,6 @@ Once you have downloaded the package, you can then load it using:
 ## Documentation
 
 [![Documentation](https://img.shields.io/badge/documentation-bayestestR-orange.svg?colorB=E91E63)](https://easystats.github.io/bayestestR/)
-[![Blog](https://img.shields.io/badge/blog-easystats-orange.svg?colorB=FF9800)](https://easystats.github.io/blog/posts/)
 [![Features](https://img.shields.io/badge/features-bayestestR-orange.svg?colorB=2196F3)](https://easystats.github.io/bayestestR/reference/index.html)
 
 Access the package
@@ -157,10 +156,10 @@ cited below at once.
 `  verbose ``=`` ``FALSE`\
 `)`\
 `## Summary of Posterior Distribution`\
-`##`\
-`## Parameter |    Median |        95% CI |     pd |   ps`\
-`## -----------------------------------------------------`\
-`## Posterior | -5.70e-03 | [-2.00, 1.99] | 50.23% | 0.47`
+`## `\
+`## Parameter | Median |        95% CI |     pd |   ps`\
+`## --------------------------------------------------`\
+`## Posterior |   0.01 | [-1.98, 1.97] | 50.68% | 0.46`
 
 [`describe_posterior()`](https://easystats.github.io/bayestestR/reference/describe_posterior.md)
 works for many objects, including more complex *brmsfit*-models. For
@@ -190,32 +189,32 @@ better readability, the output is separated by model components:
 
 ``` R
 ## Summary of Posterior Distribution
-##
-## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS
-## -----------------------------------------------------------------------------------
-## (Intercept) |   0.96 |  0.96 |  0.96 | [-0.81,  2.51] | 90.00% | 0.88 | 1.011 | 110
-## child       |  -1.16 | -1.16 | -1.16 | [-1.36, -0.94] |   100% | 1.00 | 0.996 | 278
-## camper      |   0.73 |  0.72 |  0.73 | [ 0.54,  0.91] |   100% | 1.00 | 0.996 | 271
-##
+## 
+## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS (tail)
+## ------------------------------------------------------------------------------------------
+## (Intercept) |   0.96 |  0.96 |  0.96 | [-0.81,  2.51] | 90.00% | 0.88 | 1.009 |        152
+## child       |  -1.16 | -1.16 | -1.16 | [-1.36, -0.94] |   100% | 1.00 | 0.999 |        190
+## camper      |   0.73 |  0.72 |  0.73 | [ 0.54,  0.91] |   100% | 1.00 | 1.023 |        113
+## 
 ## # Fixed effects (zero-inflated)
-##
-## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS
-## -----------------------------------------------------------------------------------
-## (Intercept) |  -0.48 | -0.51 | -0.22 | [-2.03,  0.89] | 78.00% | 0.73 | 0.997 | 138
-## child       |   1.85 |  1.86 |  1.81 | [ 1.19,  2.54] |   100% | 1.00 | 0.996 | 303
-## camper      |  -0.88 | -0.86 | -0.99 | [-1.61, -0.07] | 98.40% | 0.96 | 0.996 | 292
-##
+## 
+## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS (tail)
+## ------------------------------------------------------------------------------------------
+## (Intercept) |  -0.48 | -0.51 | -0.22 | [-2.03,  0.89] | 78.00% | 0.73 | 1.012 |        161
+## child       |   1.85 |  1.86 |  1.81 | [ 1.19,  2.54] |   100% | 1.00 | 1.004 |        241
+## camper      |  -0.88 | -0.86 | -0.99 | [-1.61, -0.07] | 98.40% | 0.96 | 0.997 |        137
+## 
 ## # Random effects (conditional) (SD/Cor: persons)
-##
-## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS
-## -------------------------------------------------------------------------------
-## (Intercept) |   1.42 | 1.58 | 1.07 | [ 0.71,  3.58] | 100% | 1.00 | 1.010 | 126
-##
+## 
+## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS (tail)
+## --------------------------------------------------------------------------------------
+## (Intercept) |   1.42 | 1.58 | 1.07 | [ 0.71,  3.58] | 100% | 1.00 | 1.008 |        133
+## 
 ## # Random effects (zero-inflated) (SD/Cor: persons)
-##
-## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS
-## -------------------------------------------------------------------------------
-## (Intercept) |   1.30 | 1.49 | 0.99 | [ 0.63,  3.41] | 100% | 1.00 | 0.996 | 129
+## 
+## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS (tail)
+## --------------------------------------------------------------------------------------
+## (Intercept) |   1.30 | 1.49 | 0.99 | [ 0.63,  3.41] | 100% | 1.00 | 1.005 |        161
 ```
 
 *bayestestR* also includes [**many other
@@ -231,7 +230,7 @@ useful for your Bayesian analyses. Here are some more examples:
 `centrality`` ``<-`` `[`point_estimate`](https://easystats.github.io/bayestestR/reference/point_estimate.md)`(``posterior``)`` ``# Get indices of centrality`\
 `centrality`\
 `## Point Estimate`\
-`##`\
+`## `\
 `## Median | Mean |  MAP`\
 `## --------------------`\
 `## 1.18   | 1.50 | 0.51`
@@ -241,7 +240,9 @@ As for other [**easystats**](https://github.com/easystats) packages,
 available from the [**see**](https://easystats.github.io/see/) package
 for many functions:
 
-![](reference/figures/centrality-2-1.png)
+![Density plot of a right-skewed posterior distribution with vertical
+lines at its median, mean and MAP estimate. The three centrality indices
+fall at different values.](reference/figures/centrality-2-1.png)
 
 While the **median** and the **mean** are available through base R
 functions,
@@ -276,7 +277,9 @@ posterior distributions.
 [`eti`](https://easystats.github.io/bayestestR/reference/eti.md)`(``posterior``)`\
 `## 95% ETI: [0.48, 11.14]`
 
-![](reference/figures/uncertainty-plot-1.png)
+![Two density plots of the same right-skewed posterior, tagged A and B.
+Panel A shades the 95% HDI in pink and panel B the 95% ETI in blue, with
+the tails in yellow.](reference/figures/uncertainty-plot-1.png)
 
 ## Existence and Significance Testing
 
@@ -306,12 +309,14 @@ guidelines*](https://easystats.github.io/bayestestR/articles/guidelines.html).
 `posterior`` ``<-`` `[`distribution_normal`](https://easystats.github.io/bayestestR/reference/distribution.md)`(``10000``, ``0.4``, ``0.2``)`\
 [`p_direction`](https://easystats.github.io/bayestestR/reference/p_direction.md)`(``posterior``)`\
 `## Probability of Direction`\
-`##`\
+`## `\
 `## Parameter |     pd`\
 `## ------------------`\
 `## Posterior | 97.72%`
 
-![](reference/figures/tests-plot-1.png)
+![Density plot of a normal posterior with mean 0.4 and SD 0.2 and a
+dotted vertical line at 0. The area above 0 is yellow and the area below
+0 is pink.](reference/figures/tests-plot-1.png)
 
 ### ROPE
 
@@ -344,12 +349,14 @@ Bayesian framework, see
 `posterior`` ``<-`` `[`distribution_normal`](https://easystats.github.io/bayestestR/reference/distribution.md)`(``10000``, ``0.4``, ``0.2``)`\
 [`rope`](https://easystats.github.io/bayestestR/reference/rope.md)`(``posterior``, range ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.1``, ``0.1``)``)`\
 `## # Proportion of samples inside the ROPE [-0.10, 0.10]:`\
-`##`\
+`## `\
 `## Inside ROPE`\
 `## -----------`\
 `## 4.40 %`
 
-![](reference/figures/rope-2-1.png)
+![Density plot of a normal posterior with mean 0.4 and SD 0.2 and a
+dotted line at 0. The area between -0.1 and 0.1 is pink and marks the
+ROPE. The tails are yellow.](reference/figures/rope-2-1.png)
 
 ### Bayes Factor
 
@@ -375,14 +382,17 @@ Kuriyal, & Grasman, 2010).
 \
 [`bayesfactor_parameters`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)`(``posterior``, ``prior``, direction ``=`` ``"two-sided"``, null ``=`` ``0``, verbose ``=`` ``FALSE``)`\
 `## Bayes Factor (Savage-Dickey density ratio)`\
-`##`\
-`## BF`\
+`## `\
+`## BF  `\
 `## ----`\
 `## 1.94`\
-`##`\
+`## `\
 `## * Evidence Against The Null: 0`
 
-![](reference/figures/unnamed-chunk-1-1.png)
+![Yellow posterior density centered at 1 with a dotted prior density
+centered at 0. At the null value 0, a blue point marks the prior density
+and a lower pink point marks the posterior
+density.](reference/figures/unnamed-chunk-1-1.png)
 
 ^(*The lollipops represent the density of a point-null on the prior distribution (the blue lollipop on the dotted distribution) and on the posterior distribution (the red lollipop on the yellow distribution). The ratio between the two - the Savage-Dickey ratio - indicates the degree by which the mass of the parameter distribution has shifted away from or closer to the null.*)
 

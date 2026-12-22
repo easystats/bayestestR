@@ -164,7 +164,7 @@
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
-<p><a href="https://easystats.github.io/bayestestR/"><img src="https://img.shields.io/badge/documentation-bayestestR-orange.svg?colorB=E91E63" alt="Documentation"></a> <a href="https://easystats.github.io/blog/posts/" class="external-link"><img src="https://img.shields.io/badge/blog-easystats-orange.svg?colorB=FF9800" alt="Blog"></a> <a href="https://easystats.github.io/bayestestR/reference/index.html"><img src="https://img.shields.io/badge/features-bayestestR-orange.svg?colorB=2196F3" alt="Features"></a></p>
+<p><a href="https://easystats.github.io/bayestestR/"><img src="https://img.shields.io/badge/documentation-bayestestR-orange.svg?colorB=E91E63" alt="Documentation"></a> <a href="https://easystats.github.io/bayestestR/reference/index.html"><img src="https://img.shields.io/badge/features-bayestestR-orange.svg?colorB=2196F3" alt="Features"></a></p>
 <p>Access the package <a href="https://easystats.github.io/bayestestR/">documentation</a> and check-out these vignettes:</p>
 <div class="section level3">
 <h3 id="tutorials">Tutorials<a class="anchor" aria-label="anchor" href="#tutorials"></a>
@@ -247,10 +247,10 @@
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">## Summary of Posterior Distribution</span></span>
-<span><span class="co">##</span></span>
-<span><span class="co">## Parameter |    Median |        95% CI |     pd |   ps</span></span>
-<span><span class="co">## -----------------------------------------------------</span></span>
-<span><span class="co">## Posterior | -5.70e-03 | [-2.00, 1.99] | 50.23% | 0.47</span></span></code></pre></div>
+<span><span class="co">## </span></span>
+<span><span class="co">## Parameter | Median |        95% CI |     pd |   ps</span></span>
+<span><span class="co">## --------------------------------------------------</span></span>
+<span><span class="co">## Posterior |   0.01 | [-1.98, 1.97] | 50.68% | 0.46</span></span></code></pre></div>
 <p><code><a href="reference/describe_posterior.html">describe_posterior()</a></code> works for many objects, including more complex <em>brmsfit</em>-models. For better readability, the output is separated by model components:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zinb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"http://stats.idre.ucla.edu/stat/data/fish.csv"</span><span class="op">)</span></span>
@@ -274,32 +274,32 @@
 <span>  centrality <span class="op">=</span> <span class="st">"all"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="do">## Summary of Posterior Distribution</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="do">##</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="do">## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="do">## -----------------------------------------------------------------------------------</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="do">## (Intercept) |   0.96 |  0.96 |  0.96 | [-0.81,  2.51] | 90.00% | 0.88 | 1.011 | 110</span></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="do">## child       |  -1.16 | -1.16 | -1.16 | [-1.36, -0.94] |   100% | 1.00 | 0.996 | 278</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="do">## camper      |   0.73 |  0.72 |  0.73 | [ 0.54,  0.91] |   100% | 1.00 | 0.996 | 271</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="do">##</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="do">## </span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="do">## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS (tail)</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="do">## ------------------------------------------------------------------------------------------</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="do">## (Intercept) |   0.96 |  0.96 |  0.96 | [-0.81,  2.51] | 90.00% | 0.88 | 1.009 |        152</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="do">## child       |  -1.16 | -1.16 | -1.16 | [-1.36, -0.94] |   100% | 1.00 | 0.999 |        190</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="do">## camper      |   0.73 |  0.72 |  0.73 | [ 0.54,  0.91] |   100% | 1.00 | 1.023 |        113</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="do">## # Fixed effects (zero-inflated)</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="do">##</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="do">## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS</span></span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="do">## -----------------------------------------------------------------------------------</span></span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="do">## (Intercept) |  -0.48 | -0.51 | -0.22 | [-2.03,  0.89] | 78.00% | 0.73 | 0.997 | 138</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="do">## child       |   1.85 |  1.86 |  1.81 | [ 1.19,  2.54] |   100% | 1.00 | 0.996 | 303</span></span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="do">## camper      |  -0.88 | -0.86 | -0.99 | [-1.61, -0.07] | 98.40% | 0.96 | 0.996 | 292</span></span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="do">##</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="do">## </span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="do">## Parameter   | Median |  Mean |   MAP |         95% CI |     pd |   ps |  Rhat | ESS (tail)</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="do">## ------------------------------------------------------------------------------------------</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="do">## (Intercept) |  -0.48 | -0.51 | -0.22 | [-2.03,  0.89] | 78.00% | 0.73 | 1.012 |        161</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="do">## child       |   1.85 |  1.86 |  1.81 | [ 1.19,  2.54] |   100% | 1.00 | 1.004 |        241</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="do">## camper      |  -0.88 | -0.86 | -0.99 | [-1.61, -0.07] | 98.40% | 0.96 | 0.997 |        137</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="do">## # Random effects (conditional) (SD/Cor: persons)</span></span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="do">##</span></span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="do">## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS</span></span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="do">## -------------------------------------------------------------------------------</span></span>
-<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="do">## (Intercept) |   1.42 | 1.58 | 1.07 | [ 0.71,  3.58] | 100% | 1.00 | 1.010 | 126</span></span>
-<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="do">##</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="do">## </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="do">## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS (tail)</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="do">## --------------------------------------------------------------------------------------</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="do">## (Intercept) |   1.42 | 1.58 | 1.07 | [ 0.71,  3.58] | 100% | 1.00 | 1.008 |        133</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="do">## # Random effects (zero-inflated) (SD/Cor: persons)</span></span>
-<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="do">##</span></span>
-<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="do">## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS</span></span>
-<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="do">## -------------------------------------------------------------------------------</span></span>
-<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="do">## (Intercept) |   1.30 | 1.49 | 0.99 | [ 0.63,  3.41] | 100% | 1.00 | 0.996 | 129</span></span></code></pre></div>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="do">## </span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="do">## Parameter   | Median | Mean |  MAP |         95% CI |   pd |   ps |  Rhat | ESS (tail)</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="do">## --------------------------------------------------------------------------------------</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="do">## (Intercept) |   1.30 | 1.49 | 0.99 | [ 0.63,  3.41] | 100% | 1.00 | 1.005 |        161</span></span></code></pre></div>
 <p><em>bayestestR</em> also includes <a href="https://easystats.github.io/bayestestR/reference/index.html"><strong>many other features</strong></a> useful for your Bayesian analyses. Here are some more examples:</p>
 <div class="section level2">
 <h2 id="point-estimates">Point-estimates<a class="anchor" aria-label="anchor" href="#point-estimates"></a>
@@ -311,12 +311,12 @@
 <span><span class="va">centrality</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/point_estimate.html">point_estimate</a></span><span class="op">(</span><span class="va">posterior</span><span class="op">)</span> <span class="co"># Get indices of centrality</span></span>
 <span><span class="va">centrality</span></span>
 <span><span class="co">## Point Estimate</span></span>
-<span><span class="co">##</span></span>
+<span><span class="co">## </span></span>
 <span><span class="co">## Median | Mean |  MAP</span></span>
 <span><span class="co">## --------------------</span></span>
 <span><span class="co">## 1.18   | 1.50 | 0.51</span></span></code></pre></div>
 <p>As for other <a href="https://github.com/easystats" class="external-link"><strong>easystats</strong></a> packages, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods are available from the <a href="https://easystats.github.io/see/" class="external-link"><strong>see</strong></a> package for many functions:</p>
-<p><img src="reference/figures/centrality-2-1.png"><!-- --></p>
+<p><img src="reference/figures/centrality-2-1.png" alt="Density plot of a right-skewed posterior distribution with vertical lines at its median, mean and MAP estimate. The three centrality indices fall at different values."></p>
 <p>While the <strong>median</strong> and the <strong>mean</strong> are available through base R functions, <a href="https://easystats.github.io/bayestestR/reference/map_estimate.html"><code>map_estimate()</code></a> in <em>bayestestR</em> can be used to directly find the <strong>Highest Maximum A Posteriori (MAP)</strong> estimate of a posterior, <em>i.e.</em>, the value associated with the highest probability density (the “peak” of the posterior distribution). In other words, it is an estimation of the <em>mode</em> for continuous parameters.</p>
 </div>
 <div class="section level2">
@@ -332,7 +332,7 @@
 <span></span>
 <span><span class="fu"><a href="reference/eti.html">eti</a></span><span class="op">(</span><span class="va">posterior</span><span class="op">)</span></span>
 <span><span class="co">## 95% ETI: [0.48, 11.14]</span></span></code></pre></div>
-<p><img src="reference/figures/uncertainty-plot-1.png"><!-- --></p>
+<p><img src="reference/figures/uncertainty-plot-1.png" alt="Two density plots of the same right-skewed posterior, tagged A and B. Panel A shades the 95% HDI in pink and panel B the 95% ETI in blue, with the tails in yellow."></p>
 </div>
 <div class="section level2">
 <h2 id="existence-and-significance-testing">Existence and Significance Testing<a class="anchor" aria-label="anchor" href="#existence-and-significance-testing"></a>
@@ -346,11 +346,11 @@
 <code class="sourceCode R"><span><span class="va">posterior</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/distribution.html">distribution_normal</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">0.4</span>, <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/p_direction.html">p_direction</a></span><span class="op">(</span><span class="va">posterior</span><span class="op">)</span></span>
 <span><span class="co">## Probability of Direction</span></span>
-<span><span class="co">##</span></span>
+<span><span class="co">## </span></span>
 <span><span class="co">## Parameter |     pd</span></span>
 <span><span class="co">## ------------------</span></span>
 <span><span class="co">## Posterior | 97.72%</span></span></code></pre></div>
-<p><img src="reference/figures/tests-plot-1.png"><!-- --></p>
+<p><img src="reference/figures/tests-plot-1.png" alt="Density plot of a normal posterior with mean 0.4 and SD 0.2 and a dotted vertical line at 0. The area above 0 is yellow and the area below 0 is pink."></p>
 </div>
 <div class="section level3">
 <h3 id="rope">ROPE<a class="anchor" aria-label="anchor" href="#rope"></a>
@@ -363,11 +363,11 @@
 <code class="sourceCode R"><span><span class="va">posterior</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/distribution.html">distribution_normal</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">0.4</span>, <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/rope.html">rope</a></span><span class="op">(</span><span class="va">posterior</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">## # Proportion of samples inside the ROPE [-0.10, 0.10]:</span></span>
-<span><span class="co">##</span></span>
+<span><span class="co">## </span></span>
 <span><span class="co">## Inside ROPE</span></span>
 <span><span class="co">## -----------</span></span>
 <span><span class="co">## 4.40 %</span></span></code></pre></div>
-<p><img src="reference/figures/rope-2-1.png"><!-- --></p>
+<p><img src="reference/figures/rope-2-1.png" alt="Density plot of a normal posterior with mean 0.4 and SD 0.2 and a dotted line at 0. The area between -0.1 and 0.1 is pink and marks the ROPE. The tails are yellow."></p>
 </div>
 <div class="section level3">
 <h3 id="bayes-factor">Bayes Factor<a class="anchor" aria-label="anchor" href="#bayes-factor"></a>
@@ -380,13 +380,13 @@
 <span></span>
 <span><span class="fu"><a href="reference/bayesfactor_parameters.html">bayesfactor_parameters</a></span><span class="op">(</span><span class="va">posterior</span>, <span class="va">prior</span>, direction <span class="op">=</span> <span class="st">"two-sided"</span>, null <span class="op">=</span> <span class="fl">0</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">## Bayes Factor (Savage-Dickey density ratio)</span></span>
-<span><span class="co">##</span></span>
-<span><span class="co">## BF</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## BF  </span></span>
 <span><span class="co">## ----</span></span>
 <span><span class="co">## 1.94</span></span>
-<span><span class="co">##</span></span>
+<span><span class="co">## </span></span>
 <span><span class="co">## * Evidence Against The Null: 0</span></span></code></pre></div>
-<p><img src="reference/figures/unnamed-chunk-1-1.png"><!-- --></p>
+<p><img src="reference/figures/unnamed-chunk-1-1.png" alt="Yellow posterior density centered at 1 with a dotted prior density centered at 0. At the null value 0, a blue point marks the prior density and a lower pink point marks the posterior density."></p>
 <p><sup><em>The lollipops represent the density of a point-null on the prior distribution (the blue lollipop on the dotted distribution) and on the posterior distribution (the red lollipop on the yellow distribution). The ratio between the two - the Savage-Dickey ratio - indicates the degree by which the mass of the parameter distribution has shifted away from or closer to the null.</em></sup></p>
 <p>For more info, see <a href="https://easystats.github.io/bayestestR/articles/bayes_factors.html">the Bayes factors vignette</a>.</p>
 </div>
@@ -432,7 +432,7 @@
 <div class="section level1">
 <h1 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h1>
-<div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0" line-spacing="2">
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2">
 <div id="ref-kruschke2018rejecting" class="csl-entry">
 Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian estimation. <em>Advances in Methods and Practices in Psychological Science</em>, <em>1</em>(2), 270–280.
 </div>
