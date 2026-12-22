@@ -192,7 +192,6 @@ test_that("bayesfactor_parameters BRMS", {
   expect_error(bayesfactor_parameters(brms_mixed_1))
 })
 
-
 # known priors and density methods (#767) ---------------------------------
 
 test_that("bayesfactor_parameters, known prior", {
@@ -390,4 +389,83 @@ test_that("a density-only prior needs a reliable cumulative integral", {
     )
     expect_equal(as.numeric(integrated), as.numeric(exact), tolerance = 1e-6)
   }
+})
+
+test_that("fitted brms models reuse stored priors only for marginal comparisons", {
+  skip_on_cran()
+  skip_on_ci()
+  skip_if_not_installed("brms")
+  skip_if_not_or_load_if_installed("logspline", "2.1.21")
+
+  set.seed(2904)
+  dat <- data.frame(x = rnorm(30), z = rnorm(30))
+  dat$y <- rnorm(30, 0.3 * dat$x + 0.2 * dat$z)
+  fit_model <- function(sample_prior) {
+    suppressWarnings(suppressMessages(brms::brm(
+      y ~ x + z,
+      data = dat,
+      prior = brms::set_prior("normal(0, 2)", class = "b"),
+      sample_prior = sample_prior,
+      backend = "stanli",
+      refresh = 0,
+      seed = 37907
+    )))
+  }
+  fit <- fit_model("yes")
+  prior_fit <- fit_model("only")
+
+  posterior_draws <- insight::get_parameters(fit, parameters = c("b_x", "b_z"))
+  stored_draws <- brms::prior_draws(fit, variable = colnames(posterior_draws))
+  expected <- bayesfactor_parameters(
+    posterior_draws,
+    prior = stored_draws,
+    verbose = FALSE
+  )
+  expect_warning(
+    {
+      automatic <- bayesfactor_parameters(fit, verbose = TRUE)
+    },
+    regexp = "matched"
+  )
+  expect_identical(automatic[["log_BF"]], expected[["log_BF"]])
+
+  explicit <- bayesfactor_parameters(
+    fit,
+    prior = prior_fit,
+    verbose = FALSE
+  )
+  prior_draws <- insight::get_parameters(prior_fit, parameters = c("b_x", "b_z"))
+  explicit_expected <- bayesfactor_parameters(
+    posterior_draws,
+    prior_draws,
+    verbose = FALSE
+  )
+  expect_identical(explicit$log_BF[-1], explicit_expected$log_BF)
+
+  # Use the already-fitted prior-only model when the restricted path refits.
+  with_mocked_bindings(
+    {
+      refit_requested <- FALSE
+      restricted <- bayesfactor_restricted(fit, "b_x > b_z", verbose = FALSE)
+      expect_true(refit_requested)
+      expected_restricted <- bayesfactor_restricted(
+        posterior_draws,
+        "b_x > b_z",
+        prior = prior_draws
+      )
+      expect_identical(restricted$log_BF, expected_restricted$log_BF)
+      expect_identical(
+        attr(restricted, "bool_results")$prior,
+        attr(expected_restricted, "bool_results")$prior
+      )
+      expect_gt(restricted$p_prior, 0)
+      expect_lt(restricted$p_prior, 1)
+    },
+    unupdate = function(model, ...) {
+      expect_identical(model, fit)
+      refit_requested <<- TRUE
+      prior_fit
+    },
+    .package = "bayestestR"
+  )
 })
