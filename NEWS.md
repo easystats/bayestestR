@@ -28,6 +28,9 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `bayesfactor_parameters()` reuses stored `brmsfit` prior draws when they
+  cover all requested parameters and `prior = NULL` (#650).
+
 * `estimate_density()` with the default kernel method, and the functions that
   use it (such as `map_estimate()`, `p_map()` and `describe_posterior()`), are
   faster for long posteriors. `density()` no longer deparses the posterior
