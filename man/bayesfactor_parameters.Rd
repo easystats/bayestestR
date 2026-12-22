@@ -256,13 +256,12 @@ to match the \code{posterior}-type input:
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
 \itemize{
 \item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.
-\item For marginal comparisons of a \code{brmsfit} model with \code{prior = NULL},
-stored prior draws from \code{sample_prior = "yes"} are used when they can be
-matched to every requested parameter without ambiguity.
-\item When a model supports refitting and the comparison needs prior draws,
-\code{\link[=unupdate]{unupdate()}} can fit a prior-only model.
-\item \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}} uses \code{\link[=unupdate]{unupdate()}} to obtain joint prior draws
-for order restrictions.
+\item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
+\itemize{
+\item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
+stored prior draws are used when they can be matched to requested parameters.
+(not supported for \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}}.)
+}
 }
 \item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model
 (See \code{\link[=unupdate]{unupdate()}}).

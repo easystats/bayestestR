@@ -88,13 +88,10 @@
 #'   - If `rvar_col` is specified, `prior` should be _the name of an `rvar` column_ that represents the prior-estimates.
 #' - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 #'   - `prior` should be _a model an equivalent model with MCMC samples from the priors **only**_. See [unupdate()].
-#'   - For marginal comparisons of a `brmsfit` model with `prior = NULL`,
-#'     stored prior draws from `sample_prior = "yes"` are used when they can be
-#'     matched to every requested parameter without ambiguity.
-#'   - When a model supports refitting and the comparison needs prior draws,
-#'     [unupdate()] can fit a prior-only model.
-#'   - [bayesfactor_restricted()] uses [unupdate()] to obtain joint prior draws
-#'     for order restrictions.
+#'   - If `prior` is set to `NULL`, [unupdate()] is called internally (not supported for `brmsfit_multiple` model).
+#'     - A special case is `brmsfit` model with fit with `sample_prior = "yes"`:
+#'       stored prior draws are used when they can be matched to requested parameters.
+#'       (not supported for [bayesfactor_restricted()].)
 #' - **Output from a `{marginaleffects}` function** - `prior` should also be _an equivalent output_ from a `{marginaleffects}` function based on a prior-model
 #'  (See [unupdate()]).
 #' - **Output from an `{emmeans}` function**
