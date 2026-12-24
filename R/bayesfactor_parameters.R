@@ -89,6 +89,11 @@
 #' - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 #'   - `prior` should be _a model an equivalent model with MCMC samples from the priors **only**_. See [unupdate()].
 #'   - If `prior` is set to `NULL`, [unupdate()] is called internally (not supported for `brmsfit_multiple` model).
+#'     - A special case is `brmsfit` model with fit with `sample_prior = "yes"`:
+#'       stored prior draws are used when they can be matched to requested parameters.
+#'       Note that Bayes factors are _not_ estimated for parameters with improper
+#'       priors and the overall intercept (see [brms::brm()]) - which they shouldn't
+#'       be estimated for anyway. (Not supported for [bayesfactor_restricted()].)
 #' - **Output from a `{marginaleffects}` function** - `prior` should also be _an equivalent output_ from a `{marginaleffects}` function based on a prior-model
 #'  (See [unupdate()]).
 #' - **Output from an `{emmeans}` function**
@@ -380,6 +385,37 @@ bayesfactor_parameters.blavaan <- function(
   attr(bf_val, "plot_data") <- attr(temp, "plot_data")
 
   bf_val
+}
+
+
+#' @rdname bayesfactor_parameters
+#' @param iterations Number of posterior draws for models of class `inla`. The
+#'   same number of draws is simulated from the priors.
+#' @export
+bayesfactor_parameters.inla <- function(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  iterations = 40000,
+  ...,
+  verbose = TRUE
+) {
+  samps <- .clean_priors_and_posteriors(
+    posterior,
+    prior,
+    iterations = iterations,
+    verbose = verbose
+  )
+
+  bayesfactor_parameters.data.frame(
+    posterior = samps$posterior,
+    prior = samps$prior,
+    direction = direction,
+    null = null,
+    verbose = verbose,
+    ...
+  )
 }
 
 

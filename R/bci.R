@@ -30,6 +30,7 @@
 #' bci(posterior, ci = c(0.80, 0.89, 0.95))
 #' @export
 bci <- function(x, ...) {
+  .check_ci_not_null("bci", ...)
   UseMethod("bci")
 }
 
@@ -146,6 +147,9 @@ bci.mcmc.list <- bci.bcplm
 
 #' @export
 bci.BGGM <- bci.bcplm
+
+#' @export
+bci.inla <- bci.bcplm
 
 
 #' @export

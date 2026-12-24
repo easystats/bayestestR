@@ -95,7 +95,10 @@
 #'   )
 #' )
 #' describe_posterior(model)
-#' describe_posterior(model, centrality = "all", dispersion = TRUE, test = "all")
+#' describe_posterior(
+#'   model,
+#'   centrality = "all", dispersion = TRUE, test = "all", verbose = FALSE
+#' )
 #' describe_posterior(model, ci = c(0.80, 0.90))
 #' describe_posterior(model, rope_range = list(c(-10, 5), c(-0.2, 0.2), "default"))
 #'
@@ -1453,6 +1456,52 @@ describe_posterior.bamlss <- function(
     verbose = verbose,
     ...
   )
+
+  attr(out, "ci_method") <- ci_method
+  attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(posterior))
+  class(out) <- c("describe_posterior", "see_describe_posterior", class(out))
+  out
+}
+
+
+#' @export
+describe_posterior.inla <- function(
+  posterior,
+  centrality = "median",
+  dispersion = FALSE,
+  ci = 0.95,
+  ci_method = "eti",
+  test = c("p_direction", "rope"),
+  rope_range = "default",
+  rope_ci = 0.95,
+  keep_iterations = FALSE,
+  priors = TRUE,
+  parameters = NULL,
+  verbose = TRUE,
+  ...
+) {
+  # `.describe_posterior()` draws once from the posterior for all indices. It
+  # gets the model, so that the default ROPE depends on the model, and Bayes
+  # factors and support intervals can use the priors of the model.
+  out <- .describe_posterior(
+    posterior,
+    centrality = centrality,
+    dispersion = dispersion,
+    ci = ci,
+    ci_method = ci_method,
+    test = test,
+    rope_range = rope_range,
+    rope_ci = rope_ci,
+    keep_iterations = keep_iterations,
+    effects = "fixed",
+    parameters = parameters,
+    verbose = verbose,
+    ...
+  )
+  if (isTRUE(priors)) {
+    priors_data <- describe_prior(posterior, parameters = out$Parameter, ...)
+    out <- .merge_and_sort(out, priors_data, by = "Parameter", all = TRUE)
+  }
 
   attr(out, "ci_method") <- ci_method
   attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(posterior))

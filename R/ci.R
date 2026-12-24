@@ -67,6 +67,10 @@
 #' ci(model, method = "HDI")
 #' @export
 ci <- function(x, ...) {
+  # emmGrid and marginaleffects objects use `ci = NULL` as "default level"
+  if (!inherits(x, c("emmGrid", "emm_list", "slopes", "comparisons", "predictions"))) {
+    .check_ci_not_null("ci", ...)
+  }
   UseMethod("ci")
 }
 
@@ -405,6 +409,15 @@ ci.mcmc.list <- ci.bcplm
 
 #' @export
 ci.BGGM <- ci.bcplm
+
+#' @export
+ci.inla <- function(x, ci = 0.95, method = "ETI", verbose = TRUE, BF = 1, ...) {
+  # support intervals need the priors of the model
+  if (tolower(method) == "si") {
+    return(si(x, BF = BF, verbose = verbose, ...))
+  }
+  ci(insight::get_parameters(x), ci = ci, method = method, verbose = verbose, ...)
+}
 
 #' @export
 ci.get_predicted <- ci.data.frame
