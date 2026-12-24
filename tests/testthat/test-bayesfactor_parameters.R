@@ -323,6 +323,35 @@ test_that("bayesfactor_parameters, kernel density method", {
   )
 })
 
+test_that("bayesfactor_parameters, kernel density method, draws with heavy tails", {
+  set.seed(1)
+  posterior <- rnorm(2e4, 0.5, 0.3)
+  prior_draws <- rcauchy(2e4)
+
+  out <- bayesfactor_parameters(
+    posterior,
+    prior_draws,
+    density_method = "kernel",
+    verbose = FALSE
+  )
+  expected <- stats::dcauchy(0) / stats::dnorm(0, 0.5, 0.3)
+  expect_equal(as.numeric(out), expected, tolerance = 0.05)
+
+  # interval null, uses the cumulative probabilities
+  null <- c(-0.2, 0.2)
+  out <- bayesfactor_parameters(
+    posterior,
+    prior_draws,
+    null = null,
+    density_method = "kernel",
+    verbose = FALSE
+  )
+  p_prior <- diff(stats::pcauchy(null))
+  p_posterior <- diff(stats::pnorm(null, 0.5, 0.3))
+  expected <- (p_prior / (1 - p_prior)) / (p_posterior / (1 - p_posterior))
+  expect_equal(as.numeric(out), expected, tolerance = 0.05)
+})
+
 test_that("named known priors must identify all posterior columns", {
   u <- ppoints(2000)
   posterior <- data.frame(a = qnorm(u, 0.5, 0.3), b = qnorm(u, 1.1, 0.55))

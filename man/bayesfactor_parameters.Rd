@@ -135,9 +135,9 @@ frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.
 
 \item{density_method}{Method used to estimate the densities of posterior
 (and prior) samples. One of \code{"logspline"} (default, uses the
-\pkg{logspline} package) or \code{"kernel"} (uses \code{\link[stats:density]{stats::density()}}). Only
-used by the methods for numeric vectors and data frames, and passed on
-from the other methods via \code{...}.}
+\pkg{logspline} package) or \code{"kernel"} (uses a Gaussian kernel with the
+bandwidth of \code{\link[stats:bw.nrd0]{stats::bw.nrd0()}}). Only used by the methods for numeric
+vectors and data frames, and passed on from the other methods via \code{...}.}
 
 \item{effects}{Should variables for fixed effects (\code{"fixed"}), random effects
 (\code{"random"}) or both (\code{"all"}) be returned? Only applies to mixed models. May
@@ -216,7 +216,11 @@ This method is used to compute Bayes factors based on prior and posterior
 distributions.
 \cr \cr
 The default \code{"logspline"} method requires the \code{logspline} package. Use
-\code{density_method = "kernel"} to estimate densities with \code{\link[stats:density]{stats::density()}}.
+\code{density_method = "kernel"} to estimate densities with a Gaussian kernel.
+\code{\link[logspline:logspline]{logspline::logspline()}} can fail or return wrong densities for about one
+million draws or more, and for draws from distributions with heavy tails, such
+as Cauchy priors. For such priors, use a known prior density or
+\code{density_method = "kernel"}.
 \subsection{One-sided & Dividing Tests (setting an order restriction):}{
 
 One sided tests (controlled by \code{direction}) are conducted by restricting
@@ -268,9 +272,9 @@ for point nulls, where the prior density at a single point is required.
 
 For posterior draws and supported fitted models, supply one prior per
 posterior column. For fitted models, use the columns returned by
-\code{\link[insight:get_parameters]{insight::get_parameters()}} for the selected parameters.
-Priors must be on the scale of those draws. An unnamed list follows column
-order, and a named list must match the column names. Each element can be one of:
+\code{\link[insight:get_parameters]{insight::get_parameters()}} for the selected parameters. Priors must be on
+the scale of those draws. An unnamed list follows column order, and a named
+list must match the column names. Each element can be one of:
 \itemize{
 \item \strong{Family name} such as \code{"norm"} to use \code{dnorm()} and \code{pnorm()} with their
 default parameters.
@@ -310,7 +314,7 @@ of an \code{rvar} column_ that represents the prior-estimates.
 \item \code{prior} should be \emph{an equivalent model} with MCMC samples from the priors \strong{only}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
 \itemize{
-\item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
+\item For a \code{brmsfit} model fit with \code{sample_prior = "yes"},
 stored prior draws are used when they can be matched to requested parameters.
 Note that Bayes factors are \emph{not} estimated for parameters with improper
 priors and the overall intercept (see \code{\link[brms:brm]{brms::brm()}}) - which they shouldn't

@@ -711,18 +711,16 @@
     ))
   }
 
-  # ... or using kernel density estimation
-  dens <- stats::density(x, n = 2^12, cut = 3)
-  cdf <- cumsum(c(
-    0,
-    diff(dens$x) * (utils::head(dens$y, -1) + utils::tail(dens$y, -1)) / 2
-  ))
-  cdf <- cdf / max(cdf)
-  d_fun <- stats::approxfun(dens$x, dens$y, yleft = 0, yright = 0)
-  p_fun <- stats::approxfun(dens$x, cdf, yleft = 0, yright = 1)
+  # ... or using kernel density estimation. The Gaussian kernels are summed at the
+  # requested values, because the grid of `stats::density()` is too coarse for
+  # draws with heavy tails, such as draws from Cauchy priors.
+  bw <- stats::bw.nrd0(x)
+  mean_kernel <- function(q, kernel) {
+    vapply(q, function(i) mean(kernel(i, mean = x, sd = bw)), numeric(1))
+  }
   list(
-    log_d = function(q) log(d_fun(q)),
-    p = p_fun
+    log_d = function(q) log(mean_kernel(q, stats::dnorm)),
+    p = function(q) mean_kernel(q, stats::pnorm)
   )
 }
 

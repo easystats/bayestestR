@@ -64,9 +64,9 @@ arguments to internal \code{\link[logspline:logspline]{logspline::logspline()}}.
 
 \item{density_method}{Method used to estimate the densities of posterior
 (and prior) samples. One of \code{"logspline"} (default, uses the
-\pkg{logspline} package) or \code{"kernel"} (uses \code{\link[stats:density]{stats::density()}}). Only
-used by the methods for numeric vectors and data frames, and passed on
-from the other methods via \code{...}.}
+\pkg{logspline} package) or \code{"kernel"} (uses a Gaussian kernel with the
+bandwidth of \code{\link[stats:bw.nrd0]{stats::bw.nrd0()}}). Only used by the methods for numeric
+vectors and data frames, and passed on from the other methods via \code{...}.}
 
 \item{verbose}{Toggle off warnings.}
 
@@ -200,7 +200,7 @@ of an \code{rvar} column_ that represents the prior-estimates.
 \item \code{prior} should be \emph{an equivalent model} with MCMC samples from the priors \strong{only}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
 \itemize{
-\item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
+\item For a \code{brmsfit} model fit with \code{sample_prior = "yes"},
 stored prior draws are used when they can be matched to requested parameters.
 Note that Bayes factors are \emph{not} estimated for parameters with improper
 priors and the overall intercept (see \code{\link[brms:brm]{brms::brm()}}) - which they shouldn't

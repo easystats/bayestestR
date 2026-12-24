@@ -34,9 +34,9 @@
 #'   (for a interval-null).
 #' @param density_method Method used to estimate the densities of posterior
 #'   (and prior) samples. One of `"logspline"` (default, uses the
-#'   \pkg{logspline} package) or `"kernel"` (uses [stats::density()]). Only
-#'   used by the methods for numeric vectors and data frames, and passed on
-#'   from the other methods via `...`.
+#'   \pkg{logspline} package) or `"kernel"` (uses a Gaussian kernel with the
+#'   bandwidth of [stats::bw.nrd0()]). Only used by the methods for numeric
+#'   vectors and data frames, and passed on from the other methods via `...`.
 #' @param ... Arguments passed to and from other methods. (Can be used to pass
 #'   arguments to internal [logspline::logspline()].)
 #' @inheritParams hdi
@@ -55,7 +55,11 @@
 #' distributions.
 #' \cr \cr
 #' The default `"logspline"` method requires the `logspline` package. Use
-#' `density_method = "kernel"` to estimate densities with [stats::density()].
+#' `density_method = "kernel"` to estimate densities with a Gaussian kernel.
+#' [logspline::logspline()] can fail or return wrong densities for about one
+#' million draws or more, and for draws from distributions with heavy tails, such
+#' as Cauchy priors. For such priors, use a known prior density or
+#' `density_method = "kernel"`.
 #'
 #'
 #' ## One-sided & Dividing Tests (setting an order restriction):
