@@ -100,7 +100,7 @@ test_that("mediation, proportion mediated is not bounded to 0-100% (#690)", {
   expect_identical(out$Estimate[nrow(out)], -1)
   expect_message(
     utils::capture.output(print(out)),
-    "opposite directions",
+    "opposite signs",
     fixed = TRUE
   )
 })
