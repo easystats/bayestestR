@@ -44,6 +44,7 @@
 #'
 #' @export
 eti <- function(x, ...) {
+  .check_ci_not_null("eti", ...)
   UseMethod("eti")
 }
 
@@ -151,6 +152,9 @@ eti.mcmc.list <- eti.bcplm
 
 #' @export
 eti.BGGM <- eti.bcplm
+
+#' @export
+eti.inla <- eti.bcplm
 
 
 #' @export
