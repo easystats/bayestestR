@@ -542,7 +542,7 @@ test_that("fitted brms models without stored prior draws use a prior-only model"
     }
   )
 
-  samps <- .clean_priors_and_posteriors(fit, NULL, verbose = FALSE)
+  samps <- .clean_priors_and_posteriors.brmsfit(fit, NULL, verbose = FALSE)
   expect_identical(samps, list(posterior = posterior_draws, prior = prior_draws))
 })
 
