@@ -153,12 +153,14 @@ bayesfactor_restricted.stanreg <- function(
   component = "conditional",
   ...
 ) {
+  # Order restrictions need joint prior draws.
   samps <- .clean_priors_and_posteriors(
     posterior,
     prior,
     effects = effects,
     component = component,
-    verbose = verbose
+    verbose = verbose,
+    joint_prior = TRUE
   )
 
   # Get savage-dickey BFs
@@ -178,6 +180,29 @@ bayesfactor_restricted.CmdStanFit <- bayesfactor_restricted.stanreg
 
 #' @export
 bayesfactor_restricted.stanfit <- bayesfactor_restricted.stanreg
+
+
+#' @export
+bayesfactor_restricted.inla <- function(
+  posterior,
+  hypothesis,
+  prior = NULL,
+  iterations = 40000,
+  verbose = TRUE,
+  ...
+) {
+  samps <- .clean_priors_and_posteriors(
+    posterior,
+    prior,
+    iterations = iterations,
+    verbose = verbose
+  )
+  bayesfactor_restricted.data.frame(
+    posterior = samps$posterior,
+    prior = samps$prior,
+    hypothesis = hypothesis
+  )
+}
 
 #' @rdname bayesfactor_restricted
 #' @export

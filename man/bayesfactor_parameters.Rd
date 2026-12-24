@@ -9,6 +9,7 @@
 \alias{bf_rope}
 \alias{bayesfactor_parameters.numeric}
 \alias{bayesfactor_parameters.stanreg}
+\alias{bayesfactor_parameters.inla}
 \alias{bayesfactor_parameters.data.frame}
 \title{Bayes Factors (BF) for a Single Parameter}
 \usage{
@@ -87,6 +88,16 @@ bf_rope(
   verbose = TRUE
 )
 
+\method{bayesfactor_parameters}{inla}(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  iterations = 40000,
+  ...,
+  verbose = TRUE
+)
+
 \method{bayesfactor_parameters}{data.frame}(
   posterior,
   prior = NULL,
@@ -156,6 +167,9 @@ that should be returned. Meta-parameters (like \code{lp__} or \code{prior_}) are
 filtered by default, so only parameters that typically appear in the
 \code{summary()} are returned. Use \code{parameters} to select specific parameters
 for the output.}
+
+\item{iterations}{Number of posterior draws for models of class \code{inla}. The
+same number of draws is simulated from the priors.}
 
 \item{rvar_col}{A single character - the name of an \code{rvar} column in the data
 frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
@@ -243,6 +257,13 @@ to match the \code{posterior}-type input:
 \itemize{
 \item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
+\itemize{
+\item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
+stored prior draws are used when they can be matched to requested parameters.
+Note that Bayes factors are \emph{not} estimated for parameters with improper
+priors and the overall intercept (see \code{\link[brms:brm]{brms::brm()}}) - which they shouldn't
+be estimated for anyway. (Not supported for \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}}.)
+}
 }
 \item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model
 (See \code{\link[=unupdate]{unupdate()}}).
