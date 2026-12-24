@@ -69,7 +69,8 @@
       error = function(e) NULL
     )
 
-    if (!is.null(prior)) {
+    # `prior_draws()` returns no columns if the model stores no matching draws
+    if (!is.null(prior) && ncol(prior) > 0L) {
       if (ncol(prior) != ncol(posterior)) {
         i <- intersect(colnames(posterior), colnames(prior))
         i_missing <- setdiff(colnames(posterior), colnames(prior))
@@ -91,6 +92,10 @@
 
       return(list(posterior = posterior, prior = prior))
     }
+
+    # sample from the prior-only model instead
+    posterior <- model
+    prior <- NULL
   }
 
   .clean_priors_and_posteriors.stanreg(

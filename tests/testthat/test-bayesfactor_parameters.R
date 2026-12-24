@@ -516,6 +516,36 @@ test_that("fitted brms models reuse stored priors only for marginal comparisons"
   )
 })
 
+test_that("fitted brms models without stored prior draws use a prior-only model", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  skip_if_not_or_load_if_installed("logspline", "2.1.21")
+
+  set.seed(2904)
+  posterior_draws <- data.frame(b_Intercept = rnorm(1000, 1), b_x = rnorm(1000, 0.5))
+  prior_draws <- data.frame(b_Intercept = rnorm(1000), b_x = rnorm(1000))
+  fit <- structure(list(), class = "brmsfit")
+  prior_fit <- structure(list(prior_only = TRUE), class = "brmsfit")
+
+  # `brms::prior_draws()` returns a data frame without columns for such models
+  local_mocked_bindings(prior_draws = function(...) data.frame(NULL), .package = "brms")
+  local_mocked_bindings(
+    get_parameters = function(x, ...) {
+      if (isTRUE(x$prior_only)) prior_draws else posterior_draws
+    },
+    .package = "insight"
+  )
+  local_mocked_bindings(
+    unupdate = function(model, ...) {
+      expect_identical(model, fit)
+      prior_fit
+    }
+  )
+
+  samps <- .clean_priors_and_posteriors(fit, NULL, verbose = FALSE)
+  expect_identical(samps, list(posterior = posterior_draws, prior = prior_draws))
+})
+
 test_that("known marginal priors are rejected for derived estimates", {
   derived_classes <- c("emmGrid", "emm_list", "slopes", "predictions", "comparisons")
   for (derived_class in derived_classes) {
