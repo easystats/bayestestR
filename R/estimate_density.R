@@ -641,7 +641,15 @@ as.data.frame.density <- function(x, ...) {
 #' @export
 density_at <- function(posterior, x, precision = 2^10, method = "kernel", ...) {
   posterior_density <- estimate_density(posterior, precision = precision, method = method, ...)
-  stats::approx(posterior_density$x, posterior_density$y, xout = x)$y
+  out <- stats::approx(posterior_density$x, posterior_density$y, xout = x)$y
+
+  # With heavy tails, the grid is too coarse for an interpolation
+  bw <- attributes(posterior_density)$exact_bw
+  if (!is.null(bw)) {
+    inside <- !is.na(out)
+    out[inside] <- .kernel_sum(posterior[!is.na(posterior)], x[inside], bw)
+  }
+  out
 }
 
 
@@ -658,13 +666,22 @@ density_at <- function(posterior, x, precision = 2^10, method = "kernel", ...) {
   my_args <- c(dots, list(
     x = quote(x),
     n = precision,
-    bw = bw,
+    bw = .kernel_bandwidth(x, bw),
     from = x_range[1],
     to = x_range[2]
   ))
   fun <- get("density", asNamespace("stats"))
   kde <- suppressWarnings(do.call(fun, my_args, envir = environment()))
   my_df <- as.data.frame(kde)
+
+  # `density()` assigns the draws to its grid. With heavy tails, the steps of
+  # this grid can be wider than the bandwidth, and the peak is then far too
+  # high. In this case, the kernels are summed at the grid points.
+  is_gaussian <- is.null(dots$kernel) || identical(dots$kernel, "gaussian")
+  if (is_gaussian && is.null(dots$weights) && my_df$x[2] - my_df$x[1] > kde$bw / 2) {
+    my_df$y <- .kernel_sum(x, my_df$x, kde$bw)
+    attr(my_df, "exact_bw") <- kde$bw
+  }
 
   # Get CI (https://bookdown.org/egarpor/NP-UC3M/app-kde-ci.html)
   if (!is.null(ci)) {
@@ -679,6 +696,39 @@ density_at <- function(posterior, x, precision = 2^10, method = "kernel", ...) {
     my_df$CI_high <- my_df$y + z_alpha * sd_kde
   }
   my_df
+}
+
+
+# `bw.SJ()` bins the draws over their range. With heavy tails, most draws are
+# in one bin, and the bandwidth is far too small. Draws that are more than 10
+# interquartile ranges away from the median are not used to select it.
+.kernel_bandwidth <- function(x, bw) {
+  if (!is.character(bw)) {
+    return(bw)
+  }
+  limits <- .central_range(x)
+  if (isTRUE(limits[1] < limits[2])) {
+    x <- x[x >= limits[1] & x <= limits[2]]
+  }
+  suppressWarnings(stats::density(x, bw = bw))$bw
+}
+
+
+.central_range <- function(x) {
+  stats::median(x) + c(-10, 10) * stats::IQR(x)
+}
+
+
+# Gaussian kernel density of `x` at the points `at`. Draws that are more than 5
+# bandwidths away are skipped.
+.kernel_sum <- function(x, at, bw) {
+  x <- sort(x)
+  first <- findInterval(at - 5 * bw, x) + 1L
+  last <- findInterval(at + 5 * bw, x)
+  out <- vapply(seq_along(at), function(i) {
+    if (last[i] < first[i]) 0 else sum(stats::dnorm(at[i], x[first[i]:last[i]], bw))
+  }, numeric(1))
+  out / length(x)
 }
 
 

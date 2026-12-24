@@ -79,6 +79,13 @@
 
 ## Bug fixes
 
+* `estimate_density()` with the default kernel method, `density_at()`, `p_map()`
+  and `map_estimate()` returned far too large densities for draws with heavy
+  tails. For 4000 Cauchy draws, the density at the mode was about 250 times too
+  large. The bandwidth is now selected without draws that are more than 10
+  interquartile ranges away from the median. The kernels are summed directly if
+  the grid of `density()` is too coarse for the bandwidth.
+
 * The printed output of `describe_posterior()`, `bayesfactor_parameters()` and
   related functions for models with several responses (multivariate *brms*
   models, or the response levels of categorical *brms* models) shows the
