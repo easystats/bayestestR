@@ -17,7 +17,8 @@
 #' must be in the order along the curve. The `ggdist` and `posterior` packages
 #' are required. Unlike the other methods, the band is simultaneous, so it is
 #' wider than the pointwise intervals and its limits do not depend on the
-#' parameters separately.
+#' parameters separately. Draws with a missing value in any column are dropped
+#' for this method.
 #' @param ci Value or vector of probability of the CI (between 0 and 1)
 #'   to be estimated. Default to `0.95` (`95%`).
 #' @inheritParams hdi
@@ -202,6 +203,11 @@ ci <- function(x, ...) {
   draws <- as.data.frame(draws[vapply(draws, is.numeric, logical(1))])
   if (ncol(draws) < 2) {
     insight::format_error("`method = \"curve\"` requires at least two parameters (columns).")
+  }
+  # a curve needs a value at every position, so incomplete draws are dropped
+  draws <- draws[stats::complete.cases(draws), , drop = FALSE]
+  if (!nrow(draws)) {
+    insight::format_error("`method = \"curve\"` requires at least one draw without missing values.")
   }
 
   long <- data.frame(

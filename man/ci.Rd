@@ -42,7 +42,8 @@ a curve, such as predictions at an ordered sequence of \code{x} values. The colu
 must be in the order along the curve. The \code{ggdist} and \code{posterior} packages
 are required. Unlike the other methods, the band is simultaneous, so it is
 wider than the pointwise intervals and its limits do not depend on the
-parameters separately.}
+parameters separately. Draws with a missing value in any column are dropped
+for this method.}
 
 \item{verbose}{Toggle off warnings.}
 

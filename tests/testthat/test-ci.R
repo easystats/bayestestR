@@ -104,3 +104,29 @@ test_that("ci, method curve", {
   expect_gt(mean(inside), 0.8)
   expect_error(ci(draws[1], method = "curve"), regexp = "at least two")
 })
+
+test_that("ci, method curve drops incomplete draws", {
+  skip_if_not_installed("ggdist")
+  skip_if_not_installed("posterior")
+  set.seed(1)
+  draws <- data.frame(a = rnorm(101), b = rnorm(101), c = rnorm(101))
+  draws$a[1] <- NA
+  draws$c[2] <- NaN
+
+  # reference: ggdist on the complete draws
+  complete <- as.matrix(draws[-(1:2), ])
+  long <- data.frame(
+    .draw = rep(seq_len(99), 3),
+    .pos = rep(1:3, each = 99),
+    .value = as.vector(complete)
+  )
+  ref <- as.data.frame(ggdist::curve_interval(long, .value, .along = .pos, .width = 0.9))
+  ref <- ref[order(ref$.pos), ]
+
+  out <- ci(draws, ci = 0.9, method = "curve")
+  expect_equal(out$CI_low, ref$.lower, tolerance = 1e-8)
+  expect_equal(out$CI_high, ref$.upper, tolerance = 1e-8)
+
+  draws$b <- NA_real_
+  expect_error(ci(draws, method = "curve"), regexp = "without missing")
+})
