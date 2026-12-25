@@ -40,10 +40,9 @@
   to skip the intervals (easystats/easystats#328).
 
 * `hdi()` gains a `continuous` argument. `continuous = FALSE` returns the
-  highest density region of a kernel density estimate. For multimodal
-  distributions, it returns several intervals per `ci` value, one per row. The
-  default `continuous = TRUE` keeps the current result. `hdr()` is an alias for
-  `hdi(continuous = FALSE)`. (#719)
+  highest density region, which might be discontinuous for multimodal
+  distributions, returning several intervals per `ci` value. `hdr()` is an alias
+  for `hdi(continuous = FALSE)`. (#719)
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 

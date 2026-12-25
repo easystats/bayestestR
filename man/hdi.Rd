@@ -228,10 +228,9 @@ instead. It estimates the density of each draw using \code{\link[stats:density]{
 chooses a density threshold to include approximately the proportion \code{ci} of
 the draws. Ties at the threshold can increase the included proportion. A
 multimodal distribution can give several intervals, each in its own row. This
-setting ignores \code{method}. \code{hdr()} is an alias for this method. If the
-distribution has heavy tails and \code{ci} is large, the region can include short
-additional intervals, because the density estimate is less accurate in the
-tails.
+setting ignores \code{method}. \code{hdr()} is an alias for this method. Note that this
+method might not be stable if the distribution has heavy tails (e.g.,
+Cauchy), resulting in multiple short intervals.
 }
 
 \examples{

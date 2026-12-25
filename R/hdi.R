@@ -101,10 +101,9 @@
 #' chooses a density threshold to include approximately the proportion `ci` of
 #' the draws. Ties at the threshold can increase the included proportion. A
 #' multimodal distribution can give several intervals, each in its own row. This
-#' setting ignores `method`. `hdr()` is an alias for this method. If the
-#' distribution has heavy tails and `ci` is large, the region can include short
-#' additional intervals, because the density estimate is less accurate in the
-#' tails.
+#' setting ignores `method`. `hdr()` is an alias for this method. Note that this
+#' method might not be stable if the distribution has heavy tails (e.g.,
+#' Cauchy), resulting in multiple short intervals.
 #'
 #' @details Unlike equal-tailed intervals (see [`eti()`]) that typically exclude
 #' 2.5% from each tail of the distribution and always include the median, the
@@ -295,7 +294,6 @@ hdi.data.frame <- function(
     cl$x <- x_rvar
     cl$rvar_col <- NULL
     cl$method <- method
-    cl$continuous <- continuous
     out <- eval.parent(cl)
 
     attr(out, "object_name") <- sprintf('%s[["%s"]]', obj_name, rvar_col)
@@ -711,7 +709,13 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
   }
   limits <- stats::quantile(x, probs = c(0, 1) + c(1, -1) * (1 - ci) / 20, names = FALSE)
   n_points <- min(ceiling(4 * diff(limits) / dens$bw), 2^17)
-  stats::density(x, bw = dens$bw, from = limits[1], to = limits[2], n = max(512, n_points))
+  stats::density(
+    x,
+    bw = dens$bw,
+    from = limits[1],
+    to = limits[2],
+    n = max(512, n_points)
+  )
 }
 
 
