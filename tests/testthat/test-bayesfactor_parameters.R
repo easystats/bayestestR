@@ -238,10 +238,11 @@ test_that("bayesfactor_parameters, known prior", {
   prior_b <- function(x, ...) stats::dnorm(x, 0, 2, ...)
   out1 <- bayesfactor_parameters(df, list(stats::dnorm, prior_b), verbose = FALSE)
   out2 <- bayesfactor_parameters(df, list(b = prior_b, a = stats::dnorm), verbose = FALSE)
-  expect_equal(out1$log_BF, out2$log_BF)
+  expect_equal(out1$log_BF, out2$log_BF, tolerance = 1e-8)
   expect_equal(
     out1$log_BF[1],
-    as.numeric(log(bayesfactor_parameters(posterior, stats::dnorm, verbose = FALSE)))
+    as.numeric(log(bayesfactor_parameters(posterior, stats::dnorm, verbose = FALSE))),
+    tolerance = 1e-8
   )
 
   expect_error(
