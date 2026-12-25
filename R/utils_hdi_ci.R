@@ -97,20 +97,21 @@
   parameters,
   verbose,
   fun,
-  method = "samples"
+  method = "samples",
+  continuous = TRUE
 ) {
   fixed <- fixed.data <- NULL
   random <- random.data <- NULL
 
   if (effects %in% c("fixed", "all")) {
     fixed.data <- insight::get_parameters(x, effects = "fixed", parameters = parameters, verbose = verbose)
-    fixed <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method)
+    fixed <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method, continuous)
     fixed$Group <- "fixed"
   }
 
   if (effects %in% c("random", "all")) {
     random.data <- insight::get_parameters(x, effects = "random", parameters = parameters, verbose = verbose)
-    random <- .compute_interval_dataframe(random.data, ci, verbose, fun, method)
+    random <- .compute_interval_dataframe(random.data, ci, verbose, fun, method, continuous)
     random$Group <- "random"
   }
 
@@ -131,9 +132,10 @@
   parameters,
   verbose,
   fun,
-  method = "samples"
+  method = "samples",
+  continuous = TRUE
 ) {
   fixed.data <- insight::get_parameters(x, parameters = parameters, verbose = verbose)
-  d <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method)
+  d <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method, continuous)
   list(result = d, data = fixed.data)
 }

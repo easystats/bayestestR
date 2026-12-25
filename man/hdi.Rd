@@ -19,7 +19,7 @@ hdr(x, ...)
 
 \method{hdi}{numeric}(x, ci = 0.95, verbose = TRUE, method = "samples", continuous = TRUE, ...)
 
-\method{hdi}{density}(x, ci = 0.95, verbose = TRUE, ...)
+\method{hdi}{density}(x, ci = 0.95, verbose = TRUE, continuous = TRUE, ...)
 
 \method{hdi}{data.frame}(
   x,
@@ -39,6 +39,7 @@ hdr(x, ...)
   parameters = NULL,
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 )
 
@@ -66,8 +67,7 @@ continuous interval for each value of \code{ci} (aka the smallest-probability
 interval, SPI; or highest-density-continious Interval, HDCI). If \code{FALSE},
 the function returns the highest density region (HDR) of a kernel density
 estimate, which can consist of several disjoint intervals, returned as
-separate rows with the same \code{CI} value. Only the methods for numeric
-vectors and data frames have this argument. See section \emph{Algorithms}.}
+separate rows with the same \code{CI} value. See section \emph{Algorithms}.}
 
 \item{rvar_col}{A single character - the name of an \code{rvar} column in the data
 frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
@@ -168,7 +168,8 @@ for a discussion about the differences between these two values).
 
 For \code{density} objects (see \code{\link[stats:density]{stats::density()}}), the interval is
 computed from the density grid. It is the shortest continuous interval
-that contains the proportion \code{ci} of the density mass on the grid.
+that contains the proportion \code{ci} of the density mass on the grid. With
+\code{continuous = FALSE}, it is the region of highest density on this grid.
 }
 \note{
 There is also a \href{https://easystats.github.io/see/articles/bayestestR.html}{\code{plot()}-method} implemented in the \href{https://easystats.github.io/see/}{\pkg{see}-package}.
@@ -227,7 +228,10 @@ instead. It estimates the density of each draw using \code{\link[stats:density]{
 chooses a density threshold to include approximately the proportion \code{ci} of
 the draws. Ties at the threshold can increase the included proportion. A
 multimodal distribution can give several intervals, each in its own row. This
-setting ignores \code{method}. \code{hdr()} is an alias for this method.
+setting ignores \code{method}. \code{hdr()} is an alias for this method. If the
+distribution has heavy tails and \code{ci} is large, the region can include short
+additional intervals, because the density estimate is less accurate in the
+tails.
 }
 
 \examples{

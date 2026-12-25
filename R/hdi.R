@@ -46,8 +46,7 @@
 #'   interval, SPI; or highest-density-continious Interval, HDCI). If `FALSE`,
 #'   the function returns the highest density region (HDR) of a kernel density
 #'   estimate, which can consist of several disjoint intervals, returned as
-#'   separate rows with the same `CI` value. Only the methods for numeric
-#'   vectors and data frames have this argument. See section _Algorithms_.
+#'   separate rows with the same `CI` value. See section _Algorithms_.
 #' @param ... Currently not used.
 #' @inheritParams insight::get_parameters.BFBayesFactor
 #' @inheritParams insight::get_parameters
@@ -102,7 +101,10 @@
 #' chooses a density threshold to include approximately the proportion `ci` of
 #' the draws. Ties at the threshold can increase the included proportion. A
 #' multimodal distribution can give several intervals, each in its own row. This
-#' setting ignores `method`. `hdr()` is an alias for this method.
+#' setting ignores `method`. `hdr()` is an alias for this method. If the
+#' distribution has heavy tails and `ci` is large, the region can include short
+#' additional intervals, because the density estimate is less accurate in the
+#' tails.
 #'
 #' @details Unlike equal-tailed intervals (see [`eti()`]) that typically exclude
 #' 2.5% from each tail of the distribution and always include the median, the
@@ -255,13 +257,14 @@ hdi.numeric <- function(
 #' @rdname hdi
 #' @details For `density` objects (see [stats::density()]), the interval is
 #'   computed from the density grid. It is the shortest continuous interval
-#'   that contains the proportion `ci` of the density mass on the grid.
+#'   that contains the proportion `ci` of the density mass on the grid. With
+#'   `continuous = FALSE`, it is the region of highest density on this grid.
 #' @export
-hdi.density <- function(x, ci = 0.95, verbose = TRUE, ...) {
+hdi.density <- function(x, ci = 0.95, verbose = TRUE, continuous = TRUE, ...) {
   out <- do.call(
     rbind,
     lapply(ci, function(i) {
-      .hdi_density(x, ci = i, verbose = verbose)
+      .hdi_density(x, ci = i, verbose = verbose, continuous = continuous)
     })
   )
   # no "see_hdi" class: the see plot method needs posterior samples
@@ -292,12 +295,12 @@ hdi.data.frame <- function(
     cl$x <- x_rvar
     cl$rvar_col <- NULL
     cl$method <- method
-    cl$continuous <- NULL
+    cl$continuous <- continuous
     out <- eval.parent(cl)
 
     attr(out, "object_name") <- sprintf('%s[["%s"]]', obj_name, rvar_col)
 
-    return(.append_datagrid(out, x, long = length(ci) > 1L))
+    return(.append_datagrid(out, x, long = anyDuplicated(out$Parameter) > 0L))
   }
 
   dat <- .compute_interval_dataframe(
@@ -314,14 +317,22 @@ hdi.data.frame <- function(
 
 
 #' @export
-hdi.draws <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
+hdi.draws <- function(
+  x,
+  ci = 0.95,
+  verbose = TRUE,
+  method = "samples",
+  continuous = TRUE,
+  ...
+) {
   method <- .check_hdi_method(method, missing(method), list(...))
   dat <- .compute_interval_dataframe(
     x = .posterior_draws_to_df(x),
     ci = ci,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   attr(dat, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   dat
@@ -332,7 +343,14 @@ hdi.rvar <- hdi.draws
 
 
 #' @export
-hdi.MCMCglmm <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
+hdi.MCMCglmm <- function(
+  x,
+  ci = 0.95,
+  verbose = TRUE,
+  method = "samples",
+  continuous = TRUE,
+  ...
+) {
   method <- .check_hdi_method(method, missing(method), list(...))
   nF <- x$Fixed$nfl
   d <- as.data.frame(x$Sol[, 1:nF, drop = FALSE])
@@ -341,7 +359,8 @@ hdi.MCMCglmm <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) 
     ci = ci,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   attr(dat, "data") <- insight::safe_deparse_symbol(substitute(x))
   dat
@@ -355,6 +374,7 @@ hdi.bamlss <- function(
   component = "all",
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 ) {
   method <- .check_hdi_method(method, missing(method), list(...))
@@ -364,7 +384,8 @@ hdi.bamlss <- function(
     ci = ci,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   dat <- .add_clean_parameters_attribute(dat, x)
   attr(dat, "data") <- insight::safe_deparse_symbol(substitute(x))
@@ -373,7 +394,14 @@ hdi.bamlss <- function(
 
 
 #' @export
-hdi.mcmc <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
+hdi.mcmc <- function(
+  x,
+  ci = 0.95,
+  verbose = TRUE,
+  method = "samples",
+  continuous = TRUE,
+  ...
+) {
   method <- .check_hdi_method(method, missing(method), list(...))
   d <- as.data.frame(x)
   dat <- .compute_interval_dataframe(
@@ -381,7 +409,8 @@ hdi.mcmc <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
     ci = ci,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   attr(dat, "data") <- insight::safe_deparse_symbol(substitute(x))
   dat
@@ -389,7 +418,14 @@ hdi.mcmc <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
 
 
 #' @export
-hdi.bcplm <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
+hdi.bcplm <- function(
+  x,
+  ci = 0.95,
+  verbose = TRUE,
+  method = "samples",
+  continuous = TRUE,
+  ...
+) {
   method <- .check_hdi_method(method, missing(method), list(...))
   d <- insight::get_parameters(x, verbose = verbose)
   dat <- .compute_interval_dataframe(
@@ -397,7 +433,8 @@ hdi.bcplm <- function(x, ci = 0.95, verbose = TRUE, method = "samples", ...) {
     ci = ci,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   attr(dat, "data") <- insight::safe_deparse_symbol(substitute(x))
   dat
@@ -427,6 +464,7 @@ hdi.sim.merMod <- function(
   parameters = NULL,
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 ) {
   method <- .check_hdi_method(method, missing(method), list(...))
@@ -438,7 +476,8 @@ hdi.sim.merMod <- function(
     parameters = parameters,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   out <- dat$result
   attr(out, "data") <- dat$data
@@ -453,6 +492,7 @@ hdi.sim <- function(
   parameters = NULL,
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 ) {
   method <- .check_hdi_method(method, missing(method), list(...))
@@ -462,7 +502,8 @@ hdi.sim <- function(
     parameters = parameters,
     verbose = verbose,
     fun = "hdi",
-    method = method
+    method = method,
+    continuous = continuous
   )
   out <- dat$result
   attr(out, "data") <- dat$data
@@ -474,7 +515,7 @@ hdi.sim <- function(
 hdi.emmGrid <- function(x, ci = 0.95, verbose = TRUE, ...) {
   xdf <- insight::get_parameters(x, verbose = verbose)
   out <- hdi(xdf, ci = ci, verbose = verbose, ...)
-  out <- .append_datagrid(out, x, long = length(ci) > 1L)
+  out <- .append_datagrid(out, x, long = anyDuplicated(out$Parameter) > 0L)
   attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   out
 }
@@ -486,7 +527,7 @@ hdi.emm_list <- hdi.emmGrid
 hdi.slopes <- function(x, ci = 0.95, verbose = TRUE, ...) {
   xrvar <- .get_marginaleffects_draws(x)
   out <- hdi(xrvar, ci = ci, verbose = verbose, ...)
-  out <- .append_datagrid(out, x, long = length(ci) > 1L)
+  out <- .append_datagrid(out, x, long = anyDuplicated(out$Parameter) > 0L)
   attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   out
 }
@@ -507,6 +548,7 @@ hdi.stanreg <- function(
   parameters = NULL,
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 ) {
   method <- .check_hdi_method(method, missing(method), list(...))
@@ -524,6 +566,7 @@ hdi.stanreg <- function(
       ci = ci,
       verbose = verbose,
       method = method,
+      continuous = continuous,
       ...
     ),
     cleaned_parameters,
@@ -535,7 +578,7 @@ hdi.stanreg <- function(
   class(out) <- unique(c(
     "bayestestR_hdi",
     "see_hdi",
-    if (method == "density") "bayestestR_spi",
+    if (method == "density" && isTRUE(continuous)) "bayestestR_spi",
     class(out)
   ))
   out
@@ -561,6 +604,7 @@ hdi.brmsfit <- function(
   parameters = NULL,
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 ) {
   method <- .check_hdi_method(method, missing(method), list(...))
@@ -578,6 +622,7 @@ hdi.brmsfit <- function(
       ci = ci,
       verbose = verbose,
       method = method,
+      continuous = continuous,
       ...
     ),
     cleaned_parameters
@@ -588,7 +633,7 @@ hdi.brmsfit <- function(
   class(out) <- unique(c(
     "bayestestR_hdi",
     "see_hdi",
-    if (method == "density") "bayestestR_spi",
+    if (method == "density" && isTRUE(continuous)) "bayestestR_spi",
     class(out)
   ))
   out
@@ -635,17 +680,49 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
   if (!is.null(check_ci)) {
     return(check_ci)
   }
-  dens <- stats::density(x)
-  draw_density <- stats::approx(dens$x, dens$y, xout = x, rule = 2, ties = "ordered")$y
+  dens <- .region_density(x, ci)
+  draw_density <- stats::approx(
+    dens$x,
+    dens$y,
+    xout = x,
+    yleft = 0,
+    yright = 0,
+    ties = "ordered"
+  )$y
   threshold <- stats::quantile(draw_density, probs = 1 - ci, names = FALSE)
   # Keep boundary ties despite rounding during interpolation.
   threshold <- threshold * (1 - 8 * .Machine$double.eps)
+  out <- .density_regions(dens, threshold, ci)
+  out$CI_low <- pmax(min(x), out$CI_low)
+  out$CI_high <- pmin(max(x), out$CI_high)
+  out
+}
+
+
+# Kernel density estimate for `.hdi_regions()`. The steps of the grid must be
+# smaller than the bandwidth. With heavy tails, a grid over the range of all
+# draws needs too many points. The most extreme draws are then outside of the
+# grid: 5 % of the draws that are not part of the region at each end.
+#' @keywords internal
+.region_density <- function(x, ci) {
+  dens <- stats::density(x)
+  if (dens$x[2] - dens$x[1] <= dens$bw / 4) {
+    return(dens)
+  }
+  limits <- stats::quantile(x, probs = c(0, 1) + c(1, -1) * (1 - ci) / 20, names = FALSE)
+  n_points <- min(ceiling(4 * diff(limits) / dens$bw), 2^17)
+  stats::density(x, bw = dens$bw, from = limits[1], to = limits[2], n = max(512, n_points))
+}
+
+
+# Intervals of a density grid with a density of at least `threshold`. The bounds
+# are interpolated between the grid points.
+#' @keywords internal
+.density_regions <- function(dens, threshold, ci) {
   transitions <- diff(c(FALSE, dens$y >= threshold, FALSE))
   first <- which(transitions == 1L)
   last <- which(transitions == -1L) - 1L
 
-  # Interpolate across each crossing so the returned bounds use the same
-  # density as the thresholds evaluated at the draws.
   crossing <- function(inside, outside) {
     bounds <- dens$x[inside]
     valid <- outside > 0L & outside <= length(dens$x)
@@ -657,13 +734,14 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
   }
   data.frame(
     CI = ci,
-    CI_low = pmax(min(x), crossing(first, first - 1L)),
-    CI_high = pmin(max(x), crossing(last, last + 1L))
+    CI_low = crossing(first, first - 1L),
+    CI_high = crossing(last, last + 1L)
   )
 }
 
+
 #' @keywords internal
-.hdi_density <- function(x, ci = 0.95, verbose = TRUE) {
+.hdi_density <- function(x, ci = 0.95, verbose = TRUE, continuous = TRUE) {
   if (!is.numeric(ci) || length(ci) != 1L || is.na(ci) || ci <= 0 || ci > 1) {
     if (verbose) {
       insight::format_warning("`ci` should be a value between 0 and 1, returning NAs.")
@@ -672,6 +750,11 @@ hdi.get_predicted <- function(x, ci = 0.95, use_iterations = FALSE, verbose = TR
   }
   # small tolerance avoids dropping the last grid point due to rounding
   tol <- sqrt(.Machine$double.eps)
+  if (!isTRUE(continuous)) {
+    densities <- sort(x$y, decreasing = TRUE)
+    included <- cumsum(densities) / sum(densities) >= ci - tol
+    return(.density_regions(x, threshold = densities[which(included)[1]], ci = ci))
+  }
   # for each lower grid point, the first upper grid point at which the
   # interval holds the proportion `ci` of the mass
   cdf <- cumsum(x$y) / sum(x$y)

@@ -164,7 +164,8 @@ ci <- function(x, ...) {
       "`method` should be 'ETI' (for equal-tailed interval), ",
       "'HDI' (for highest density interval), 'BCI' (for bias corrected and ",
       "accelerated bootstrap intervals), 'SPI' (for shortest probability ",
-      "interval) or 'SI' (for support interval)."
+      "interval), 'HDR' (for highest density region) or 'SI' (for support ",
+      "interval)."
     ))
   }
 }
