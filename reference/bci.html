@@ -222,7 +222,8 @@ estimation (see <a href="https://easystats.github.io/bayestestR/articles/credibl
 for a discussion about the differences between these two values).</p>
 <p>For <code>density</code> objects (see <code><a href="https://rdrr.io/r/stats/density.html" class="external-link">stats::density()</a></code>), the interval is
 computed from the density grid. It is the shortest continuous interval
-that contains the proportion <code>ci</code> of the density mass on the grid.</p>
+that contains the proportion <code>ci</code> of the density mass on the grid. With
+<code>continuous = FALSE</code>, it is the region of highest density on this grid.</p>
     </div>
     <div class="section level2">
     <h2 id="draws-only-approximation">Draws-only approximation<a class="anchor" aria-label="anchor" href="#draws-only-approximation"></a></h2>

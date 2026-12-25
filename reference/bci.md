@@ -176,7 +176,8 @@ For `density` objects (see
 [`stats::density()`](https://rdrr.io/r/stats/density.html)), the
 interval is computed from the density grid. It is the shortest
 continuous interval that contains the proportion `ci` of the density
-mass on the grid.
+mass on the grid. With `continuous = FALSE`, it is the region of highest
+density on this grid.
 
 ## Draws-only approximation
 

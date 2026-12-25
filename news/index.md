@@ -507,7 +507,7 @@ CRAN release: 2022-05-02
   outcomes.
 
 - New function
-  [`spi()`](https://easystats.github.io/bayestestR/reference/spi.md), to
+  [`spi()`](https://easystats.github.io/bayestestR/reference/hdi.md), to
   compute shortest probability intervals. Furthermore, the `"spi"`
   option was added as new method to compute uncertainty intervals.
 

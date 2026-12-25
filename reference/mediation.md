@@ -84,14 +84,11 @@ mediation(
 - method:
 
   Can be
-  ["ETI"](https://easystats.github.io/bayestestR/reference/eti.md)
-  (default),
-  ["HDI"](https://easystats.github.io/bayestestR/reference/hdi.md),
-  ["BCI"](https://easystats.github.io/bayestestR/reference/bci.md),
-  `"SPI"` (the
-  [HDI](https://easystats.github.io/bayestestR/reference/hdi.md) with
-  `method = "density"`) or
-  ["SI"](https://easystats.github.io/bayestestR/reference/si.md).
+  [`"ETI"`](https://easystats.github.io/bayestestR/reference/eti.md)
+  (default), [`"HDI"`, `"SPI"`,
+  `"HDR"`](https://easystats.github.io/bayestestR/reference/hdi.md),
+  [`"BCI"`](https://easystats.github.io/bayestestR/reference/bci.md), or
+  [`"SI"`](https://easystats.github.io/bayestestR/reference/si.md).
 
 ## Value
 

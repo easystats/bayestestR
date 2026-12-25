@@ -4,21 +4,36 @@ Compute the **Highest Density Interval (HDI)** of posterior
 distributions. All points within this interval have a higher probability
 density than points outside the interval. The HDI can be used in the
 context of uncertainty characterisation of posterior distributions as
-**Credible Interval (CI)**.
+**Credible Interval (CI)**.\
+\
+`spi()` is an alias for `hdi(continuous = TRUE, method = "density")`;
+`hdr()` is an alias for `hdi(continuous = FALSE)`.
 
 ## Usage
 
 ``` r
 hdi(x, ...)
 
+spi(x, ...)
+
+hdr(x, ...)
+
 # S3 method for class 'numeric'
-hdi(x, ci = 0.95, verbose = TRUE, method = "samples", ...)
+hdi(x, ci = 0.95, verbose = TRUE, method = "samples", continuous = TRUE, ...)
 
 # S3 method for class 'density'
-hdi(x, ci = 0.95, verbose = TRUE, ...)
+hdi(x, ci = 0.95, verbose = TRUE, continuous = TRUE, ...)
 
 # S3 method for class 'data.frame'
-hdi(x, ci = 0.95, rvar_col = NULL, verbose = TRUE, method = "samples", ...)
+hdi(
+  x,
+  ci = 0.95,
+  rvar_col = NULL,
+  verbose = TRUE,
+  method = "samples",
+  continuous = TRUE,
+  ...
+)
 
 # S3 method for class 'brmsfit'
 hdi(
@@ -29,6 +44,7 @@ hdi(
   parameters = NULL,
   verbose = TRUE,
   method = "samples",
+  continuous = TRUE,
   ...
 )
 
@@ -64,6 +80,15 @@ hdi(x, ci = 0.95, use_iterations = FALSE, verbose = TRUE, ...)
 
   The algorithm that finds the interval. Can be `"samples"` (default) or
   `"density"`. See section *Algorithms*.
+
+- continuous:
+
+  Logical. If `TRUE` (default), the interval is one continuous interval
+  for each value of `ci` (aka the smallest-probability interval, SPI; or
+  highest-density continuous interval, HDCI). If `FALSE`, the function
+  returns the highest density region (HDR) of a kernel density estimate,
+  which can consist of several disjoint intervals, returned as separate
+  rows with the same `CI` value. See section *Algorithms*.
 
 - rvar_col:
 
@@ -183,7 +208,8 @@ For `density` objects (see
 [`stats::density()`](https://rdrr.io/r/stats/density.html)), the
 interval is computed from the density grid. It is the shortest
 continuous interval that contains the proportion `ci` of the density
-mass on the grid.
+mass on the grid. With `continuous = FALSE`, it is the region of highest
+density on this grid.
 
 ## Note
 
@@ -225,9 +251,10 @@ detail here. See also
 
 ## Algorithms
 
-Both methods return one continuous interval for each value of `ci`. For
-multimodal distributions, this interval can include values of low
-density between the modes.
+For `continuous = TRUE` (the default), both methods return one
+continuous interval for each value of `ci`. For multimodal
+distributions, this interval can include values of low density between
+the modes.
 
 - `method = "samples"` (default) sorts the `n` draws and takes the
   narrowest window of `ceiling(ci * n) + 1` neighboring sorted draws.
@@ -241,9 +268,17 @@ density between the modes.
   estimate ([`stats::density()`](https://rdrr.io/r/stats/density.html)).
   Liu et al. (2015) report that these bounds have a lower Monte Carlo
   error than the bounds of the samples method. This method needs the
-  **quadprog** package. The deprecated
-  [`spi()`](https://easystats.github.io/bayestestR/reference/spi.md)
-  returns the same interval.
+  **quadprog** package. `spi()` is an alias for this method.
+
+With `continuous = FALSE`, `hdi()` returns the highest density region
+instead. It estimates the density of each draw using
+[`stats::density()`](https://rdrr.io/r/stats/density.html) and chooses a
+density threshold to include approximately the proportion `ci` of the
+draws. Ties at the threshold can increase the included proportion. A
+multimodal distribution can give several intervals, each in its own row.
+This setting ignores `method`. `hdr()` is an alias for this method. Note
+that this method might not be stable if the distribution has heavy tails
+(e.g., Cauchy), resulting in multiple short intervals.
 
 ## References
 
@@ -353,8 +388,8 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 9e-06 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.09 seconds.
+#> Chain 1: Gradient evaluation took 1.1e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.11 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -371,9 +406,9 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.015 seconds (Warm-up)
-#> Chain 1:                0.01 seconds (Sampling)
-#> Chain 1:                0.025 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.013 seconds (Warm-up)
+#> Chain 1:                0.009 seconds (Sampling)
+#> Chain 1:                0.022 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 2).
@@ -396,15 +431,15 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.015 seconds (Warm-up)
-#> Chain 2:                0.011 seconds (Sampling)
-#> Chain 2:                0.026 seconds (Total)
+#> Chain 2:  Elapsed Time: 0.013 seconds (Warm-up)
+#> Chain 2:                0.009 seconds (Sampling)
+#> Chain 2:                0.022 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 3).
 #> Chain 3: 
-#> Chain 3: Gradient evaluation took 3e-06 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
+#> Chain 3: Gradient evaluation took 2e-06 seconds
+#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.02 seconds.
 #> Chain 3: Adjust your expectations accordingly!
 #> Chain 3: 
 #> Chain 3: 
@@ -421,9 +456,9 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.014 seconds (Warm-up)
-#> Chain 3:                0.012 seconds (Sampling)
-#> Chain 3:                0.026 seconds (Total)
+#> Chain 3:  Elapsed Time: 0.013 seconds (Warm-up)
+#> Chain 3:                0.01 seconds (Sampling)
+#> Chain 3:                0.023 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 4).
@@ -446,9 +481,9 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.014 seconds (Warm-up)
-#> Chain 4:                0.013 seconds (Sampling)
-#> Chain 4:                0.027 seconds (Total)
+#> Chain 4:  Elapsed Time: 0.011 seconds (Warm-up)
+#> Chain 4:                0.011 seconds (Sampling)
+#> Chain 4:                0.022 seconds (Total)
 #> Chain 4: 
 hdi(model)
 #> Highest Density Interval 

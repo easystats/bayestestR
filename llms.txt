@@ -493,10 +493,10 @@ savage–dickey method. *Cognitive Psychology*, *60*(3), 158–189.
   Bias Corrected and Accelerated Interval (BCa)
 - [`eti()`](https://easystats.github.io/bayestestR/reference/eti.md) :
   Equal-Tailed Interval (ETI)
-- [`hdi()`](https://easystats.github.io/bayestestR/reference/hdi.md) :
+- [`hdi()`](https://easystats.github.io/bayestestR/reference/hdi.md)
+  [`spi()`](https://easystats.github.io/bayestestR/reference/hdi.md)
+  [`hdr()`](https://easystats.github.io/bayestestR/reference/hdi.md) :
   Highest Density Interval (HDI)
-- [`spi()`](https://easystats.github.io/bayestestR/reference/spi.md) :
-  Shortest Probability Interval (SPI)
 - [`ci()`](https://easystats.github.io/bayestestR/reference/ci.md) :
   Confidence/Credible/Compatibility Interval (CI)
 
