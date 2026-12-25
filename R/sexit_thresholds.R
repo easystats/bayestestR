@@ -51,7 +51,12 @@ sexit_thresholds.brmsfit <- function(x, verbose = TRUE, ...) {
   information <- insight::model_info(x, verbose = FALSE)
 
   if (insight::is_multivariate(x)) {
-    mapply(function(i, j) .sexit_thresholds(i, j), x, information, response, verbose)
+    # one pair of thresholds per response, as in rope_range()
+    Map(
+      function(i, j) .sexit_thresholds(x, i, j, verbose),
+      information,
+      response
+    )
   } else {
     .sexit_thresholds(x, information, response, verbose)
   }
