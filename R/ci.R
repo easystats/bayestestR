@@ -10,7 +10,15 @@
 #' @param x A `stanreg` or `brmsfit` model, or a vector representing a posterior
 #' distribution.
 #' @param method Can be ["ETI"][eti] (default), ["HDI"][hdi], ["BCI"][bci],
-#' `"SPI"` (the [HDI][hdi] with `method = "density"`) or ["SI"][si].
+#' `"SPI"` (the [HDI][hdi] with `method = "density"`) or ["SI"][si]. With
+#' `method = "curve"`, a joint band for all parameters (columns) is computed
+#' with `ggdist::curve_interval()`. Use it when the parameters are values along
+#' a curve, such as predictions at an ordered sequence of `x` values. The columns
+#' must be in the order along the curve. The `ggdist` and `posterior` packages
+#' are required. Unlike the other methods, the band is simultaneous, so it is
+#' wider than the pointwise intervals and its limits do not depend on the
+#' parameters separately. Draws with a missing value in any column are dropped
+#' for this method.
 #' @param ci Value or vector of probability of the CI (between 0 and 1)
 #'   to be estimated. Default to `0.95` (`95%`).
 #' @inheritParams hdi
@@ -136,6 +144,18 @@ ci <- function(x, ...) {
         ...
       )
     )
+  } else if (tolower(method) == "curve") {
+    return(
+      .ci_curve(
+        x,
+        ci = ci,
+        effects = effects,
+        component = component,
+        parameters = parameters,
+        verbose = verbose,
+        ...
+      )
+    )
   } else if (tolower(method) == "si") {
     return(
       si(
@@ -153,9 +173,64 @@ ci <- function(x, ...) {
       "`method` should be 'ETI' (for equal-tailed interval), ",
       "'HDI' (for highest density interval), 'BCI' (for bias corrected and ",
       "accelerated bootstrap intervals), 'SPI' (for shortest probability ",
-      "interval) or 'SI' (for support interval)."
+      "interval), 'SI' (for support interval) or 'curve' (for a joint curve band)."
     ))
   }
+}
+
+
+# joint band over the columns of `x` (ordered along a curve)
+.ci_curve <- function(x,
+                      ci = 0.95,
+                      effects = "fixed",
+                      component = "conditional",
+                      parameters = NULL,
+                      verbose = TRUE,
+                      ...) {
+  insight::check_if_installed(c("ggdist", "posterior"))
+
+  # same output structure as the other methods
+  out <- eti(
+    x,
+    ci = ci,
+    effects = effects,
+    component = component,
+    parameters = parameters,
+    verbose = verbose,
+    ...
+  )
+  draws <- if (is.data.frame(x)) {
+    x
+  } else {
+    insight::get_parameters(x, effects = effects, component = component, parameters = parameters)
+  }
+  draws <- as.data.frame(draws[vapply(draws, is.numeric, logical(1))])
+  if (ncol(draws) < 2) {
+    insight::format_error("`method = \"curve\"` requires at least two parameters (columns).")
+  }
+  # a curve needs a value at every position, so incomplete draws are dropped
+  draws <- draws[stats::complete.cases(draws), , drop = FALSE]
+  if (!nrow(draws)) {
+    insight::format_error("`method = \"curve\"` requires at least one draw without missing values.")
+  }
+
+  long <- data.frame(
+    .draw = rep(seq_len(nrow(draws)), ncol(draws)),
+    .pos = rep(seq_len(ncol(draws)), each = nrow(draws)),
+    .value = unlist(draws, use.names = FALSE)
+  )
+  bands <- as.data.frame(
+    ggdist::curve_interval(long, .value, .along = .pos, .width = unique(ci))
+  )
+
+  pos <- match(out$Parameter, colnames(draws))
+  for (i in seq_len(nrow(out))) {
+    row <- bands[bands$.pos == pos[i] & abs(bands$.width - out$CI[i]) < 1e-8, ]
+    out$CI_low[i] <- row$.lower
+    out$CI_high[i] <- row$.upper
+  }
+  attr(out, "ci_method") <- "curve"
+  out
 }
 
 
