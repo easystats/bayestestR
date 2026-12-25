@@ -12,7 +12,7 @@ format.describe_posterior <- function(
   # reshape CI
   if (is.data.frame(x) && insight::n_unique(x$CI) > 1) {
     att <- attributes(x)
-    x <- datawizard::reshape_ci(x)
+    x <- .reshape_ci_levels(x)
     attributes(x) <- utils::modifyList(att, attributes(x))
   }
 
@@ -78,6 +78,31 @@ format.equivalence_test <- format.describe_posterior
 
 #' @export
 format.rope <- format.describe_posterior
+
+
+# One column per CI level. A highest density region can have several intervals
+# per level. These are in separate rows.
+#' @keywords internal
+.reshape_ci_levels <- function(x) {
+  id <- if (is.null(x$Parameter)) attributes(x)$idvars else "Parameter"
+  interval <- stats::ave(seq_len(nrow(x)), x[c(id, "CI")], FUN = seq_along)
+  if (all(interval == 1)) {
+    return(datawizard::reshape_ci(x))
+  }
+  x$.interval <- interval
+  x <- stats::reshape(
+    x,
+    idvar = c(id, ".interval"),
+    timevar = "CI",
+    direction = "wide",
+    v.names = c("CI_low", "CI_high"),
+    sep = "_"
+  )
+  id_values <- do.call(paste, c(list(rep("", nrow(x))), x[id]))
+  x <- x[order(match(id_values, unique(id_values)), x$.interval), ]
+  x$.interval <- NULL
+  x
+}
 
 
 # special handling for bayes factors ------------------

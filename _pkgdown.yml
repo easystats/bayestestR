@@ -16,7 +16,6 @@ reference:
       - bci
       - eti
       - hdi
-      - spi
       - ci
 
   - title: "Effect Existence and Significance"

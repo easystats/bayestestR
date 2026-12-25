@@ -137,7 +137,8 @@ for a discussion about the differences between these two values).
 
 For \code{density} objects (see \code{\link[stats:density]{stats::density()}}), the interval is
 computed from the density grid. It is the shortest continuous interval
-that contains the proportion \code{ci} of the density mass on the grid.
+that contains the proportion \code{ci} of the density mass on the grid. With
+\code{continuous = FALSE}, it is the region of highest density on this grid.
 }
 \section{Model components}{
 
