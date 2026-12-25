@@ -25,12 +25,18 @@
 #' @param posterior A numerical vector, `stanreg` / `brmsfit` object,
 #'   `emmGrid` or a data frame - representing a posterior distribution(s)
 #'   from (see 'Details').
-#' @param prior An object representing a prior distribution (see 'Details').
+#' @param prior An object representing a prior distribution (see 'Obtaining Prior Densities' in
+#'   [bayesfactor_parameters()]).
 #' @param direction Test type (see 'Details'). One of `0`,
 #'   `"two-sided"` (default, two tailed), `-1`, `"left"` (left
 #'   tailed) or `1`, `"right"` (right tailed).
 #' @param null Value of the null, either a scalar (for point-null) or a range
 #'   (for a interval-null).
+#' @param density_method Method used to estimate the densities of posterior
+#'   (and prior) samples. One of `"logspline"` (default, uses the
+#'   \pkg{logspline} package) or `"kernel"` (uses a Gaussian kernel with the
+#'   bandwidth of [stats::bw.nrd0()]). Only used by the methods for numeric
+#'   vectors and data frames, and passed on from the other methods via `...`.
 #' @param ... Arguments passed to and from other methods. (Can be used to pass
 #'   arguments to internal [logspline::logspline()].)
 #' @inheritParams hdi
@@ -48,8 +54,12 @@
 #' This method is used to compute Bayes factors based on prior and posterior
 #' distributions.
 #' \cr \cr
-#' Note that the `logspline` package is used for estimating densities and
-#' probabilities, and must be installed for the function to work.
+#' The default `"logspline"` method requires the `logspline` package. Use
+#' `density_method = "kernel"` to estimate densities with a Gaussian kernel.
+#' [logspline::logspline()] can fail or return wrong densities for about one
+#' million draws or more, and for draws from distributions with heavy tails, such
+#' as Cauchy priors. For such priors, use a known prior density or
+#' `density_method = "kernel"`.
 #'
 #'
 #' ## One-sided & Dividing Tests (setting an order restriction):
@@ -78,24 +88,64 @@
 #'
 #' @inheritSection bayesfactor_methods Prior and posterior considerations
 #'
+#' @section Obtaining Prior Densities:
+#'
+#' The computation of Bayes factors requires the prior density at the null value / interval.
+#' This can be obtained in two ways:
+#' - Via a known prior density.
+#' - Estimated from _prior_ MCMC samples.
+#'
+#' ## Known prior densities
+#'
+#' **Using a known prior density is preferred, as it is more accurate and stable
+#' than estimating the prior density from samples**. This is especially important
+#' for point nulls, where the prior density at a single point is required.
+#' See Oberauer, Musfeld, & Aust (2026) for a full discussion.
+#'
+#' For posterior draws and supported fitted models, supply one prior per
+#' posterior column. For fitted models, use the columns returned by
+#' [insight::get_parameters()] for the selected parameters. Priors must be on
+#' the scale of those draws. An unnamed list follows column order, and a named
+#' list must match the column names. Each element can be one of:
+#'
+#' - **Family name** such as `"norm"` to use `dnorm()` and `pnorm()` with their
+#'   default parameters.
+#' - **A distribution** from the **distributional** package, such as
+#'   `distributional::dist_normal(0, 2)`. Its density and cumulative distribution
+#'   function are evaluated directly.
+#' - **Density function** such as `dnorm` or `function(x) dnorm(x, sd = 2)`.
+#'   The function must accept a vector of values. A `log` argument, whether
+#'   explicit or forwarded through `...`, is used to obtain the log density.
+#'   For interval nulls or directional hypotheses, the function will be
+#'   integrated numerically (which might not be exact - see limitations in
+#'   [stats::integrate()]).
+#'
+#' `bayesfactor_parameters()` can also accept a list of the null density /
+#' probability under the prior distribution.
+#' _Only use this option if you are 100% sure you know how to compute these!_
+#'
+#' For results from **emmeans** or **marginaleffects**, use prior estimates as
+#' described in *Obtaining prior samples*.
+
 #' @section Obtaining prior samples:
 #'
-#' It is important to provide the correct `prior` for meaningful results,
-#' to match the `posterior`-type input:
-#'
-#' - **A numeric vector** - `prior` should also be a _numeric vector_, representing the prior-distribution
-#' - **A data frame** - `prior` should also be a _data frame_, representing the prior-estimates, in matching column order.
-#'   - If `rvar_col` is specified, `prior` should be _the name of an `rvar` column_ that represents the prior-estimates.
+#' - **A data frame** - representing the prior-estimates, matching `posterior`
+#'   in column order or names.
+#'   - If `posterior` is a numeric vector, `prior` should also be a _numeric vector_,
+#'     representing the prior-estimates.
+#'   - If `rvar_col` is specified for the posterior, `prior` should be _the name_
+#'     of an `rvar` column_ that represents the prior-estimates.
 #' - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
-#'   - `prior` should be _a model an equivalent model with MCMC samples from the priors **only**_. See [unupdate()].
+#'   - `prior` should be _an equivalent model_ with MCMC samples from the priors **only**. See [unupdate()].
 #'   - If `prior` is set to `NULL`, [unupdate()] is called internally (not supported for `brmsfit_multiple` model).
-#'     - A special case is `brmsfit` model with fit with `sample_prior = "yes"`:
+#'     - For a `brmsfit` model fit with `sample_prior = "yes"`,
 #'       stored prior draws are used when they can be matched to requested parameters.
 #'       Note that Bayes factors are _not_ estimated for parameters with improper
 #'       priors and the overall intercept (see [brms::brm()]) - which they shouldn't
 #'       be estimated for anyway. (Not supported for [bayesfactor_restricted()].)
-#' - **Output from a `{marginaleffects}` function** - `prior` should also be _an equivalent output_ from a `{marginaleffects}` function based on a prior-model
-#'  (See [unupdate()]).
+#' - **Output from a `{marginaleffects}` function** - `prior` should also be
+#'   _an equivalent output_ from a `{marginaleffects}` function based on a
+#'   prior-model (See [unupdate()]).
 #' - **Output from an `{emmeans}` function**
 #'   - `prior` should also be _an equivalent output_ from an `{emmeans}` function based on a prior-model (See [unupdate()]).
 #'   - `prior` can also be _the original (posterior) model_, in which case the function
@@ -114,18 +164,30 @@
 #'
 #' as.numeric(BF_pars)
 #'
+#' # known prior density instead of prior samples
+#' bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
+#'
 #' @examplesIf require("rstanarm") && require("emmeans") && require("logspline")
 #' \donttest{
 #' # rstanarm models
 #' # ---------------
 #' contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
-#' stan_model <- suppressWarnings(stan_lmer(
+#' stan_model <- stan_lmer(
 #'   extra ~ group + (1 | ID),
 #'   data = sleep,
+#'   prior = normal(0, 2, autoscale = FALSE),
 #'   refresh = 0
-#' ))
+#' )
 #' bayesfactor_parameters(stan_model, verbose = FALSE)
 #' bayesfactor_parameters(stan_model, null = rope_range(stan_model))
+#'
+#' # Since the prior is known exactly, we can also specify it directly:
+#' samps <- insight::get_parameters(stan_model)
+#' bayesfactor_parameters(
+#'   samps$group1,
+#'   prior = \(x, ...) dnorm(x, 0, 2, ...),
+#'   verbose = FALSE
+#' )
 #'
 #' # emmGrid objects
 #' # ---------------
@@ -178,6 +240,11 @@
 #' Wagenmakers, E.-J. (2011). Statistical Evidence in Experimental Psychology:
 #' An Empirical Comparison Using 855 t Tests. Perspectives on Psychological
 #' Science, 6(3), 291–298. \doi{10.1177/1745691611406923}
+#'
+#' - Oberauer, K., Musfeld, P., & Aust, F. (2026). Reliability, bias, and
+#' computational cost of estimating the Bayes factor using bridge sampling and
+#' the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
+#' \doi{10.3758/s13428-026-03087-w}
 #'
 #' @author Mattan S. Ben-Shachar
 #'
@@ -257,6 +324,115 @@ bf_pointnull <- bayesfactor_pointnull
 #' @export
 bf_rope <- bayesfactor_rope
 
+# Methods for Raw Inputs ------------------------------------------------------------
+
+#' @rdname bayesfactor_parameters
+#' @inheritParams p_direction
+#' @export
+bayesfactor_parameters.data.frame <- function(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  rvar_col = NULL,
+  density_method = "logspline",
+  ...,
+  verbose = TRUE
+) {
+  # Is posterior an rvar column?
+  x_rvar <- .possibly_extract_rvar_col(posterior, rvar_col)
+  if (length(x_rvar) > 0L) {
+    cl <- match.call()
+    cl[[1]] <- bayestestR::bayesfactor_parameters
+    cl$posterior <- x_rvar
+    cl$rvar_col <- NULL
+    if (
+      is.character(prior) && length(prior) == 1L && inherits(posterior[[prior]], "rvar")
+    ) {
+      cl$prior <- posterior[[prior]]
+    }
+    out <- eval.parent(cl)
+
+    obj_name <- insight::safe_deparse_symbol(substitute(posterior))
+    attr(out, "object_name") <- sprintf('%s[["%s"]]', obj_name, rvar_col)
+
+    return(.append_datagrid(out, posterior))
+  }
+
+  density_method <- .check_density_method(density_method)
+
+  if (!is.numeric(null) || !length(null) %in% c(1, 2)) {
+    insight::format_error(
+      "The `null` argument must be either a scalar (for point-null) or a range (for interval-null)."
+    )
+  }
+  null <- sort(null)
+
+  # find direction
+  direction <- .get_direction(direction)
+
+  # Check priors
+  if (is.null(prior)) {
+    prior <- posterior
+    if (verbose) {
+      insight::format_warning(
+        "Prior not specified! Please specify priors (with column order matching 'posterior') to get meaningful results."
+      )
+    }
+  }
+
+  prior <- .normalize_known_priors(prior, colnames(posterior))
+  if (
+    !.is_known_prior(prior) &&
+      verbose &&
+      length(null) == 1L &&
+      (nrow(posterior) < 4e4 || nrow(prior) < 4e4)
+  ) {
+    insight::format_warning(
+      "Bayes factors might not be precise.",
+      "For precise Bayes factors, sampling at least 40,000 posterior samples is recommended."
+    )
+  }
+
+  sdlogbf <- numeric(ncol(posterior))
+  for (par in seq_along(posterior)) {
+    sdlogbf[par] <- .logbayesfactor_parameters(
+      posterior[[par]],
+      prior[[par]],
+      direction = direction,
+      null = null,
+      density_method = density_method,
+      ...
+    )
+  }
+
+  bf_val <- data.frame(
+    Parameter = colnames(posterior),
+    log_BF = sdlogbf,
+    stringsAsFactors = FALSE
+  )
+
+  class(bf_val) <- unique(c(
+    "bayestestRBF",
+    "bayesfactor_parameters",
+    "see_bayesfactor_parameters",
+    class(bf_val)
+  ))
+
+  attr(bf_val, "hypothesis") <- null # don't change the name of this attribute - it is used only internally for "see" and printing
+  attr(bf_val, "direction") <- direction
+  attr(bf_val, "plot_data") <- .make_BF_plot_data(
+    posterior,
+    prior,
+    direction,
+    null,
+    density_method = density_method,
+    ...
+  )
+
+  bf_val
+}
+
 #' @rdname bayesfactor_parameters
 #' @export
 bayesfactor_parameters.numeric <- function(
@@ -264,10 +440,11 @@ bayesfactor_parameters.numeric <- function(
   prior = NULL,
   direction = "two-sided",
   null = 0,
+  density_method = "logspline",
   ...,
   verbose = TRUE
 ) {
-  # nm <- insight::safe_deparse(substitute(posterior)
+  # nm <- insight::safe_deparse(substitute(posterior))
 
   if (is.null(prior)) {
     prior <- posterior
@@ -277,7 +454,15 @@ bayesfactor_parameters.numeric <- function(
       )
     }
   }
-  prior <- data.frame(X = prior)
+  if (is.numeric(prior) && length(prior) != 1L) {
+    prior <- data.frame(X = prior)
+  } else if (inherits(prior, "distribution") && length(prior) == 1L) {
+    prior <- unname(prior)
+  } else if (!.is_prior_density(prior) && !.is_exact_prior_value(prior)) {
+    insight::format_error(
+      "Prior must be a vector of prior samples, or a known prior density (see ?bayesfactor_parameters)."
+    )
+  }
   posterior <- data.frame(X = posterior)
   # colnames(posterior) <- colnames(prior) <- nm
 
@@ -287,6 +472,7 @@ bayesfactor_parameters.numeric <- function(
     prior = prior,
     direction = direction,
     null = null,
+    density_method = density_method,
     verbose = verbose,
     ...
   )
@@ -294,6 +480,95 @@ bayesfactor_parameters.numeric <- function(
   sdbf
 }
 
+
+#' @export
+bayesfactor_parameters.draws <- function(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  ...,
+  verbose = TRUE
+) {
+  if (inherits(prior, c("draws", "rvar"))) {
+    prior <- .posterior_draws_to_df(prior)
+  }
+  bayesfactor_parameters(
+    .posterior_draws_to_df(posterior),
+    prior = prior,
+    direction = direction,
+    null = null,
+    verbose = verbose,
+    ...
+  )
+}
+
+#' @export
+bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
+
+#' @keywords internal
+.logbayesfactor_parameters <- function(
+  posterior,
+  prior,
+  direction = 0,
+  null = 0,
+  density_method = "logspline",
+  ...
+) {
+  if (is.numeric(prior) && isTRUE(all.equal(posterior, prior))) {
+    return(0)
+  }
+
+  if (length(null) == 1) {
+    relative_loglikelihood <- function(samples) {
+      if (is.numeric(samples) && length(samples) == 1) {
+        return(log(samples))
+      }
+
+      # Other wise we need log(d) and p functions
+      f_samples <- .density_model(samples, method = density_method, ...)
+
+      # normalize?
+
+      d_samples <- f_samples$log_d(null)
+
+      if (direction < 0) {
+        norm_samples <- f_samples$p(null)
+      } else if (direction > 0) {
+        norm_samples <- 1 - f_samples$p(null)
+      } else {
+        norm_samples <- 1
+      }
+
+      d_samples - log(norm_samples)
+    }
+  } else if (length(null) == 2) {
+    relative_loglikelihood <- function(samples) {
+      if (is.numeric(samples) && length(samples) == 1) {
+        return(log(samples))
+      }
+
+      f_samples <- .density_model(samples, method = density_method, ...)
+      p_max <- f_samples$p(max(null))
+      p_min <- f_samples$p(min(null))
+      p_samples <- p_max - p_min
+
+      if (direction < 0) {
+        norm_samples <- p_min
+      } else if (direction > 0) {
+        norm_samples <- 1 - p_max
+      } else {
+        norm_samples <- 1 - p_samples
+      }
+
+      log(p_samples) - log(norm_samples)
+    }
+  }
+
+  relative_loglikelihood(prior) - relative_loglikelihood(posterior)
+}
+
+# Methods for supported Bayesian models ------------------------------------------------------------
 
 #' @rdname bayesfactor_parameters
 #' @export
@@ -316,7 +591,8 @@ bayesfactor_parameters.stanreg <- function(
     effects = effects,
     component = component,
     parameters = parameters,
-    verbose = verbose
+    verbose = verbose,
+    allow_known_prior = TRUE
   )
 
   # Get BFs
@@ -363,7 +639,12 @@ bayesfactor_parameters.blavaan <- function(
 ) {
   cleaned_parameters <- insight::clean_parameters(posterior)
 
-  samps <- .clean_priors_and_posteriors(posterior, prior, verbose = verbose)
+  samps <- .clean_priors_and_posteriors(
+    posterior,
+    prior,
+    verbose = verbose,
+    allow_known_prior = TRUE
+  )
 
   # Get BFs
   temp <- bayesfactor_parameters.data.frame(
@@ -428,6 +709,7 @@ bayesfactor_parameters.emmGrid <- function(
   ...,
   verbose = TRUE
 ) {
+  .check_derived_prior(prior)
   samps <- .clean_priors_and_posteriors(
     posterior,
     prior,
@@ -458,158 +740,6 @@ bayesfactor_parameters.predictions <- bayesfactor_parameters.emmGrid
 #' @export
 bayesfactor_parameters.comparisons <- bayesfactor_parameters.emmGrid
 
-
-#' @rdname bayesfactor_parameters
-#' @inheritParams p_direction
-#' @export
-bayesfactor_parameters.data.frame <- function(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = 0,
-  rvar_col = NULL,
-  ...,
-  verbose = TRUE
-) {
-  x_rvar <- .possibly_extract_rvar_col(posterior, rvar_col)
-  if (length(x_rvar) > 0L) {
-    cl <- match.call()
-    cl[[1]] <- bayestestR::bayesfactor_parameters
-    cl$posterior <- x_rvar
-    cl$rvar_col <- NULL
-    prior_rvar <- .possibly_extract_rvar_col(posterior, prior)
-    if (length(prior_rvar) > 0L) {
-      cl$prior <- prior_rvar
-    }
-    out <- eval.parent(cl)
-
-    obj_name <- insight::safe_deparse_symbol(substitute(posterior))
-    attr(out, "object_name") <- sprintf('%s[["%s"]]', obj_name, rvar_col)
-
-    return(.append_datagrid(out, posterior))
-  }
-
-  # find direction
-  direction <- .get_direction(direction)
-
-  if (is.null(prior)) {
-    prior <- posterior
-    if (verbose) {
-      insight::format_warning(
-        "Prior not specified! Please specify priors (with column order matching 'posterior') to get meaningful results."
-      )
-    }
-  }
-
-  if (verbose && length(null) == 1L && (nrow(posterior) < 4e4 || nrow(prior) < 4e4)) {
-    insight::format_warning(
-      "Bayes factors might not be precise.",
-      "For precise Bayes factors, sampling at least 40,000 posterior samples is recommended."
-    )
-  }
-
-  sdlogbf <- numeric(ncol(posterior))
-  for (par in seq_along(posterior)) {
-    sdlogbf[par] <- .logbayesfactor_parameters(
-      posterior[[par]],
-      prior[[par]],
-      direction = direction,
-      null = null,
-      ...
-    )
-  }
-
-  bf_val <- data.frame(
-    Parameter = colnames(posterior),
-    log_BF = sdlogbf,
-    stringsAsFactors = FALSE
-  )
-
-  class(bf_val) <- unique(c(
-    "bayestestRBF",
-    "bayesfactor_parameters",
-    "see_bayesfactor_parameters",
-    class(bf_val)
-  ))
-
-  attr(bf_val, "hypothesis") <- null # don't change the name of this attribute - it is used only internally for "see" and printing
-  attr(bf_val, "direction") <- direction
-  attr(bf_val, "plot_data") <- .make_BF_plot_data(posterior, prior, direction, null, ...)
-
-  bf_val
-}
-
-
-#' @export
-bayesfactor_parameters.draws <- function(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = 0,
-  ...,
-  verbose = TRUE
-) {
-  bayesfactor_parameters(
-    .posterior_draws_to_df(posterior),
-    prior = if (!is.null(prior)) .posterior_draws_to_df(prior),
-    direction = direction,
-    null = null,
-    verbose = verbose,
-    ...
-  )
-}
-
-#' @export
-bayesfactor_parameters.rvar <- bayesfactor_parameters.draws
-
-
-#' @keywords internal
-.logbayesfactor_parameters <- function(posterior, prior, direction = 0, null = 0, ...) {
-  stopifnot(length(null) %in% c(1, 2))
-
-  if (isTRUE(all.equal(posterior, prior))) {
-    return(0)
-  }
-
-  insight::check_if_installed("logspline")
-
-  if (length(null) == 1) {
-    relative_loglikelihood <- function(samples) {
-      f_samples <- .logspline(samples, ...)
-      d_samples <- logspline::dlogspline(null, f_samples, log = TRUE)
-
-      if (direction < 0) {
-        norm_samples <- logspline::plogspline(null, f_samples)
-      } else if (direction > 0) {
-        norm_samples <- 1 - logspline::plogspline(null, f_samples)
-      } else {
-        norm_samples <- 1
-      }
-
-      d_samples - log(norm_samples)
-    }
-  } else if (length(null) == 2) {
-    null <- sort(null)
-    null[is.infinite(null)] <- 1.797693e+308 * sign(null[is.infinite(null)])
-
-    relative_loglikelihood <- function(samples) {
-      f_samples <- .logspline(samples, ...)
-      p_samples <- diff(logspline::plogspline(null, f_samples))
-
-      if (direction < 0) {
-        norm_samples <- logspline::plogspline(min(null), f_samples)
-      } else if (direction > 0) {
-        norm_samples <- 1 - logspline::plogspline(max(null), f_samples)
-      } else {
-        norm_samples <- 1 - p_samples
-      }
-
-      log(p_samples) - log(norm_samples)
-    }
-  }
-
-  relative_loglikelihood(prior) - relative_loglikelihood(posterior)
-}
 
 # Bad Methods -------------------------------------------------------------
 

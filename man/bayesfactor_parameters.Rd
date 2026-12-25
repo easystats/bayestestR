@@ -7,10 +7,10 @@
 \alias{bf_parameters}
 \alias{bf_pointnull}
 \alias{bf_rope}
+\alias{bayesfactor_parameters.data.frame}
 \alias{bayesfactor_parameters.numeric}
 \alias{bayesfactor_parameters.stanreg}
 \alias{bayesfactor_parameters.inla}
-\alias{bayesfactor_parameters.data.frame}
 \title{Bayes Factors (BF) for a Single Parameter}
 \usage{
 bayesfactor_parameters(
@@ -67,11 +67,23 @@ bf_rope(
   verbose = TRUE
 )
 
+\method{bayesfactor_parameters}{data.frame}(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  rvar_col = NULL,
+  density_method = "logspline",
+  ...,
+  verbose = TRUE
+)
+
 \method{bayesfactor_parameters}{numeric}(
   posterior,
   prior = NULL,
   direction = "two-sided",
   null = 0,
+  density_method = "logspline",
   ...,
   verbose = TRUE
 )
@@ -97,23 +109,14 @@ bf_rope(
   ...,
   verbose = TRUE
 )
-
-\method{bayesfactor_parameters}{data.frame}(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = 0,
-  rvar_col = NULL,
-  ...,
-  verbose = TRUE
-)
 }
 \arguments{
 \item{posterior}{A numerical vector, \code{stanreg} / \code{brmsfit} object,
 \code{emmGrid} or a data frame - representing a posterior distribution(s)
 from (see 'Details').}
 
-\item{prior}{An object representing a prior distribution (see 'Details').}
+\item{prior}{An object representing a prior distribution (see 'Obtaining Prior Densities' in
+\code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}).}
 
 \item{direction}{Test type (see 'Details'). One of \code{0},
 \code{"two-sided"} (default, two tailed), \code{-1}, \code{"left"} (left
@@ -126,6 +129,15 @@ tailed) or \code{1}, \code{"right"} (right tailed).}
 arguments to internal \code{\link[logspline:logspline]{logspline::logspline()}}.)}
 
 \item{verbose}{Toggle off warnings.}
+
+\item{rvar_col}{A single character - the name of an \code{rvar} column in the data
+frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
+
+\item{density_method}{Method used to estimate the densities of posterior
+(and prior) samples. One of \code{"logspline"} (default, uses the
+\pkg{logspline} package) or \code{"kernel"} (uses a Gaussian kernel with the
+bandwidth of \code{\link[stats:bw.nrd0]{stats::bw.nrd0()}}). Only used by the methods for numeric
+vectors and data frames, and passed on from the other methods via \code{...}.}
 
 \item{effects}{Should variables for fixed effects (\code{"fixed"}), random effects
 (\code{"random"}) or both (\code{"all"}) be returned? Only applies to mixed models. May
@@ -170,9 +182,6 @@ for the output.}
 
 \item{iterations}{Number of posterior draws for models of class \code{inla}. The
 same number of draws is simulated from the priors.}
-
-\item{rvar_col}{A single character - the name of an \code{rvar} column in the data
-frame to be processed. See example in \code{\link[=p_direction]{p_direction()}}.}
 }
 \value{
 A data frame containing the (log) Bayes factor representing evidence
@@ -206,8 +215,12 @@ functions are aliases of the main functions.
 This method is used to compute Bayes factors based on prior and posterior
 distributions.
 \cr \cr
-Note that the \code{logspline} package is used for estimating densities and
-probabilities, and must be installed for the function to work.
+The default \code{"logspline"} method requires the \code{logspline} package. Use
+\code{density_method = "kernel"} to estimate densities with a Gaussian kernel.
+\code{\link[logspline:logspline]{logspline::logspline()}} can fail or return wrong densities for about one
+million draws or more, and for draws from distributions with heavy tails, such
+as Cauchy priors. For such priors, use a known prior density or
+\code{density_method = "kernel"}.
 \subsection{One-sided & Dividing Tests (setting an order restriction):}{
 
 One sided tests (controlled by \code{direction}) are conducted by restricting
@@ -242,31 +255,76 @@ There is also a
 implemented in the
 \href{https://easystats.github.io/see/}{\pkg{see}-package}.
 }
+\section{Obtaining Prior Densities}{
+
+
+The computation of Bayes factors requires the prior density at the null value / interval.
+This can be obtained in two ways:
+\itemize{
+\item Via a known prior density.
+\item Estimated from \emph{prior} MCMC samples.
+}
+\subsection{Known prior densities}{
+
+\strong{Using a known prior density is preferred, as it is more accurate and stable
+than estimating the prior density from samples}. This is especially important
+for point nulls, where the prior density at a single point is required.
+See Oberauer, Musfeld, & Aust (2026) for a full discussion.
+
+For posterior draws and supported fitted models, supply one prior per
+posterior column. For fitted models, use the columns returned by
+\code{\link[insight:get_parameters]{insight::get_parameters()}} for the selected parameters. Priors must be on
+the scale of those draws. An unnamed list follows column order, and a named
+list must match the column names. Each element can be one of:
+\itemize{
+\item \strong{Family name} such as \code{"norm"} to use \code{dnorm()} and \code{pnorm()} with their
+default parameters.
+\item \strong{A distribution} from the \strong{distributional} package, such as
+\code{distributional::dist_normal(0, 2)}. Its density and cumulative distribution
+function are evaluated directly.
+\item \strong{Density function} such as \code{dnorm} or \code{function(x) dnorm(x, sd = 2)}.
+The function must accept a vector of values. A \code{log} argument, whether
+explicit or forwarded through \code{...}, is used to obtain the log density.
+For interval nulls or directional hypotheses, the function will be
+integrated numerically (which might not be exact - see limitations in
+\code{\link[stats:integrate]{stats::integrate()}}).
+}
+
+\code{bayesfactor_parameters()} can also accept a list of the null density /
+probability under the prior distribution.
+\emph{Only use this option if you are 100\% sure you know how to compute these!}
+
+For results from \strong{emmeans} or \strong{marginaleffects}, use prior estimates as
+described in \emph{Obtaining prior samples}.
+}
+}
+
 \section{Obtaining prior samples}{
 
-
-It is important to provide the correct \code{prior} for meaningful results,
-to match the \code{posterior}-type input:
 \itemize{
-\item \strong{A numeric vector} - \code{prior} should also be a \emph{numeric vector}, representing the prior-distribution
-\item \strong{A data frame} - \code{prior} should also be a \emph{data frame}, representing the prior-estimates, in matching column order.
+\item \strong{A data frame} - representing the prior-estimates, matching \code{posterior}
+in column order or names.
 \itemize{
-\item If \code{rvar_col} is specified, \code{prior} should be \emph{the name of an \code{rvar} column} that represents the prior-estimates.
+\item If \code{posterior} is a numeric vector, \code{prior} should also be a \emph{numeric vector},
+representing the prior-estimates.
+\item If \code{rvar_col} is specified for the posterior, \code{prior} should be \emph{the name}
+of an \code{rvar} column_ that represents the prior-estimates.
 }
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
 \itemize{
-\item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.
+\item \code{prior} should be \emph{an equivalent model} with MCMC samples from the priors \strong{only}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
 \itemize{
-\item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
+\item For a \code{brmsfit} model fit with \code{sample_prior = "yes"},
 stored prior draws are used when they can be matched to requested parameters.
 Note that Bayes factors are \emph{not} estimated for parameters with improper
 priors and the overall intercept (see \code{\link[brms:brm]{brms::brm()}}) - which they shouldn't
 be estimated for anyway. (Not supported for \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}}.)
 }
 }
-\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model
-(See \code{\link[=unupdate]{unupdate()}}).
+\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be
+\emph{an equivalent output} from a \code{{marginaleffects}} function based on a
+prior-model (See \code{\link[=unupdate]{unupdate()}}).
 \item \strong{Output from an \code{{emmeans}} function}
 \itemize{
 \item \code{prior} should also be \emph{an equivalent output} from an \code{{emmeans}} function based on a prior-model (See \code{\link[=unupdate]{unupdate()}}).
@@ -347,19 +405,31 @@ posterior <- distribution_normal(1000, mean = .5, sd = .3)
 (BF_pars <- bayesfactor_parameters(posterior, prior, verbose = FALSE))
 
 as.numeric(BF_pars)
+
+# known prior density instead of prior samples
+bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
 \dontshow{\}) # examplesIf}
 \dontshow{if (require("rstanarm") && require("emmeans") && require("logspline")) withAutoprint(\{ # examplesIf}
 \donttest{
 # rstanarm models
 # ---------------
 contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
-stan_model <- suppressWarnings(stan_lmer(
+stan_model <- stan_lmer(
   extra ~ group + (1 | ID),
   data = sleep,
+  prior = normal(0, 2, autoscale = FALSE),
   refresh = 0
-))
+)
 bayesfactor_parameters(stan_model, verbose = FALSE)
 bayesfactor_parameters(stan_model, null = rope_range(stan_model))
+
+# Since the prior is known exactly, we can also specify it directly:
+samps <- insight::get_parameters(stan_model)
+bayesfactor_parameters(
+  samps$group1,
+  prior = \(x, ...) dnorm(x, 0, 2, ...),
+  verbose = FALSE
+)
 
 # emmGrid objects
 # ---------------
@@ -409,6 +479,10 @@ hypotheses. The American Statistician, 1-19.
 Wagenmakers, E.-J. (2011). Statistical Evidence in Experimental Psychology:
 An Empirical Comparison Using 855 t Tests. Perspectives on Psychological
 Science, 6(3), 291–298. \doi{10.1177/1745691611406923}
+\item Oberauer, K., Musfeld, P., & Aust, F. (2026). Reliability, bias, and
+computational cost of estimating the Bayes factor using bridge sampling and
+the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
+\doi{10.3758/s13428-026-03087-w}
 }
 }
 \seealso{
