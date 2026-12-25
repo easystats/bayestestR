@@ -51,3 +51,30 @@ test_that("estimate_density uses two-sided normal quantile for CI", {
   d25 <- estimate_density(x, ci = 0.25)
   expect_true(all(d25$CI_high > d25$CI_low))
 })
+
+test_that("estimate_density supports bootstrapped CI", {
+  set.seed(123)
+  x <- rnorm(300)
+  out <- estimate_density(x, ci = 0.9, ci_method = "bootstrap", ci_iterations = 100)
+  expect_true(all(c("CI_low", "CI_high") %in% names(out)))
+  expect_true(all(out$CI_low >= 0))
+  expect_true(all(out$CI_low <= out$CI_high))
+  inside <- mean(out$y >= out$CI_low & out$y <= out$CI_high)
+  expect_gt(inside, 0.8)
+  # default is unchanged
+  default <- estimate_density(x, ci = 0.9)
+  expect_lt(min(default$CI_low), 0)
+  expect_identical(
+    default,
+    estimate_density(x, ci = 0.9, ci_method = "analytic")
+  )
+  expect_error(
+    estimate_density(x, ci = 0.9, ci_method = "foo"),
+    regexp = "should be one of"
+  )
+  # no CI columns without `ci`
+  expect_false("CI_low" %in% names(estimate_density(x, ci_method = "bootstrap")))
+  # grouped input
+  rez <- estimate_density(x, by = rep(1:2, 150), ci = 0.9, ci_method = "bootstrap", ci_iterations = 20)
+  expect_identical(nrow(rez), 2048L)
+})
