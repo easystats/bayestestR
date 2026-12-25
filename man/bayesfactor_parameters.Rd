@@ -269,6 +269,7 @@ This can be obtained in two ways:
 \strong{Using a known prior density is preferred, as it is more accurate and stable
 than estimating the prior density from samples}. This is especially important
 for point nulls, where the prior density at a single point is required.
+See Oberauer, Musfeld, & Aust (2026) for a full discussion.
 
 For posterior draws and supported fitted models, supply one prior per
 posterior column. For fitted models, use the columns returned by
@@ -478,6 +479,10 @@ hypotheses. The American Statistician, 1-19.
 Wagenmakers, E.-J. (2011). Statistical Evidence in Experimental Psychology:
 An Empirical Comparison Using 855 t Tests. Perspectives on Psychological
 Science, 6(3), 291–298. \doi{10.1177/1745691611406923}
+\item Oberauer, K., Musfeld, P., & Aust, F. (2026). Reliability, bias, and
+computational cost of estimating the Bayes factor using bridge sampling and
+the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
+\doi{10.3758/s13428-026-03087-w}
 }
 }
 \seealso{
