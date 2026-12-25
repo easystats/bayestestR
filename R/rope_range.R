@@ -155,9 +155,13 @@ rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
 
 # helper ------------------
 
-# posterior mean of the residual SD of one response of a multivariate brms
-# model. brms drops "." and "_" from response names in variable names.
+# residual SD of one response of a multivariate rstanarm model, or posterior
+# mean of it for a multivariate brms model. brms drops "." and "_" from response
+# names in variable names.
 .sigma_of_response <- function(x, response) {
+  if (inherits(x, "stanmvreg")) {
+    return(stats::sigma(x)[[response]])
+  }
   if (!inherits(x, "brmsfit")) {
     return(NULL)
   }

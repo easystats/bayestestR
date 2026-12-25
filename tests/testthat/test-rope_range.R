@@ -183,3 +183,28 @@ test_that("rope_range (multivariate brms, conditional)", {
     tolerance = 1e-6
   )
 })
+
+test_that("rope_range (multivariate rstanarm, conditional)", {
+  skip_on_cran()
+  skip_if_not_or_load_if_installed("rstanarm")
+
+  set.seed(1)
+  model <- suppressWarnings(rstanarm::stan_mvmer(
+    list(mpg ~ wt + (1 | am), qsec ~ wt + (1 | am)),
+    data = mtcars,
+    chains = 1,
+    iter = 300,
+    refresh = 0,
+    seed = 1
+  ))
+
+  # residual SDs from the posterior draws (median, as in rstanarm)
+  draws <- as.matrix(model)
+  sigmas <- apply(draws[, c("y1|sigma", "y2|sigma")], 2, median)
+  out <- expect_no_warning(rope_range(model, method = "conditional"))
+  expect_equal(
+    unname(out),
+    list(c(-0.1, 0.1) * sigmas[[1]], c(-0.1, 0.1) * sigmas[[2]]),
+    tolerance = 1e-6
+  )
+})
