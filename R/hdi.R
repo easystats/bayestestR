@@ -43,7 +43,7 @@
 #'   (default) or `"density"`. See section _Algorithms_.
 #' @param continuous Logical. If `TRUE` (default), the interval is one
 #'   continuous interval for each value of `ci` (aka the smallest-probability
-#'   interval, SPI; or highest-density-continious Interval, HDCI). If `FALSE`,
+#'   interval, SPI; or highest-density continuous interval, HDCI). If `FALSE`,
 #'   the function returns the highest density region (HDR) of a kernel density
 #'   estimate, which can consist of several disjoint intervals, returned as
 #'   separate rows with the same `CI` value. See section _Algorithms_.

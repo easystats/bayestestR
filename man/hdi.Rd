@@ -64,7 +64,7 @@ resemble the arguments of the \code{.numeric} or \code{.data.frame}methods.}
 
 \item{continuous}{Logical. If \code{TRUE} (default), the interval is one
 continuous interval for each value of \code{ci} (aka the smallest-probability
-interval, SPI; or highest-density-continious Interval, HDCI). If \code{FALSE},
+interval, SPI; or highest-density continuous interval, HDCI). If \code{FALSE},
 the function returns the highest density region (HDR) of a kernel density
 estimate, which can consist of several disjoint intervals, returned as
 separate rows with the same \code{CI} value. See section \emph{Algorithms}.}
