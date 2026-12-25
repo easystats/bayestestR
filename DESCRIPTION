@@ -78,6 +78,7 @@ Imports:
     stats,
     utils
 Suggests:
+    arm,
     BayesFactor (>= 0.9.12-4.4),
     bayesQR,
     bayesplot,
@@ -87,6 +88,7 @@ Suggests:
     boot,
     bridgesampling (>= 1.2-1),
     brms,
+    coda,
     collapse,
     curl,
     distributional,
