@@ -155,29 +155,30 @@ See examples and \link{bayesfactor_methods}.
 }
 \section{Obtaining prior samples}{
 
-
-It is important to provide the correct \code{prior} for meaningful results,
-to match the \code{posterior}-type input:
 \itemize{
-\item \strong{A numeric vector} - \code{prior} should also be a \emph{numeric vector}, representing the prior-distribution
-\item \strong{A data frame} - \code{prior} should also be a \emph{data frame}, representing the prior-estimates, in matching column order.
+\item \strong{A data frame} - representing the prior-estimates, matching \code{posterior}
+in column order or names.
 \itemize{
-\item If \code{rvar_col} is specified, \code{prior} should be \emph{the name of an \code{rvar} column} that represents the prior-estimates.
+\item If \code{posterior} is a numeric vector, \code{prior} should also be a \emph{numeric vector},
+representing the prior-estimates.
+\item If \code{rvar_col} is specified for the posterior, \code{prior} should be \emph{the name}
+of an \code{rvar} column_ that represents the prior-estimates.
 }
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
 \itemize{
-\item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.
+\item \code{prior} should be \emph{an equivalent model} with MCMC samples from the priors \strong{only}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
 \itemize{
-\item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
+\item For a \code{brmsfit} model fit with \code{sample_prior = "yes"},
 stored prior draws are used when they can be matched to requested parameters.
 Note that Bayes factors are \emph{not} estimated for parameters with improper
 priors and the overall intercept (see \code{\link[brms:brm]{brms::brm()}}) - which they shouldn't
 be estimated for anyway. (Not supported for \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}}.)
 }
 }
-\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model
-(See \code{\link[=unupdate]{unupdate()}}).
+\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be
+\emph{an equivalent output} from a \code{{marginaleffects}} function based on a
+prior-model (See \code{\link[=unupdate]{unupdate()}}).
 \item \strong{Output from an \code{{emmeans}} function}
 \itemize{
 \item \code{prior} should also be \emph{an equivalent output} from an \code{{emmeans}} function based on a prior-model (See \code{\link[=unupdate]{unupdate()}}).

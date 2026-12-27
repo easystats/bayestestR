@@ -11,8 +11,13 @@
   prior,
   verbose = TRUE,
   ...,
-  joint_prior = FALSE
+  joint_prior = FALSE,
+  allow_known_prior = FALSE
 ) {
+  if (allow_known_prior && !joint_prior && .is_known_prior_input(prior)) {
+    return(list(posterior = insight::get_parameters(posterior, ...), prior = prior))
+  }
+
   # Get Priors
   if (is.null(prior)) {
     prior <- posterior
@@ -24,7 +29,7 @@
       prior <- paste0(
         prior,
         "Could not therefore compute Bayes factors, as these inform about ",
-        "the raltive likelihood of two 'hypotheses', and flat priors provide no ",
+        "the relative likelihood of two 'hypotheses', and flat priors provide no ",
         "likelihood.\n",
         "See '?bayesfactor_parameters' for more information.\n"
       )
@@ -47,7 +52,8 @@
   prior,
   verbose = TRUE,
   ...,
-  joint_prior = FALSE
+  joint_prior = FALSE,
+  allow_known_prior = FALSE
 ) {
   if (is.null(prior) && !joint_prior) {
     if (!"prior_draws" %in% getNamespaceExports("brms")) {
@@ -63,7 +69,8 @@
       error = function(e) NULL
     )
 
-    if (!is.null(prior)) {
+    # `prior_draws()` returns no columns if the model stores no matching draws
+    if (!is.null(prior) && ncol(prior) > 0L) {
       if (ncol(prior) != ncol(posterior)) {
         i <- intersect(colnames(posterior), colnames(prior))
         i_missing <- setdiff(colnames(posterior), colnames(prior))
@@ -85,9 +92,20 @@
 
       return(list(posterior = posterior, prior = prior))
     }
+
+    # sample from the prior-only model instead
+    posterior <- model
+    prior <- NULL
   }
 
-  .clean_priors_and_posteriors.stanreg(posterior, prior, verbose = verbose, ...)
+  .clean_priors_and_posteriors.stanreg(
+    posterior,
+    prior,
+    verbose = verbose,
+    ...,
+    joint_prior = joint_prior,
+    allow_known_prior = allow_known_prior
+  )
 }
 
 
@@ -148,7 +166,11 @@
 
 
 #' @keywords internal
-.clean_priors_and_posteriors.blavaan <- function(posterior, prior, verbose = TRUE, ...) {
+.clean_priors_and_posteriors.blavaan <- function(posterior, prior, verbose = TRUE, ..., allow_known_prior = FALSE) {
+  if (allow_known_prior && .is_known_prior_input(prior)) {
+    return(list(posterior = insight::get_parameters(posterior), prior = prior))
+  }
+
   # Get Priors
   if (is.null(prior)) {
     prior <- posterior
@@ -203,7 +225,7 @@
         prior <- paste0(
           prior,
           "Could not therefore compute Bayes factors, as these inform about ",
-          "the raltive likelihood of two 'hypotheses', and flat priors provide no ",
+          "the relative likelihood of two 'hypotheses', and flat priors provide no ",
           "likelihood.\n",
           "See '?bayesfactor_parameters' for more information.\n"
         )
@@ -253,7 +275,7 @@
         prior <- paste0(
           prior,
           "Could not therefore compute Bayes factors, as these inform about ",
-          "the raltive likelihood of two 'hypotheses', and flat priors provide no ",
+          "the relative likelihood of two 'hypotheses', and flat priors provide no ",
           "likelihood.\n",
           "See '?bayesfactor_parameters' for more information.\n"
         )
@@ -306,7 +328,11 @@
 
 .clean_priors_and_posteriors.comparisons <- .clean_priors_and_posteriors.slopes
 
-.clean_priors_and_posteriors.stanfit <- function(posterior, prior, verbose = TRUE, ...) {
+.clean_priors_and_posteriors.stanfit <- function(posterior, prior, verbose = TRUE, ..., allow_known_prior = FALSE) {
+  if (allow_known_prior && .is_known_prior_input(prior)) {
+    return(list(posterior = insight::get_parameters(posterior, ...), prior = prior))
+  }
+
   posterior <- insight::get_parameters(posterior)
 
   # Get Priors
@@ -434,65 +460,81 @@
   null,
   extend_scale = 0.05,
   precision = 2^8,
+  density_method = "logspline",
   ...
 ) {
-  insight::check_if_installed("logspline")
+  known_prior <- .is_known_prior(prior)
+  if (known_prior && any(vapply(prior, .is_exact_prior_value, logical(1)))) {
+    # A density or probability at one point cannot be plotted as a curve.
+    return(NULL)
+  }
 
   estimate_samples_density <- function(samples) {
     nm <- insight::safe_deparse_symbol(substitute(samples))
     samples <- utils::stack(samples)
     samples <- split(samples, samples$ind)
 
+    ranges <- list()
     samples <- lapply(samples, function(data) {
       # 1. estimate density
       x <- data$values
-
-      x_range <- range(x)
-      x_rangex <- stats::median(x) + 7 * stats::mad(x) * c(-1, 1)
-      x_range <- c(
-        max(c(x_range[1], x_rangex[1])),
-        min(c(x_range[2], x_rangex[2]))
-      )
-      x_range <- range(c(x_range, null)[!is.infinite(c(x_range, null))])
-
-      extension_scale <- diff(x_range) * extend_scale
-      x_range <- x_range + c(-1, 1) * extension_scale
-
-      x_axis <- seq(x_range[1], x_range[2], length.out = precision)
-      # x_axis <- sort(unique(c(x_axis, null)))
-      f_x <- .logspline(x, ...)
-      y <- logspline::dlogspline(x_axis, f_x)
-      d_points <- data.frame(x = x_axis, y = y)
-
-      # 2. estimate points
-      d_null <- stats::approx(d_points$x, d_points$y, xout = null)
-      d_null$y[is.na(d_null$y)] <- 0
-
-      # 3. direction?
-      if (direction > 0) {
-        d_points <- d_points[d_points$x >= min(null), , drop = FALSE]
-        if (is.infinite(min(null))) {
-          norm_factor <- 1
-        } else {
-          norm_factor <- 1 - logspline::plogspline(min(null), f_x)
-        }
-        d_points$y <- d_points$y / norm_factor
-        d_null$y <- d_null$y / norm_factor
-      } else if (direction < 0) {
-        d_points <- d_points[d_points$x <= max(null), , drop = FALSE]
-        if (is.infinite(max(null))) {
-          norm_factor <- 1
-        } else {
-          norm_factor <- logspline::plogspline(max(null), f_x)
-        }
-        d_points$y <- d_points$y / norm_factor
-        d_null$y <- d_null$y / norm_factor
-      }
-
-      d_points$ind <- d_null$ind <- data$ind[1]
-      list(d_points, d_null)
+      model <- .density_model(x, method = density_method, ...)
+      ranges[[as.character(data$ind[1])]] <<- .plot_range(x, null)
+      .density_points(model, ranges[[as.character(data$ind[1])]], data$ind[1])
     })
+    attr(samples, "ranges") <- ranges
+    .organize_density_points(samples, nm)
+  }
 
+  .plot_range <- function(x, null) {
+    x_range <- range(x)
+    x_rangex <- stats::median(x) + 7 * stats::mad(x) * c(-1, 1)
+    x_range <- c(
+      max(c(x_range[1], x_rangex[1])),
+      min(c(x_range[2], x_rangex[2]))
+    )
+    range(c(x_range, null)[!is.infinite(c(x_range, null))])
+  }
+
+  .density_points <- function(model, x_range, ind) {
+    extension_scale <- diff(x_range) * extend_scale
+    x_range <- x_range + c(-1, 1) * extension_scale
+
+    x_axis <- seq(x_range[1], x_range[2], length.out = precision)
+    y <- exp(model$log_d(x_axis))
+    d_points <- data.frame(x = x_axis, y = y)
+
+    # 2. estimate points
+    d_null <- stats::approx(d_points$x, d_points$y, xout = null)
+    d_null$y[is.na(d_null$y)] <- 0
+
+    # 3. direction?
+    if (direction > 0) {
+      d_points <- d_points[d_points$x >= min(null), , drop = FALSE]
+      if (is.infinite(min(null))) {
+        norm_factor <- 1
+      } else {
+        norm_factor <- 1 - model$p(min(null))
+      }
+      d_points$y <- d_points$y / norm_factor
+      d_null$y <- d_null$y / norm_factor
+    } else if (direction < 0) {
+      d_points <- d_points[d_points$x <= max(null), , drop = FALSE]
+      if (is.infinite(max(null))) {
+        norm_factor <- 1
+      } else {
+        norm_factor <- model$p(max(null))
+      }
+      d_points$y <- d_points$y / norm_factor
+      d_null$y <- d_null$y / norm_factor
+    }
+
+    d_points$ind <- d_null$ind <- ind
+    list(d_points, d_null)
+  }
+
+  .organize_density_points <- function(samples, nm) {
+    ranges <- attr(samples, "ranges")
     # 4a. organize
     point0 <- lapply(samples, function(.) as.data.frame(.[[2]]))
     point0 <- do.call("rbind", point0)
@@ -503,12 +545,32 @@
     samplesX$Distribution <- point0$Distribution <- nm
     rownames(samplesX) <- rownames(point0) <- NULL
 
-    list(samplesX, point0)
+    out <- list(samplesX, point0)
+    attr(out, "ranges") <- ranges
+    out
+  }
+
+  # known priors are drawn over the range of the posterior
+  estimate_known_density <- function(known, ranges) {
+    samples <- Map(
+      function(k, nm, rng) {
+        .density_points(.density_model(k), rng, factor(nm, levels = nm))
+      },
+      known[names(ranges)],
+      names(ranges),
+      ranges
+    )
+    names(samples) <- names(ranges)
+    .organize_density_points(samples, "prior")
   }
 
   # 4b. orgenize
   posterior <- estimate_samples_density(posterior)
-  prior <- estimate_samples_density(prior)
+  if (known_prior) {
+    prior <- estimate_known_density(prior, attr(posterior, "ranges"))
+  } else {
+    prior <- estimate_samples_density(prior)
+  }
 
   list(
     plot_data = rbind(posterior[[1]], prior[[1]]),
@@ -516,10 +578,154 @@
   )
 }
 
-# logspline ---------------------------------------------------------------
+# density models ----------------------------------------------------------
+
+# A "density model" is a list with the log density `log_d(x)` and the
+# cumulative distribution function `p(q)` of one parameter. It is built from
+# samples (logspline or kernel estimate) or from a known distribution.
+
+.is_prior_density <- function(x) {
+  is.function(x) || ((is.character(x) || inherits(x, "distribution")) && length(x) == 1L)
+}
+
+.is_exact_prior_value <- function(x) {
+  is.numeric(x) && length(x) == 1L
+}
+
+.is_known_prior <- function(x) {
+  is.list(x) &&
+    !is.data.frame(x) &&
+    all(vapply(
+      x,
+      function(value) .is_prior_density(value) || .is_exact_prior_value(value),
+      logical(1)
+    ))
+}
+
+.is_known_prior_input <- function(x) {
+  inherits(x, "distribution") || .is_prior_density(x) || .is_exact_prior_value(x) || .is_known_prior(x)
+}
+
+.check_derived_prior <- function(prior) {
+  if (.is_known_prior_input(prior)) {
+    insight::format_error(
+      "Known marginal priors require fitted models or posterior draws.",
+      "See ?bayesfactor_parameters for prior inputs for emmeans and marginaleffects results."
+    )
+  }
+}
+
+.normalize_known_priors <- function(prior, parameters, allow_exact = TRUE) {
+  if (is.matrix(prior)) {
+    prior <- as.data.frame(prior)
+  }
+  if (is.data.frame(prior)) {
+    return(prior)
+  }
+  if (inherits(prior, "distribution")) {
+    prior <- stats::setNames(
+      lapply(seq_along(prior), function(i) prior[[i]]),
+      names(prior)
+    )
+  } else if (.is_prior_density(prior) || .is_exact_prior_value(prior)) {
+    prior <- list(prior)
+  }
+
+  if (!.is_known_prior(prior)) {
+    insight::format_error("Supply a data frame of prior draws or supported known priors.")
+  }
+  if (length(prior) != length(parameters)) {
+    insight::format_error(
+      "The list of known priors must have one element per parameter of `posterior`."
+    )
+  }
+  if (!allow_exact && any(vapply(prior, .is_exact_prior_value, logical(1)))) {
+    insight::format_error(
+      "Support intervals require prior draws or a known density for each parameter.",
+      "An exact numeric density or probability is insufficient."
+    )
+  }
+
+  prior_names <- names(prior)
+  if (!is.null(prior_names)) {
+    if (anyDuplicated(prior_names) || !setequal(prior_names, parameters)) {
+      insight::format_error(
+        "Names of known priors must match the columns of `posterior` exactly."
+      )
+    }
+    prior <- prior[parameters]
+  }
+  names(prior) <- parameters
+  prior
+}
+
+.density_model <- function(x, method = "logspline", ...) {
+  if (inherits(x, "distribution")) {
+    insight::check_if_installed("distributional")
+    return(list(
+      log_d = function(q) stats::density(x, q, log = TRUE)[[1L]],
+      p = function(q) distributional::cdf(x, q)[[1L]]
+    ))
+  }
+
+  # Given function name
+  if (is.character(x)) {
+    d_fun <- match.fun(paste0("d", x))
+    p_fun <- match.fun(paste0("p", x))
+
+    return(list(
+      log_d = function(q) d_fun(q, log = TRUE),
+      p = p_fun
+    ))
+  }
+
+  # Given function
+  if (is.function(x)) {
+    accepts_log <- any(c("log", "...") %in% names(formals(x)))
+    d_fun <- if (accepts_log) function(q) x(q, log = FALSE) else x
+    p_fun <- function(q) {
+      if (is.infinite(q)) {
+        return(as.numeric(q > 0))
+      }
+
+      stats::integrate(d_fun, lower = -Inf, upper = q)[["value"]]
+    }
+
+    return(list(
+      log_d = if (accepts_log) function(q) x(q, log = TRUE) else function(q) log(x(q)),
+      p = p_fun
+    ))
+  }
+
+  # Else we need to estimate the density from samples...
+
+  # ... using logspline density estimation
+  if (method == "logspline") {
+    f_x <- .dens_logspline(x, ...)
+
+    return(list(
+      log_d = function(q) logspline::dlogspline(q, f_x, log = TRUE),
+      p = function(q) {
+        if (is.infinite(q)) as.numeric(q > 0) else logspline::plogspline(q, f_x)
+      }
+    ))
+  }
+
+  # ... or using kernel density estimation. The Gaussian kernels are summed at the
+  # requested values, because the grid of `stats::density()` is too coarse for
+  # draws with heavy tails, such as draws from Cauchy priors.
+  bw <- stats::bw.nrd0(x)
+  mean_kernel <- function(q, kernel) {
+    vapply(q, function(i) mean(kernel(i, mean = x, sd = bw)), numeric(1))
+  }
+  list(
+    log_d = function(q) log(mean_kernel(q, stats::dnorm)),
+    p = function(q) mean_kernel(q, stats::pnorm)
+  )
+}
 
 #' @keywords internal
-.logspline <- function(x, ...) {
+.dens_logspline <- function(x, ...) {
   insight::check_if_installed("logspline")
 
   in_args <- list(...)
@@ -528,4 +734,17 @@
   in_args <- in_args[names(in_args) %in% arg_names]
   in_args <- c(list(x = x), in_args)
   suppressWarnings(do.call(logspline::logspline, in_args))
+}
+
+#' @keywords internal
+.check_density_method <- function(method = c("logspline", "kernel")) {
+  method <- match.arg(method)
+  if (method == "logspline") {
+    insight::check_if_installed(
+      "logspline",
+      minimum_version = "2.1.21",
+      reason = "for density estimation; Install it or use `density_method = 'kernel'` instead"
+    )
+  }
+  method
 }

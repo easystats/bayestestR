@@ -15,6 +15,11 @@
 #' @family ci
 #'
 #' @details This method is used to compute support intervals based on prior and posterior distributions.
+#' You can supply known prior densities for supported fitted models using the
+#' draw column names or order described in [bayesfactor_parameters()].
+#' Support intervals require the full prior density for each parameter.
+#' For results from **emmeans** or **marginaleffects**, use prior estimates as
+#' described in *Obtaining prior samples*.
 #'
 #' @section Choosing a value of `BF`:
 #' The choice of `BF` (the level of support) depends on what we want our interval
@@ -89,7 +94,14 @@ si <- function(posterior, ...) {
 
 #' @rdname si
 #' @export
-si.numeric <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ...) {
+si.numeric <- function(
+  posterior,
+  prior = NULL,
+  BF = 1,
+  density_method = "logspline",
+  verbose = TRUE,
+  ...
+) {
   if (is.null(prior)) {
     prior <- posterior
     if (verbose) {
@@ -100,7 +112,11 @@ si.numeric <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ...) {
       )
     }
   }
-  prior <- data.frame(X = prior)
+  if (is.numeric(prior) && length(prior) != 1L) {
+    prior <- data.frame(X = prior)
+  } else if (inherits(prior, "distribution") && length(prior) == 1L) {
+    prior <- unname(prior)
+  }
   posterior <- data.frame(X = posterior)
 
   # Get SIs
@@ -109,6 +125,7 @@ si.numeric <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ...) {
     prior = prior,
     BF = BF,
     verbose = verbose,
+    density_method = density_method,
     ...
   )
   out$Parameter <- NULL
@@ -136,7 +153,8 @@ si.stanreg <- function(
     effects = effects,
     component = component,
     parameters = parameters,
-    verbose = verbose
+    verbose = verbose,
+    allow_known_prior = TRUE
   )
 
   # Get SIs
@@ -195,6 +213,7 @@ si.inla <- function(
 
 #' @export
 si.emmGrid <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ...) {
+  .check_derived_prior(prior)
   samps <- .clean_priors_and_posteriors(posterior, prior, verbose = verbose)
 
   # Get SIs
@@ -238,7 +257,8 @@ si.stanfit <- function(
     insight::get_parameters(posterior, effects = effects, verbose = verbose),
     prior = prior,
     BF = BF,
-    verbose = verbose
+    verbose = verbose,
+    ...
   )
   attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(posterior))
   out
@@ -289,6 +309,7 @@ si.data.frame <- function(
   prior = NULL,
   BF = 1,
   rvar_col = NULL,
+  density_method = "logspline",
   verbose = TRUE,
   ...
 ) {
@@ -298,9 +319,10 @@ si.data.frame <- function(
     cl[[1]] <- bayestestR::si
     cl$posterior <- x_rvar
     cl$rvar_col <- NULL
-    prior_rvar <- .possibly_extract_rvar_col(posterior, prior)
-    if (length(prior_rvar) > 0L) {
-      cl$prior <- prior_rvar
+    if (
+      is.character(prior) && length(prior) == 1L && inherits(posterior[[prior]], "rvar")
+    ) {
+      cl$prior <- posterior[[prior]]
     }
     out <- eval.parent(cl)
 
@@ -319,7 +341,11 @@ si.data.frame <- function(
     )
   }
 
-  if (verbose && (nrow(posterior) < 4e4 || nrow(prior) < 4e4)) {
+  prior <- .normalize_known_priors(prior, colnames(posterior), allow_exact = FALSE)
+  density_method <- .check_density_method(density_method)
+  if (
+    verbose && (nrow(posterior) < 4e4 || (!.is_known_prior(prior) && nrow(prior) < 4e4))
+  ) {
     insight::format_warning(
       "Support intervals might not be precise.",
       "For precise support intervals, sampling at least 40,000 posterior samples is recommended."
@@ -327,13 +353,27 @@ si.data.frame <- function(
   }
 
   out <- lapply(BF, function(BFi) {
-    .si.data.frame(posterior, prior, BFi, verbose = verbose)
+    .si.data.frame(
+      posterior,
+      prior,
+      BFi,
+      verbose = verbose,
+      density_method = density_method,
+      ...
+    )
   })
   out <- do.call(rbind, out)
 
   attr(out, "ci_method") <- "SI"
   attr(out, "ci") <- BF
-  attr(out, "plot_data") <- .make_BF_plot_data(posterior, prior, 0, 0, ...)$plot_data
+  attr(out, "plot_data") <- .make_BF_plot_data(
+    posterior,
+    prior,
+    0,
+    0,
+    density_method = density_method,
+    ...
+  )$plot_data
   class(out) <- unique(c(
     "bayestestR_si",
     "see_si",
@@ -348,9 +388,12 @@ si.data.frame <- function(
 
 #' @export
 si.draws <- function(posterior, prior = NULL, BF = 1, verbose = TRUE, ...) {
+  if (inherits(prior, c("draws", "rvar"))) {
+    prior <- .posterior_draws_to_df(prior)
+  }
   si(
     .posterior_draws_to_df(posterior),
-    prior = if (!is.null(prior)) .posterior_draws_to_df(prior),
+    prior = prior,
     BF = BF,
     verbose = verbose,
     ...
@@ -386,16 +429,15 @@ si.rvar <- si.draws
   BF = 1,
   extend_scale = 0.05,
   precision = 2^8,
+  density_method = "logspline",
   verbose = TRUE,
   ...
 ) {
-  insight::check_if_installed("logspline")
-
-  if (isTRUE(all.equal(prior, posterior))) {
+  if (is.numeric(prior) && isTRUE(all.equal(prior, posterior))) {
     return(c(NA, NA))
   }
 
-  x <- c(prior, posterior)
+  x <- if (is.numeric(prior)) c(prior, posterior) else posterior
   x_range <- range(x)
   x_rangex <- stats::median(x) + 7 * stats::mad(x) * c(-1, 1)
   x_range <- c(
@@ -408,14 +450,14 @@ si.rvar <- si.draws
 
   x_axis <- seq(x_range[1], x_range[2], length.out = precision)
 
-  f_prior <- .logspline(prior, ...)
-  f_posterior <- .logspline(posterior, ...)
-  d_prior <- logspline::dlogspline(x_axis, f_prior, log = TRUE)
-  d_posterior <- logspline::dlogspline(x_axis, f_posterior, log = TRUE)
+  f_prior <- .density_model(prior, method = density_method, ...)
+  f_posterior <- .density_model(posterior, method = density_method, ...)
+  d_prior <- f_prior$log_d(x_axis)
+  d_posterior <- f_posterior$log_d(x_axis)
 
   relative_d <- d_posterior - d_prior
 
-  crit <- relative_d >= log(BF)
+  crit <- is.finite(d_prior) & relative_d >= log(BF)
 
   cp <- rle(stats::na.omit(crit))
   if (length(cp$lengths) > 3 && verbose) {
