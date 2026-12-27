@@ -81,12 +81,25 @@ bf_rope(
   verbose = TRUE
 )
 
+# S3 method for class 'data.frame'
+bayesfactor_parameters(
+  posterior,
+  prior = NULL,
+  direction = "two-sided",
+  null = 0,
+  rvar_col = NULL,
+  density_method = "logspline",
+  ...,
+  verbose = TRUE
+)
+
 # S3 method for class 'numeric'
 bayesfactor_parameters(
   posterior,
   prior = NULL,
   direction = "two-sided",
   null = 0,
+  density_method = "logspline",
   ...,
   verbose = TRUE
 )
@@ -114,17 +127,6 @@ bayesfactor_parameters(
   ...,
   verbose = TRUE
 )
-
-# S3 method for class 'data.frame'
-bayesfactor_parameters(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = 0,
-  rvar_col = NULL,
-  ...,
-  verbose = TRUE
-)
 ```
 
 ## Arguments
@@ -136,7 +138,8 @@ bayesfactor_parameters(
 
 - prior:
 
-  An object representing a prior distribution (see 'Details').
+  An object representing a prior distribution (see 'Obtaining Prior
+  Densities' in `bayesfactor_parameters()`).
 
 - direction:
 
@@ -158,6 +161,21 @@ bayesfactor_parameters(
 - verbose:
 
   Toggle off warnings.
+
+- rvar_col:
+
+  A single character - the name of an `rvar` column in the data frame to
+  be processed. See example in
+  [`p_direction()`](https://easystats.github.io/bayestestR/reference/p_direction.md).
+
+- density_method:
+
+  Method used to estimate the densities of posterior (and prior)
+  samples. One of `"logspline"` (default, uses the logspline package) or
+  `"kernel"` (uses a Gaussian kernel with the bandwidth of
+  [`stats::bw.nrd0()`](https://rdrr.io/r/stats/bandwidth.html)). Only
+  used by the methods for numeric vectors and data frames, and passed on
+  from the other methods via `...`.
 
 - effects:
 
@@ -217,12 +235,6 @@ bayesfactor_parameters(
   Number of posterior draws for models of class `inla`. The same number
   of draws is simulated from the priors.
 
-- rvar_col:
-
-  A single character - the name of an `rvar` column in the data frame to
-  be processed. See example in
-  [`p_direction()`](https://easystats.github.io/bayestestR/reference/p_direction.md).
-
 ## Value
 
 A data frame containing the (log) Bayes factor representing evidence
@@ -235,8 +247,14 @@ non-log Bayes factors; see examples).
 This method is used to compute Bayes factors based on prior and
 posterior distributions.\
 \
-Note that the `logspline` package is used for estimating densities and
-probabilities, and must be installed for the function to work.
+The default `"logspline"` method requires the `logspline` package. Use
+`density_method = "kernel"` to estimate densities with a Gaussian
+kernel.
+[`logspline::logspline()`](https://rdrr.io/pkg/logspline/man/logspline.html)
+can fail or return wrong densities for about one million draws or more,
+and for draws from distributions with heavy tails, such as Cauchy
+priors. For such priors, use a known prior density or
+`density_method = "kernel"`.
 
 ### One-sided & Dividing Tests (setting an order restriction):
 
@@ -271,35 +289,79 @@ There is also a
 [`plot()`-method](https://easystats.github.io/see/articles/bayestestR.html)
 implemented in the [see-package](https://easystats.github.io/see/).
 
+## Obtaining Prior Densities
+
+The computation of Bayes factors requires the prior density at the null
+value / interval. This can be obtained in two ways:
+
+- Via a known prior density.
+
+- Estimated from *prior* MCMC samples.
+
+### Known prior densities
+
+**Using a known prior density is preferred, as it is more accurate and
+stable than estimating the prior density from samples**. This is
+especially important for point nulls, where the prior density at a
+single point is required. See Oberauer, Musfeld, & Aust (2026) for a
+full discussion.
+
+For posterior draws and supported fitted models, supply one prior per
+posterior column. For fitted models, use the columns returned by
+[`insight::get_parameters()`](https://easystats.github.io/insight/reference/get_parameters.html)
+for the selected parameters. Priors must be on the scale of those draws.
+An unnamed list follows column order, and a named list must match the
+column names. Each element can be one of:
+
+- **Family name** such as `"norm"` to use
+  [`dnorm()`](https://rdrr.io/r/stats/Normal.html) and
+  [`pnorm()`](https://rdrr.io/r/stats/Normal.html) with their default
+  parameters.
+
+- **A distribution** from the **distributional** package, such as
+  `distributional::dist_normal(0, 2)`. Its density and cumulative
+  distribution function are evaluated directly.
+
+- **Density function** such as `dnorm` or
+  `function(x) dnorm(x, sd = 2)`. The function must accept a vector of
+  values. A `log` argument, whether explicit or forwarded through `...`,
+  is used to obtain the log density. For interval nulls or directional
+  hypotheses, the function will be integrated numerically (which might
+  not be exact - see limitations in
+  [`stats::integrate()`](https://rdrr.io/r/stats/integrate.html)).
+
+`bayesfactor_parameters()` can also accept a list of the null density /
+probability under the prior distribution. *Only use this option if you
+are 100% sure you know how to compute these!*
+
+For results from **emmeans** or **marginaleffects**, use prior estimates
+as described in *Obtaining prior samples*.
+
 ## Obtaining prior samples
 
-It is important to provide the correct `prior` for meaningful results,
-to match the `posterior`-type input:
+- **A data frame** - representing the prior-estimates, matching
+  `posterior` in column order or names.
 
-- **A numeric vector** - `prior` should also be a *numeric vector*,
-  representing the prior-distribution
+  - If `posterior` is a numeric vector, `prior` should also be a
+    *numeric vector*, representing the prior-estimates.
 
-- **A data frame** - `prior` should also be a *data frame*, representing
-  the prior-estimates, in matching column order.
-
-  - If `rvar_col` is specified, `prior` should be *the name of an `rvar`
-    column* that represents the prior-estimates.
+  - If `rvar_col` is specified for the posterior, `prior` should be *the
+    name* of an `rvar` column\_ that represents the prior-estimates.
 
 - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 
-  - `prior` should be *a model an equivalent model with MCMC samples
-    from the priors **only***. See
+  - `prior` should be *an equivalent model* with MCMC samples from the
+    priors **only**. See
     [`unupdate()`](https://easystats.github.io/bayestestR/reference/unupdate.md).
 
   - If `prior` is set to `NULL`,
     [`unupdate()`](https://easystats.github.io/bayestestR/reference/unupdate.md)
     is called internally (not supported for `brmsfit_multiple` model).
 
-    - A special case is `brmsfit` model with fit with
-      `sample_prior = "yes"`: stored prior draws are used when they can
-      be matched to requested parameters. Note that Bayes factors are
-      *not* estimated for parameters with improper priors and the
-      overall intercept (see
+    - For a `brmsfit` model fit with `sample_prior = "yes"`, stored
+      prior draws are used when they can be matched to requested
+      parameters. Note that Bayes factors are *not* estimated for
+      parameters with improper priors and the overall intercept (see
       [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html)) -
       which they shouldn't be estimated for anyway. (Not supported for
       [`bayesfactor_restricted()`](https://easystats.github.io/bayestestR/reference/bayesfactor_restricted.md).)
@@ -413,6 +475,12 @@ detail here. See also
   Psychological Science, 6(3), 291–298.
   [doi:10.1177/1745691611406923](https://doi.org/10.1177/1745691611406923)
 
+- Oberauer, K., Musfeld, P., & Aust, F. (2026). Reliability, bias, and
+  computational cost of estimating the Bayes factor using bridge
+  sampling and the Savage–Dickey density ratio. Behavior Research
+  Methods, 58(8), 205.
+  [doi:10.3758/s13428-026-03087-w](https://doi.org/10.3758/s13428-026-03087-w)
+
 ## See also
 
 Other Bayes factors:
@@ -442,22 +510,34 @@ posterior <- distribution_normal(1000, mean = .5, sd = .3)
 
 as.numeric(BF_pars)
 #> [1] 1.212843
+
+# known prior density instead of prior samples
+bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
+#> Bayes Factor (Savage-Dickey density ratio)
+#> 
+#> BF  
+#> ----
+#> 1.21
+#> 
+#> * Evidence Against The Null: 0
+#> 
 # \donttest{
 # rstanarm models
 # ---------------
 contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
-stan_model <- suppressWarnings(stan_lmer(
+stan_model <- stan_lmer(
   extra ~ group + (1 | ID),
   data = sleep,
+  prior = normal(0, 2, autoscale = FALSE),
   refresh = 0
-))
+)
 bayesfactor_parameters(stan_model, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio) 
 #> 
 #> Parameter   |   BF
 #> ------------------
-#> (Intercept) | 4.55
-#> group1      | 3.74
+#> (Intercept) | 3.31
+#> group1      | 9.93
 #> 
 #> * Evidence Against The Null: 0
 #> 
@@ -467,10 +547,26 @@ bayesfactor_parameters(stan_model, null = rope_range(stan_model))
 #> 
 #> Parameter   |   BF
 #> ------------------
-#> (Intercept) | 4.17
-#> group1      | 3.36
+#> (Intercept) | 3.13
+#> group1      | 9.91
 #> 
 #> * Evidence Against The Null: [-0.202, 0.202]
+#> 
+
+# Since the prior is known exactly, we can also specify it directly:
+samps <- insight::get_parameters(stan_model)
+bayesfactor_parameters(
+  samps$group1,
+  prior = \(x, ...) dnorm(x, 0, 2, ...),
+  verbose = FALSE
+)
+#> Bayes Factor (Savage-Dickey density ratio)
+#> 
+#> BF  
+#> ----
+#> 9.57
+#> 
+#> * Evidence Against The Null: 0
 #> 
 
 # emmGrid objects
@@ -481,7 +577,7 @@ bayesfactor_parameters(group_diff, prior = stan_model, verbose = FALSE)
 #> 
 #> contrast        |   BF
 #> ----------------------
-#> group1 - group2 | 3.81
+#> group1 - group2 | 9.07
 #> 
 #> * Evidence Against The Null: 0
 #> 
@@ -506,6 +602,14 @@ brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
 #> Compiling Stan program...
 #> Start sampling
 bayesfactor_parameters(brms_model, verbose = FALSE)
-#> Error in stack.data.frame(samples): no vector columns were selected
+#> Bayes Factor (Savage-Dickey density ratio) 
+#> 
+#> Parameter   |    BF
+#> -------------------
+#> (Intercept) |  7.54
+#> group1      | 11.13
+#> 
+#> * Evidence Against The Null: 0
+#> 
 # }
 ```

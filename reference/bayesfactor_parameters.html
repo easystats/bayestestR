@@ -192,12 +192,25 @@ functions are aliases of the main functions.
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'data.frame'</span></span>
+<span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span>
+<span>  <span class="va">posterior</span>,</span>
+<span>  prior <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
+<span>  null <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  rvar_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  density_method <span class="op">=</span> <span class="st">"logspline"</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'numeric'</span></span>
 <span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span>
 <span>  <span class="va">posterior</span>,</span>
 <span>  prior <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  direction <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
 <span>  null <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  density_method <span class="op">=</span> <span class="st">"logspline"</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
@@ -224,17 +237,6 @@ functions are aliases of the main functions.
 <span>  iterations <span class="op">=</span> <span class="fl">40000</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># S3 method for class 'data.frame'</span></span>
-<span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span>
-<span>  <span class="va">posterior</span>,</span>
-<span>  prior <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
-<span>  null <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  rvar_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -249,7 +251,8 @@ from (see 'Details').</p></dd>
 
 
 <dt id="arg-prior">prior<a class="anchor" aria-label="anchor" href="#arg-prior"></a></dt>
-<dd><p>An object representing a prior distribution (see 'Details').</p></dd>
+<dd><p>An object representing a prior distribution (see 'Obtaining Prior Densities' in
+<code>bayesfactor_parameters()</code>).</p></dd>
 
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
@@ -270,6 +273,19 @@ arguments to internal <code><a href="https://rdrr.io/pkg/logspline/man/logspline
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Toggle off warnings.</p></dd>
+
+
+<dt id="arg-rvar-col">rvar_col<a class="anchor" aria-label="anchor" href="#arg-rvar-col"></a></dt>
+<dd><p>A single character - the name of an <code>rvar</code> column in the data
+frame to be processed. See example in <code><a href="p_direction.html">p_direction()</a></code>.</p></dd>
+
+
+<dt id="arg-density-method">density_method<a class="anchor" aria-label="anchor" href="#arg-density-method"></a></dt>
+<dd><p>Method used to estimate the densities of posterior
+(and prior) samples. One of <code>"logspline"</code> (default, uses the
+<span class="pkg">logspline</span> package) or <code>"kernel"</code> (uses a Gaussian kernel with the
+bandwidth of <code><a href="https://rdrr.io/r/stats/bandwidth.html" class="external-link">stats::bw.nrd0()</a></code>). Only used by the methods for numeric
+vectors and data frames, and passed on from the other methods via <code>...</code>.</p></dd>
 
 
 <dt id="arg-effects">effects<a class="anchor" aria-label="anchor" href="#arg-effects"></a></dt>
@@ -318,11 +334,6 @@ for the output.</p></dd>
 <dd><p>Number of posterior draws for models of class <code>inla</code>. The
 same number of draws is simulated from the priors.</p></dd>
 
-
-<dt id="arg-rvar-col">rvar_col<a class="anchor" aria-label="anchor" href="#arg-rvar-col"></a></dt>
-<dd><p>A single character - the name of an <code>rvar</code> column in the data
-frame to be processed. See example in <code><a href="p_direction.html">p_direction()</a></code>.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -335,8 +346,12 @@ factors; see examples).</p>
     <p>This method is used to compute Bayes factors based on prior and posterior
 distributions.
 <br><br>
-Note that the <code>logspline</code> package is used for estimating densities and
-probabilities, and must be installed for the function to work.</p><div class="section">
+The default <code>"logspline"</code> method requires the <code>logspline</code> package. Use
+<code>density_method = "kernel"</code> to estimate densities with a Gaussian kernel.
+<code><a href="https://rdrr.io/pkg/logspline/man/logspline.html" class="external-link">logspline::logspline()</a></code> can fail or return wrong densities for about one
+million draws or more, and for draws from distributions with heavy tails, such
+as Cauchy priors. For such priors, use a known prior density or
+<code>density_method = "kernel"</code>.</p><div class="section">
 <h3 id="one-sided-amp-dividing-tests-setting-an-order-restriction-">One-sided &amp; Dividing Tests (setting an order restriction):<a class="anchor" aria-label="anchor" href="#one-sided-amp-dividing-tests-setting-an-order-restriction-"></a></h3>
 
 
@@ -373,24 +388,65 @@ implemented in the
 <a href="https://easystats.github.io/see/" class="external-link"><span class="pkg">see</span>-package</a>.</p>
     </div>
     <div class="section level2">
+    <h2 id="obtaining-prior-densities">Obtaining Prior Densities<a class="anchor" aria-label="anchor" href="#obtaining-prior-densities"></a></h2>
+
+
+
+<p>The computation of Bayes factors requires the prior density at the null value / interval.
+This can be obtained in two ways:</p><ul><li><p>Via a known prior density.</p></li>
+<li><p>Estimated from <em>prior</em> MCMC samples.</p></li>
+</ul><div class="section">
+<h3 id="known-prior-densities">Known prior densities<a class="anchor" aria-label="anchor" href="#known-prior-densities"></a></h3>
+
+
+<p><strong>Using a known prior density is preferred, as it is more accurate and stable
+than estimating the prior density from samples</strong>. This is especially important
+for point nulls, where the prior density at a single point is required.
+See Oberauer, Musfeld, &amp; Aust (2026) for a full discussion.</p>
+<p>For posterior draws and supported fitted models, supply one prior per
+posterior column. For fitted models, use the columns returned by
+<code><a href="https://easystats.github.io/insight/reference/get_parameters.html" class="external-link">insight::get_parameters()</a></code> for the selected parameters. Priors must be on
+the scale of those draws. An unnamed list follows column order, and a named
+list must match the column names. Each element can be one of:</p><ul><li><p><strong>Family name</strong> such as <code>"norm"</code> to use <code><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm()</a></code> and <code><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm()</a></code> with their
+default parameters.</p></li>
+<li><p><strong>A distribution</strong> from the <strong>distributional</strong> package, such as
+<code>distributional::dist_normal(0, 2)</code>. Its density and cumulative distribution
+function are evaluated directly.</p></li>
+<li><p><strong>Density function</strong> such as <code>dnorm</code> or <code>function(x) dnorm(x, sd = 2)</code>.
+The function must accept a vector of values. A <code>log</code> argument, whether
+explicit or forwarded through <code>...</code>, is used to obtain the log density.
+For interval nulls or directional hypotheses, the function will be
+integrated numerically (which might not be exact - see limitations in
+<code><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">stats::integrate()</a></code>).</p></li>
+</ul><p><code>bayesfactor_parameters()</code> can also accept a list of the null density /
+probability under the prior distribution.
+<em>Only use this option if you are 100% sure you know how to compute these!</em></p>
+<p>For results from <strong>emmeans</strong> or <strong>marginaleffects</strong>, use prior estimates as
+described in <em>Obtaining prior samples</em>.</p>
+</div>
+
+    </div>
+    <div class="section level2">
     <h2 id="obtaining-prior-samples">Obtaining prior samples<a class="anchor" aria-label="anchor" href="#obtaining-prior-samples"></a></h2>
 
 
-
-<p>It is important to provide the correct <code>prior</code> for meaningful results,
-to match the <code>posterior</code>-type input:</p><ul><li><p><strong>A numeric vector</strong> - <code>prior</code> should also be a <em>numeric vector</em>, representing the prior-distribution</p></li>
-<li><p><strong>A data frame</strong> - <code>prior</code> should also be a <em>data frame</em>, representing the prior-estimates, in matching column order.</p><ul><li><p>If <code>rvar_col</code> is specified, <code>prior</code> should be <em>the name of an <code>rvar</code> column</em> that represents the prior-estimates.</p></li>
+<ul><li><p><strong>A data frame</strong> - representing the prior-estimates, matching <code>posterior</code>
+in column order or names.</p><ul><li><p>If <code>posterior</code> is a numeric vector, <code>prior</code> should also be a <em>numeric vector</em>,
+representing the prior-estimates.</p></li>
+<li><p>If <code>rvar_col</code> is specified for the posterior, <code>prior</code> should be <em>the name</em>
+of an <code>rvar</code> column_ that represents the prior-estimates.</p></li>
 </ul></li>
-<li><p><strong>Supported Bayesian model (<code>stanreg</code>, <code>brmsfit</code>, etc.)</strong></p><ul><li><p><code>prior</code> should be <em>a model an equivalent model with MCMC samples from the priors <strong>only</strong></em>. See <code><a href="unupdate.html">unupdate()</a></code>.</p></li>
-<li><p>If <code>prior</code> is set to <code>NULL</code>, <code><a href="unupdate.html">unupdate()</a></code> is called internally (not supported for <code>brmsfit_multiple</code> model).</p><ul><li><p>A special case is <code>brmsfit</code> model with fit with <code>sample_prior = "yes"</code>:
+<li><p><strong>Supported Bayesian model (<code>stanreg</code>, <code>brmsfit</code>, etc.)</strong></p><ul><li><p><code>prior</code> should be <em>an equivalent model</em> with MCMC samples from the priors <strong>only</strong>. See <code><a href="unupdate.html">unupdate()</a></code>.</p></li>
+<li><p>If <code>prior</code> is set to <code>NULL</code>, <code><a href="unupdate.html">unupdate()</a></code> is called internally (not supported for <code>brmsfit_multiple</code> model).</p><ul><li><p>For a <code>brmsfit</code> model fit with <code>sample_prior = "yes"</code>,
 stored prior draws are used when they can be matched to requested parameters.
 Note that Bayes factors are <em>not</em> estimated for parameters with improper
 priors and the overall intercept (see <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brms::brm()</a></code>) - which they shouldn't
 be estimated for anyway. (Not supported for <code><a href="bayesfactor_restricted.html">bayesfactor_restricted()</a></code>.)</p></li>
 </ul></li>
 </ul></li>
-<li><p><strong>Output from a <code>{marginaleffects}</code> function</strong> - <code>prior</code> should also be <em>an equivalent output</em> from a <code>{marginaleffects}</code> function based on a prior-model
-(See <code><a href="unupdate.html">unupdate()</a></code>).</p></li>
+<li><p><strong>Output from a <code>{marginaleffects}</code> function</strong> - <code>prior</code> should also be
+<em>an equivalent output</em> from a <code>{marginaleffects}</code> function based on a
+prior-model (See <code><a href="unupdate.html">unupdate()</a></code>).</p></li>
 <li><p><strong>Output from an <code>{emmeans}</code> function</strong></p><ul><li><p><code>prior</code> should also be <em>an equivalent output</em> from an <code>{emmeans}</code> function based on a prior-model (See <code><a href="unupdate.html">unupdate()</a></code>).</p></li>
 <li><p><code>prior</code> can also be <em>the original (posterior) model</em>, in which case the function
 will try to "unupdate" the estimates (not supported if the estimates have undergone
@@ -479,6 +535,10 @@ hypotheses. The American Statistician, 1-19.</p></li>
 Wagenmakers, E.-J. (2011). Statistical Evidence in Experimental Psychology:
 An Empirical Comparison Using 855 t Tests. Perspectives on Psychological
 Science, 6(3), 291–298. <a href="https://doi.org/10.1177/1745691611406923" class="external-link">doi:10.1177/1745691611406923</a></p></li>
+<li><p>Oberauer, K., Musfeld, P., &amp; Aust, F. (2026). Reliability, bias, and
+computational cost of estimating the Bayes factor using bridge sampling and
+the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
+<a href="https://doi.org/10.3758/s13428-026-03087-w" class="external-link">doi:10.3758/s13428-026-03087-w</a></p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -509,22 +569,34 @@ Science, 6(3), 291–298. <a href="https://doi.org/10.1177/1745691611406923" cla
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">BF_pars</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.212843</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># known prior density instead of prior samples</span></span></span>
+<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">posterior</span>, prior <span class="op">=</span> <span class="st">"norm"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BF  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1.21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># rstanarm models</span></span></span>
 <span class="r-in"><span><span class="co"># ---------------</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/contrasts.html" class="external-link">contrasts</a></span><span class="op">(</span><span class="va">sleep</span><span class="op">$</span><span class="va">group</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">contr.equalprior_pairs</span> <span class="co"># see vingette</span></span></span>
-<span class="r-in"><span><span class="va">stan_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">stan_lmer</span><span class="op">(</span></span></span>
+<span class="r-in"><span><span class="va">stan_model</span> <span class="op">&lt;-</span> <span class="fu">stan_lmer</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">extra</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">ID</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">sleep</span>,</span></span>
+<span class="r-in"><span>  prior <span class="op">=</span> <span class="fu">normal</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, autoscale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  refresh <span class="op">=</span> <span class="fl">0</span></span></span>
-<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">stan_model</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |   BF</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 4.55</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 3.74</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 3.31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 9.93</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -534,10 +606,26 @@ Science, 6(3), 291–298. <a href="https://doi.org/10.1177/1745691611406923" cla
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |   BF</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 4.17</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 3.36</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 3.13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 9.91</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">[-0.202, 0.202]</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Since the prior is known exactly, we can also specify it directly:</span></span></span>
+<span class="r-in"><span><span class="va">samps</span> <span class="op">&lt;-</span> <span class="fu">insight</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/insight/reference/get_parameters.html" class="external-link">get_parameters</a></span><span class="op">(</span><span class="va">stan_model</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">samps</span><span class="op">$</span><span class="va">group1</span>,</span></span>
+<span class="r-in"><span>  prior <span class="op">=</span> \<span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="va">...</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BF  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9.57</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># emmGrid objects</span></span></span>
@@ -548,7 +636,7 @@ Science, 6(3), 291–298. <a href="https://doi.org/10.1177/1745691611406923" cla
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> contrast        |   BF</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1 - group2 | 3.81</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1 - group2 | 9.07</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -573,7 +661,15 @@ Science, 6(3), 291–298. <a href="https://doi.org/10.1177/1745691611406923" cla
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Start sampling</span>
 <span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">brms_model</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in stack.data.frame(samples):</span> no vector columns were selected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |    BF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  7.54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 11.13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

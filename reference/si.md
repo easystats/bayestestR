@@ -17,7 +17,14 @@ vignette](https://easystats.github.io/bayestestR/articles/bayes_factors.html).**
 si(posterior, ...)
 
 # S3 method for class 'numeric'
-si(posterior, prior = NULL, BF = 1, verbose = TRUE, ...)
+si(
+  posterior,
+  prior = NULL,
+  BF = 1,
+  density_method = "logspline",
+  verbose = TRUE,
+  ...
+)
 
 # S3 method for class 'stanreg'
 si(
@@ -42,7 +49,15 @@ si(
 )
 
 # S3 method for class 'data.frame'
-si(posterior, prior = NULL, BF = 1, rvar_col = NULL, verbose = TRUE, ...)
+si(
+  posterior,
+  prior = NULL,
+  BF = 1,
+  rvar_col = NULL,
+  density_method = "logspline",
+  verbose = TRUE,
+  ...
+)
 ```
 
 ## Arguments
@@ -60,11 +75,22 @@ si(posterior, prior = NULL, BF = 1, rvar_col = NULL, verbose = TRUE, ...)
 
 - prior:
 
-  An object representing a prior distribution (see 'Details').
+  An object representing a prior distribution (see 'Obtaining Prior
+  Densities' in
+  [`bayesfactor_parameters()`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)).
 
 - BF:
 
   The amount of support required to be included in the support interval.
+
+- density_method:
+
+  Method used to estimate the densities of posterior (and prior)
+  samples. One of `"logspline"` (default, uses the logspline package) or
+  `"kernel"` (uses a Gaussian kernel with the bandwidth of
+  [`stats::bw.nrd0()`](https://rdrr.io/r/stats/bandwidth.html)). Only
+  used by the methods for numeric vectors and data frames, and passed on
+  from the other methods via `...`.
 
 - verbose:
 
@@ -147,7 +173,13 @@ the data, the interval will be `[NA,NA]`.
 ## Details
 
 This method is used to compute support intervals based on prior and
-posterior distributions.
+posterior distributions. You can supply known prior densities for
+supported fitted models using the draw column names or order described
+in
+[`bayesfactor_parameters()`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md).
+Support intervals require the full prior density for each parameter. For
+results from **emmeans** or **marginaleffects**, use prior estimates as
+described in *Obtaining prior samples*.
 
 ## Note
 
@@ -199,33 +231,29 @@ less than 40,000 samples are detected, a warning is issued.
 
 ## Obtaining prior samples
 
-It is important to provide the correct `prior` for meaningful results,
-to match the `posterior`-type input:
+- **A data frame** - representing the prior-estimates, matching
+  `posterior` in column order or names.
 
-- **A numeric vector** - `prior` should also be a *numeric vector*,
-  representing the prior-distribution
+  - If `posterior` is a numeric vector, `prior` should also be a
+    *numeric vector*, representing the prior-estimates.
 
-- **A data frame** - `prior` should also be a *data frame*, representing
-  the prior-estimates, in matching column order.
-
-  - If `rvar_col` is specified, `prior` should be *the name of an `rvar`
-    column* that represents the prior-estimates.
+  - If `rvar_col` is specified for the posterior, `prior` should be *the
+    name* of an `rvar` column\_ that represents the prior-estimates.
 
 - **Supported Bayesian model (`stanreg`, `brmsfit`, etc.)**
 
-  - `prior` should be *a model an equivalent model with MCMC samples
-    from the priors **only***. See
+  - `prior` should be *an equivalent model* with MCMC samples from the
+    priors **only**. See
     [`unupdate()`](https://easystats.github.io/bayestestR/reference/unupdate.md).
 
   - If `prior` is set to `NULL`,
     [`unupdate()`](https://easystats.github.io/bayestestR/reference/unupdate.md)
     is called internally (not supported for `brmsfit_multiple` model).
 
-    - A special case is `brmsfit` model with fit with
-      `sample_prior = "yes"`: stored prior draws are used when they can
-      be matched to requested parameters. Note that Bayes factors are
-      *not* estimated for parameters with improper priors and the
-      overall intercept (see
+    - For a `brmsfit` model fit with `sample_prior = "yes"`, stored
+      prior draws are used when they can be matched to requested
+      parameters. Note that Bayes factors are *not* estimated for
+      parameters with improper priors and the overall intercept (see
       [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html)) -
       which they shouldn't be estimated for anyway. (Not supported for
       [`bayesfactor_restricted()`](https://easystats.github.io/bayestestR/reference/bayesfactor_restricted.md).)
@@ -279,8 +307,8 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 2.6e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.26 seconds.
+#> Chain 1: Gradient evaluation took 2.8e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.28 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -297,15 +325,15 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.126 seconds (Warm-up)
-#> Chain 1:                0.077 seconds (Sampling)
-#> Chain 1:                0.203 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.102 seconds (Warm-up)
+#> Chain 1:                0.063 seconds (Sampling)
+#> Chain 1:                0.165 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 1.5e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.15 seconds.
+#> Chain 2: Gradient evaluation took 1.4e-05 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.14 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -322,15 +350,15 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.142 seconds (Warm-up)
-#> Chain 2:                0.112 seconds (Sampling)
-#> Chain 2:                0.254 seconds (Total)
+#> Chain 2:  Elapsed Time: 0.113 seconds (Warm-up)
+#> Chain 2:                0.084 seconds (Sampling)
+#> Chain 2:                0.197 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 3).
 #> Chain 3: 
-#> Chain 3: Gradient evaluation took 1.6e-05 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.16 seconds.
+#> Chain 3: Gradient evaluation took 1.3e-05 seconds
+#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
 #> Chain 3: Adjust your expectations accordingly!
 #> Chain 3: 
 #> Chain 3: 
@@ -347,15 +375,15 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.137 seconds (Warm-up)
-#> Chain 3:                0.112 seconds (Sampling)
-#> Chain 3:                0.249 seconds (Total)
+#> Chain 3:  Elapsed Time: 0.109 seconds (Warm-up)
+#> Chain 3:                0.09 seconds (Sampling)
+#> Chain 3:                0.199 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 4).
 #> Chain 4: 
-#> Chain 4: Gradient evaluation took 1.4e-05 seconds
-#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.14 seconds.
+#> Chain 4: Gradient evaluation took 1.3e-05 seconds
+#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
 #> Chain 4: Adjust your expectations accordingly!
 #> Chain 4: 
 #> Chain 4: 
@@ -372,9 +400,9 @@ stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.129 seconds (Warm-up)
-#> Chain 4:                0.131 seconds (Sampling)
-#> Chain 4:                0.26 seconds (Total)
+#> Chain 4:  Elapsed Time: 0.102 seconds (Warm-up)
+#> Chain 4:                0.105 seconds (Sampling)
+#> Chain 4:                0.207 seconds (Total)
 #> Chain 4: 
 si(stan_model, verbose = FALSE)
 #> Support Interval
@@ -418,6 +446,11 @@ brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
 #> Compiling Stan program...
 #> Start sampling
 si(brms_model, verbose = FALSE)
-#> Error in data.frame(Parameter = colnames(posterior), CI = BF, CI_low = sis[,     1], CI_high = sis[, 2], stringsAsFactors = FALSE): arguments imply differing number of rows: 0, 1
+#> Support Interval
+#> 
+#> Parameter   |    BF = 1 SI | Effects |   Component
+#> --------------------------------------------------
+#> b_Intercept | [0.61, 2.44] |   fixed | conditional
+#> b_group1    | [0.72, 2.60] |   fixed | conditional
 # }
 ```

@@ -960,7 +960,8 @@ CRAN release: 2019-09-22
   estimation when factor have 3 levels or more. See Bayes factor
   vignette \## Changes to functions
 
-- Added support for `sim`, `sim.merMod` (from `arm::sim()`) and
+- Added support for `sim`, `sim.merMod` (from
+  [`arm::sim()`](https://rdrr.io/pkg/arm/man/sim.html)) and
   `MCMCglmm`-objects to many functions (like
   [`hdi()`](https://easystats.github.io/bayestestR/reference/hdi.md),
   [`ci()`](https://easystats.github.io/bayestestR/reference/ci.md),
