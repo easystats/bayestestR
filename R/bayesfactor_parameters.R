@@ -158,19 +158,20 @@
 #'
 #' @examplesIf require("logspline")
 #' library(bayestestR)
-#' prior <- distribution_normal(1000, mean = 0, sd = 1)
 #' posterior <- distribution_normal(1000, mean = .5, sd = .3)
-#' (BF_pars <- bayesfactor_parameters(posterior, prior, verbose = FALSE))
+#' (BF_pars <- bayesfactor_parameters(posterior, prior = "norm"))
 #'
 #' as.numeric(BF_pars)
 #'
-#' # known prior density instead of prior samples
-#' bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
+#' # If the prior density isn't known, we can supply prior samples instead:
+#' prior <- distribution_normal(1000, mean = 0, sd = 1)
+#' bayesfactor_parameters(posterior, prior = prior, verbose = FALSE)
 #'
 #' @examplesIf require("rstanarm") && require("emmeans") && require("logspline")
 #' \donttest{
 #' # rstanarm models
 #' # ---------------
+#' library(rstanarm)
 #' contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
 #' stan_model <- stan_lmer(
 #'   extra ~ group + (1 | ID),
@@ -178,40 +179,50 @@
 #'   prior = normal(0, 2, autoscale = FALSE),
 #'   refresh = 0
 #' )
-#' bayesfactor_parameters(stan_model, verbose = FALSE)
-#' bayesfactor_parameters(stan_model, null = rope_range(stan_model))
+#' # Since the prior is known exactly, we can also specify:
+#' prior_d <- function(x, ...) dnorm(x, 0, 2, ...)
+#' bayesfactor_parameters(stan_model, prior = prior_d, parameters = "group")
 #'
-#' # Since the prior is known exactly, we can also specify it directly:
-#' samps <- insight::get_parameters(stan_model)
-#' bayesfactor_parameters(
-#'   samps$group1,
-#'   prior = \(x, ...) dnorm(x, 0, 2, ...),
-#'   verbose = FALSE
+#' # Or we can samples from the prior (more computationally intensive)
+#' # which gives less accurate and less stable results:
+#' bayesfactor_parameters(stan_model, verbose = FALSE)
+#'
+#' # Test against a ROPE (Region of Practical Equivalence):
+#' bayesfactor_parameters(stan_model,
+#'   prior = prior_d,
+#'   parameters = "group",
+#'   null = rope_range(stan_model)
 #' )
+#'
 #'
 #' # emmGrid objects
 #' # ---------------
-#' group_diff <- pairs(emmeans(stan_model, ~group, data = sleep))
-#' bayesfactor_parameters(group_diff, prior = stan_model, verbose = FALSE)
-#'
-#' # Or
-#' # group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
-#' # bayesfactor_parameters(group_diff, prior = group_diff_prior, verbose = FALSE)
+#' library(emmeans)
+#' # (Do not support known priors)
+#' group_diff <- pairs(emmeans(stan_model, ~group))
+#' group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
+#' bayesfactor_parameters(group_diff, prior = group_diff_prior, verbose = FALSE)
 #' }
 #' @examplesIf require("brms") && require("logspline")
 #' # brms models
 #' # -----------
 #' \dontrun{
+#' library(brms)
 #' contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
 #' my_custom_priors <-
 #'   set_prior("student_t(3, 0, 1)", class = "b") +
 #'   set_prior("student_t(3, 0, 1)", class = "sd", group = "ID")
 #'
-#' brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
+#' brms_model <- suppressWarnings(brm(
+#'   extra ~ group + (1 | ID),
 #'   data = sleep,
 #'   prior = my_custom_priors,
+#'   sample_prior = "yes", # sample *also* from the prior
 #'   refresh = 0
 #' ))
+#'
+#' # The model sampled from the prior, which is available
+#' # for the computation of the Bayes factor:
 #' bayesfactor_parameters(brms_model, verbose = FALSE)
 #' }
 #'
@@ -312,15 +323,12 @@ bayesfactor_rope <- function(
   )
 }
 
-#' @rdname bayesfactor_parameters
 #' @export
 bf_parameters <- bayesfactor_parameters
 
-#' @rdname bayesfactor_parameters
 #' @export
 bf_pointnull <- bayesfactor_pointnull
 
-#' @rdname bayesfactor_parameters
 #' @export
 bf_rope <- bayesfactor_rope
 
@@ -686,7 +694,8 @@ bayesfactor_parameters.inla <- function(
     posterior,
     prior,
     iterations = iterations,
-    verbose = verbose
+    verbose = verbose,
+    allow_known_prior = TRUE
   )
 
   bayesfactor_parameters.data.frame(

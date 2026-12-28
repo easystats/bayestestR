@@ -221,41 +221,65 @@ any transformations -- \code{"log"}, \code{"response"}, etc. -- or any \code{reg
 }
 
 \examples{
-\dontshow{if (require("logspline") && require("rstanarm") && require("brms") && require("emmeans")) withAutoprint(\{ # examplesIf}
+\dontshow{if (require("logspline")) withAutoprint(\{ # examplesIf}
 library(bayestestR)
+posterior <- distribution_normal(1000, mean = .5, sd = .3)
+si(posterior, prior = "norm", verbose = FALSE)
 
+# If the prior density isn't known, we can supply prior samples instead:
 prior <- distribution_normal(1000, mean = 0, sd = 1)
-posterior <- distribution_normal(1000, mean = 0.5, sd = 0.3)
-
-si(posterior, prior, verbose = FALSE)
+si(posterior, prior = prior, verbose = FALSE)
+\dontshow{\}) # examplesIf}
+\dontshow{if (require("rstanarm") && require("emmeans") && require("logspline")) withAutoprint(\{ # examplesIf}
 \donttest{
 # rstanarm models
 # ---------------
 library(rstanarm)
-contrasts(sleep$group) <- contr.equalprior_pairs # see vignette
-stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
+contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
+stan_model <- stan_lmer(
+  extra ~ group + (1 | ID),
+  data = sleep,
+  prior = normal(0, 2, autoscale = FALSE),
+  refresh = 0
+)
+# Since the prior is known exactly, we can also specify:
+prior_d <- function(x, ...) dnorm(x, 0, 2, ...)
+si(stan_model, prior = prior_d, parameters = "group", verbose = FALSE)
+
+# Or we can samples from the prior (more computationally intensive)
+# which gives less accurate and less stable results:
 si(stan_model, verbose = FALSE)
-si(stan_model, BF = 3, verbose = FALSE)
+
 
 # emmGrid objects
 # ---------------
 library(emmeans)
+# (Do not support known priors)
 group_diff <- pairs(emmeans(stan_model, ~group))
-si(group_diff, prior = stan_model, verbose = FALSE)
-
+group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
+si(group_diff, prior = group_diff_prior, verbose = FALSE)
+}
+\dontshow{\}) # examplesIf}
+\dontshow{if (require("brms") && require("logspline")) withAutoprint(\{ # examplesIf}
 # brms models
 # -----------
+\dontrun{
 library(brms)
 contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
 my_custom_priors <-
   set_prior("student_t(3, 0, 1)", class = "b") +
   set_prior("student_t(3, 0, 1)", class = "sd", group = "ID")
 
-brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
+brms_model <- suppressWarnings(brm(
+  extra ~ group + (1 | ID),
   data = sleep,
   prior = my_custom_priors,
+  sample_prior = "yes", # sample *also* from the prior
   refresh = 0
 ))
+
+# The model sampled from the prior, which is available
+# for the computation of the Bayes factor:
 si(brms_model, verbose = FALSE)
 }
 \dontshow{\}) # examplesIf}

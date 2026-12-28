@@ -639,6 +639,22 @@ In other words, it is sufficient to compare the density of the null under the pr
 This can be done using the `bayesfactor_parameters()` - let's use it to test the null hypothesis that the difference in IQ between the two groups is exactly 0:
 
 ```{R}
+# We know the prior:
+prior_d_mom_hsyes <- function(x, log = FALSE) {
+  dnorm(x, mean = 0, sd = 5, log = log)
+}
+
+bayesfactor_parameters(
+  mod_H2,
+  prior = prior_d_mom_hsyes,
+  parameter = "mom_hsyes",
+  null = 0
+)
+```
+
+(If we didn't know the prior, the function would attempt to estiamte it from the prior samples via `unupdate()`, but this produces less acurate and unstable results:)
+
+```{R}
 (sddr <- bayesfactor_parameters(mod_H2, null = 0))
 ```
 
@@ -679,7 +695,12 @@ with the logic of the order-restricted Bayes factor!
 This too can be done with `bayesfactor_parameters()`, by specifying a null-region instead of a point null:
 
 ```{R}
-(sddr_region <- bayesfactor_parameters(mod_H2, null = c(-5, 5)))
+(sddr_region <- bayesfactor_parameters(
+  mod_H2,
+  prior = prior_d_mom_hsyes,
+  parameters = "mom_hsyes",
+  null = c(-5, 5)
+))
 
 plot(sddr_region)
 ```
@@ -697,7 +718,13 @@ For example, if we have a prior hypothesis that *the difference in IQ between th
 the alternative will be restricted to the region to the right of the null (point or interval):
 
 ```{R}
-(sddr_directional <- bayesfactor_parameters(mod_H2, null = c(-5, 5), direction = "right"))
+(sddr_directional <- bayesfactor_parameters(
+  mod_H2,
+  prior = prior_d_mom_hsyes,
+  parameters = "mom_hsyes",
+  null = c(-5, 5),
+  direction = "right"
+))
 
 plot(sddr_directional)
 ```
@@ -719,9 +746,13 @@ We can do this by once again comparing the prior and posterior distributions and
 In `bayestestR`, this can be achieved with the `si()` function:
 
 ```{r}
-my_first_si <- si(mod_H2, BF = 1, verbose = FALSE)
-
-print(my_first_si)
+(my_first_si <- si(
+  mod_H2,
+  prior = prior_d_mom_hsyes,
+  parameters = "mom_hsyes",
+  BF = 1,
+  verbose = FALSE
+))
 ```
 
 The argument `BF = 1` indicates that
@@ -843,8 +874,6 @@ Let's use `{marginaleffects}` to obtain estimates from these Bayesian (prior) mo
 (after we already showed how do do so with `{emmeans}` above).
 
 
-
-
 ```{r}
 mod_odor.treatment_prior <- unupdate(mod_odor.treatment)
 mod_odor.sum_prior <- unupdate(mod_odor.sum)
@@ -887,6 +916,7 @@ this time the `lemon - control` difference is much narrower than the other two d
 ```{r}
 avg_comparisons(mod_odor.sum_prior, variables = list("condition" = "pairwise"))
 ```
+
 But the `contr.equalprior()` coding gives us the same prior distribution for all differences between the groups:
 
 ```{r}

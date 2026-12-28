@@ -171,7 +171,6 @@ bayesfactor_restricted.stanreg <- function(
   )
 }
 
-#' @rdname bayesfactor_restricted
 #' @export
 bayesfactor_restricted.brmsfit <- bayesfactor_restricted.stanreg
 
@@ -204,7 +203,6 @@ bayesfactor_restricted.inla <- function(
   )
 }
 
-#' @rdname bayesfactor_restricted
 #' @export
 bayesfactor_restricted.blavaan <- function(
   posterior,
@@ -224,7 +222,6 @@ bayesfactor_restricted.blavaan <- function(
 }
 
 
-#' @rdname bayesfactor_restricted
 #' @export
 bayesfactor_restricted.emmGrid <- function(
   posterior,
@@ -242,7 +239,6 @@ bayesfactor_restricted.emmGrid <- function(
   )
 }
 
-#' @rdname bayesfactor_restricted
 #' @export
 bayesfactor_restricted.matrix <- function(
   posterior,
