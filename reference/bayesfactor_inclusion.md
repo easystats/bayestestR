@@ -1,11 +1,9 @@
-Inclusion Bayes Factors for testing predictors across Bayesian models\
-\
-The `bf_*` function is an alias of the main function.\
-\
-**For more info, see [the Bayes factors vignette](https://easystats.github.io/bayestestR/articles/bayes_factors.html).**
-========================================================================================================================
+# Inclusion Bayes Factors for testing predictors across Bayesian models
 
-Inclusion Bayes Factors for testing predictors across Bayesian models\
+This method computes Bayes factors for the inclusion / exclusion of a
+*term* across different models (whose marginal likelihoods have been
+found with
+[`bayesfactor_models()`](https://easystats.github.io/bayestestR/reference/bayesfactor_models.md)).\
 \
 The `bf_*` function is an alias of the main function.\
 \
