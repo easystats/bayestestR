@@ -9,7 +9,7 @@
 \usage{
 bayesfactor_models(..., denominator = 1, verbose = TRUE)
 
-bf_models(..., denominator = 1, verbose = TRUE)
+bf_models(...)
 
 \method{bayesfactor_models}{default}(..., denominator = 1, verbose = TRUE)
 

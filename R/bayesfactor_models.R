@@ -179,7 +179,11 @@ bayesfactor_models <- function(..., denominator = 1, verbose = TRUE) {
 
 #' @rdname bayesfactor_models
 #' @export
-bf_models <- bayesfactor_models
+bf_models <- function(...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::bayesfactor_models)
+  eval.parent(cl)
+}
 
 
 #' @export

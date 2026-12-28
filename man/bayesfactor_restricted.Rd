@@ -4,16 +4,12 @@
 \alias{bayesfactor_restricted}
 \alias{bf_restricted}
 \alias{bayesfactor_restricted.stanreg}
-\alias{bayesfactor_restricted.brmsfit}
-\alias{bayesfactor_restricted.blavaan}
-\alias{bayesfactor_restricted.emmGrid}
-\alias{bayesfactor_restricted.matrix}
 \alias{bayesfactor_restricted.data.frame}
 \title{Bayes Factors (BF) for Order Restricted Models}
 \usage{
 bayesfactor_restricted(posterior, ...)
 
-bf_restricted(posterior, ...)
+bf_restricted(...)
 
 \method{bayesfactor_restricted}{stanreg}(
   posterior,
@@ -22,40 +18,6 @@ bf_restricted(posterior, ...)
   verbose = TRUE,
   effects = "fixed",
   component = "conditional",
-  ...
-)
-
-\method{bayesfactor_restricted}{brmsfit}(
-  posterior,
-  hypothesis,
-  prior = NULL,
-  verbose = TRUE,
-  effects = "fixed",
-  component = "conditional",
-  ...
-)
-
-\method{bayesfactor_restricted}{blavaan}(
-  posterior,
-  hypothesis,
-  prior = NULL,
-  verbose = TRUE,
-  ...
-)
-
-\method{bayesfactor_restricted}{emmGrid}(
-  posterior,
-  hypothesis,
-  prior = NULL,
-  verbose = TRUE,
-  ...
-)
-
-\method{bayesfactor_restricted}{matrix}(
-  posterior,
-  hypothesis,
-  prior = NULL,
-  verbose = TRUE,
   ...
 )
 

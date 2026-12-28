@@ -11,7 +11,7 @@ The \verb{bf_*} function is an alias of the main function.
 \usage{
 bayesfactor_inclusion(models, match_models = FALSE, prior_odds = NULL, ...)
 
-bf_inclusion(models, match_models = FALSE, prior_odds = NULL, ...)
+bf_inclusion(...)
 }
 \arguments{
 \item{models}{An object of class \code{\link[=bayesfactor_models]{bayesfactor_models()}} or \code{BFBayesFactor}.}
