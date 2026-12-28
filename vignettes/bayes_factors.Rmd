@@ -652,7 +652,7 @@ bayesfactor_parameters(
 )
 ```
 
-(If we didn't know the prior, the function would attempt to estiamte it from the prior samples via `unupdate()`, but this produces less acurate and unstable results:)
+(If we didn't know the prior, the function would attempt to estimate it from the prior samples via `unupdate()`, but this produces less accurate and unstable results:)
 
 ```{R}
 (sddr <- bayesfactor_parameters(mod_H2, null = 0))
