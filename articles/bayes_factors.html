@@ -735,6 +735,28 @@ observing the data.</p>
 let’s use it to test the null hypothesis that the difference in IQ
 between the two groups is exactly 0:</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># We know the prior:</span></span>
+<span><span class="va">prior_d_mom_hsyes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">log</span> <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span>, mean <span class="op">=</span> <span class="fl">0</span>, sd <span class="op">=</span> <span class="fl">5</span>, log <span class="op">=</span> <span class="va">log</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/bayesfactor_parameters.html">bayesfactor_parameters</a></span><span class="op">(</span></span>
+<span>  <span class="va">mod_H2</span>,</span>
+<span>  prior <span class="op">=</span> <span class="va">prior_d_mom_hsyes</span>,</span>
+<span>  parameter <span class="op">=</span> <span class="st">"mom_hsyes"</span>,</span>
+<span>  null <span class="op">=</span> <span class="fl">0</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code>&gt; Bayes Factor (Savage-Dickey density ratio)
+&gt; 
+&gt; Parameter |       BF
+&gt; --------------------
+&gt; mom_hsyes | 5.93e+03
+&gt; 
+&gt; * Evidence Against The Null: 0</code></pre>
+<p>(If we didn’t know the prior, the function would attempt to estimate
+it from the prior samples via <code><a href="../reference/unupdate.html">unupdate()</a></code>, but this produces
+less accurate and unstable results:)</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="op">(</span><span class="va">sddr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesfactor_parameters.html">bayesfactor_parameters</a></span><span class="op">(</span><span class="va">mod_H2</span>, null <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Bayes Factor (Savage-Dickey density ratio)
 &gt; 
@@ -748,9 +770,9 @@ between the two groups is exactly 0:</p>
 <code>mom_hsyes</code> parameter, we can see that the null has become
 substantially less credible after observing the data - and therefore the
 alternative has become <em>more</em> credible.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sddr</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-24-1.png" class="r-plt" alt="" width="100%"></p>
 <p>We can see that the center of the posterior distribution has shifted
 away from 0 (to around 10), and the density at 0 has become much smaller
 in the posterior distribution compared to the prior distribution
@@ -760,7 +782,7 @@ that with other values overall.</p>
 <code>mom_hsyes</code> parameter with the Bayes factor comparing
 <code>mod_H2</code> (the alternative) and <code>mod_H0</code> (the
 null):</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">bfs</span>, subset <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, show_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Bayes Factors for Model Comparison
 &gt; 
@@ -789,19 +811,23 @@ this, we combine the logic of the Savage-Dickey density ratio with the
 logic of the order-restricted Bayes factor!</p>
 <p>This too can be done with <code><a href="../reference/bayesfactor_parameters.html">bayesfactor_parameters()</a></code>, by
 specifying a null-region instead of a point null:</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="op">(</span><span class="va">sddr_region</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesfactor_parameters.html">bayesfactor_parameters</a></span><span class="op">(</span><span class="va">mod_H2</span>, null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="op">(</span><span class="va">sddr_region</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesfactor_parameters.html">bayesfactor_parameters</a></span><span class="op">(</span></span>
+<span>  <span class="va">mod_H2</span>,</span>
+<span>  prior <span class="op">=</span> <span class="va">prior_d_mom_hsyes</span>,</span>
+<span>  parameters <span class="op">=</span> <span class="st">"mom_hsyes"</span>,</span>
+<span>  null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Bayes Factor (Null-Interval)
 &gt; 
-&gt; Parameter   |       BF
-&gt; ----------------------
-&gt; (Intercept) | 5.67e+57
-&gt; mom_hsyes   |   153.01
+&gt; Parameter |     BF
+&gt; ------------------
+&gt; mom_hsyes | 153.11
 &gt; 
 &gt; * Evidence Against The Null: [-5.000, 5.000]</code></pre>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sddr_region</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-25-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-26-1.png" class="r-plt" alt="" width="100%"></p>
 <p>We can see that the null-region has become much less credible by a
 factor of &gt;100 after observing the data - suggesting that data is
 more compatible with non-null values than with null values, and
@@ -822,20 +848,25 @@ distributions <span class="citation">(Morey &amp; Wagenmakers,
 difference in IQ between the two groups is positive</em>, the
 alternative will be restricted to the region to the right of the null
 (point or interval):</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="op">(</span><span class="va">sddr_directional</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesfactor_parameters.html">bayesfactor_parameters</a></span><span class="op">(</span><span class="va">mod_H2</span>, null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span>, direction <span class="op">=</span> <span class="st">"right"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="op">(</span><span class="va">sddr_directional</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesfactor_parameters.html">bayesfactor_parameters</a></span><span class="op">(</span></span>
+<span>  <span class="va">mod_H2</span>,</span>
+<span>  prior <span class="op">=</span> <span class="va">prior_d_mom_hsyes</span>,</span>
+<span>  parameters <span class="op">=</span> <span class="st">"mom_hsyes"</span>,</span>
+<span>  null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"right"</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Bayes Factor (Null-Interval)
 &gt; 
-&gt; Parameter   |       BF
-&gt; ----------------------
-&gt; (Intercept) | 5.93e+57
-&gt; mom_hsyes   |   299.53
+&gt; Parameter |     BF
+&gt; ------------------
+&gt; mom_hsyes | 306.22
 &gt; 
 &gt; * Evidence Against The Null: [-5.000, 5.000]
 &gt; *                 Direction: Right-Sided test</code></pre>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sddr_directional</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-26-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-27-1.png" class="r-plt" alt="" width="100%"></p>
 <p>As we can see, given that we have an <em>a priori</em> assumption
 about the direction of the difference, the evidence against the null is
 even stronger. Again, given this order restriction on the alternative
@@ -863,16 +894,19 @@ posterior distributions and checking where the posterior densities are
 higher than the prior densities.</p>
 <p>In <code>bayestestR</code>, this can be achieved with the
 <code><a href="../reference/si.html">si()</a></code> function:</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_first_si</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/si.html">si</a></span><span class="op">(</span><span class="va">mod_H2</span>, BF <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">my_first_si</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="op">(</span><span class="va">my_first_si</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/si.html">si</a></span><span class="op">(</span></span>
+<span>  <span class="va">mod_H2</span>,</span>
+<span>  prior <span class="op">=</span> <span class="va">prior_d_mom_hsyes</span>,</span>
+<span>  parameters <span class="op">=</span> <span class="st">"mom_hsyes"</span>,</span>
+<span>  BF <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Support Interval
 &gt; 
-&gt; Parameter   |      BF = 1 SI | Effects |   Component
-&gt; ----------------------------------------------------
-&gt; (Intercept) | [74.38, 83.93] |   fixed | conditional
-&gt; mom_hsyes   | [ 5.95, 17.86] |   fixed | conditional</code></pre>
+&gt; Parameter |     BF = 1 SI | Effects |   Component
+&gt; -------------------------------------------------
+&gt; mom_hsyes | [5.98, 17.62] |   fixed | conditional</code></pre>
 <p>The argument <code>BF = 1</code> indicates that we want the interval
 to contain values that have gained support by a factor of at least 1
 (that is, <em>any</em> support at all).</p>
@@ -880,7 +914,7 @@ to contain values that have gained support by a factor of at least 1
 values that have high credibility in the posterior distribution,
 regardless of how much their credibility has changed from the prior
 distribution:</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hdi.html">hdi</a></span><span class="op">(</span><span class="va">mod_H2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Highest Density Interval
 &gt; 
@@ -891,9 +925,9 @@ distribution:</p>
 <p>Visually, we can see that the credibility of all the values within
 this interval has increased (and likewise the credibility of all the
 values outside this interval has decreased):</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">my_first_si</span><span class="op">)</span></span></code></pre></div>
-<p><img src="bayes_factors_files/figure-html/unnamed-chunk-29-1.png" class="r-plt" alt="Plot of the prior and posterior densities of the group difference with the BF = 1 support interval shaded in blue. The interval excludes 0." width="100%"></p>
+<p><img src="bayes_factors_files/figure-html/unnamed-chunk-30-1.png" class="r-plt" alt="Plot of the prior and posterior densities of the group difference with the BF = 1 support interval shaded in blue. The interval excludes 0." width="100%"></p>
 <p>We can also see the this support interval excludes the point null (0)
 - whose credibility we’ve already seen has decreased by the observed
 data. This emphasizes the relationship between the support interval and
@@ -942,7 +976,7 @@ different implied priors regarding the possible <em>ordering</em> and
 <em>differences</em> between the factor’s levels.</p>
 <p>Let us fit 3 models with different contrast codings for a factor with
 3 levels:</p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mc-stan.org/rstanarm/" class="external-link">rstanarm</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://easystats.github.io/bayestestR/">bayestestR</a></span><span class="op">)</span></span>
 <span></span>
@@ -1000,7 +1034,7 @@ different implied priors regarding the possible <em>ordering</em> and
 <p>Let’s use <a href="https://marginaleffects.com/" class="external-link">marginaleffects</a> to obtain estimates from
 these Bayesian (prior) models (after we already showed how do do so with
 <a href="https://rvlenth.github.io/emmeans/" class="external-link">emmeans</a> above).</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_odor.treatment_prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/unupdate.html">unupdate</a></span><span class="op">(</span><span class="va">mod_odor.treatment</span><span class="op">)</span></span>
 <span><span class="va">mod_odor.sum_prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/unupdate.html">unupdate</a></span><span class="op">(</span><span class="va">mod_odor.sum</span><span class="op">)</span></span>
 <span><span class="va">mod_odor.equalprior_prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/unupdate.html">unupdate</a></span><span class="op">(</span><span class="va">mod_odor.equalprior</span><span class="op">)</span></span>
@@ -1011,33 +1045,33 @@ these Bayesian (prior) models (after we already showed how do do so with
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;  condition Estimate 2.5 % 97.5 %
-&gt;    control     30.1 -2.95   63.2
-&gt;    lemon       30.2 -2.98   63.3
-&gt;    sulfur      30.0 -3.11   63.3
+&gt;    control     30.1 -3.10   63.3
+&gt;    lemon       30.1 -3.21   63.4
+&gt;    sulfur      30.1 -3.18   63.6
 &gt; 
 &gt; Type: response</code></pre>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="op">(</span><span class="va">pr_sum_prior</span> <span class="op">&lt;-</span> <span class="fu">avg_predictions</span><span class="op">(</span></span>
 <span>  <span class="va">mod_odor.sum_prior</span>,</span>
 <span>  variables <span class="op">=</span> <span class="st">"condition"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;  condition Estimate 2.5 % 97.5 %
-&gt;    control     30.1 -3.67   64.1
-&gt;    lemon       30.2 -3.82   64.1
-&gt;    sulfur      30.1 -3.72   64.3
+&gt;    control     30.4 -3.49   63.3
+&gt;    lemon       30.4 -3.22   63.2
+&gt;    sulfur      30.5 -3.62   63.6
 &gt; 
 &gt; Type: response</code></pre>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="op">(</span><span class="va">pr_equalprior_prior</span> <span class="op">&lt;-</span> <span class="fu">avg_predictions</span><span class="op">(</span></span>
 <span>  <span class="va">mod_odor.equalprior_prior</span>,</span>
 <span>  variables <span class="op">=</span> <span class="st">"condition"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;  condition Estimate 2.5 % 97.5 %
-&gt;    control     30.2 -3.31   63.8
-&gt;    lemon       30.3 -3.39   63.7
-&gt;    sulfur      30.3 -3.21   63.9
+&gt;    control     30.2 -3.38   63.6
+&gt;    lemon       30.2 -3.44   63.6
+&gt;    sulfur      30.2 -3.54   63.7
 &gt; 
 &gt; Type: response</code></pre>
 <p>We can see that for all 3 models, the means of all three groups have
@@ -1045,16 +1079,16 @@ about the same prior distribution: <span class="math inline">Md=60</span>, <span
 +63]</span>.</p>
 <p>We might expect the same for the differences between the groups, but
 this is not the case:</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">avg_comparisons</span><span class="op">(</span></span>
 <span>  <span class="va">mod_odor.treatment_prior</span>,</span>
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"condition"</span> <span class="op">=</span> <span class="st">"pairwise"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;          Contrast Estimate 2.5 % 97.5 %
-&gt;  lemon - control    0.0235 -3.91   3.93
-&gt;  sulfur - control  -0.0153 -3.95   3.90
-&gt;  sulfur - lemon    -0.0215 -5.59   5.56
+&gt;  lemon - control  -0.00988 -3.98   3.88
+&gt;  sulfur - control -0.00188 -3.88   3.90
+&gt;  sulfur - lemon    0.01438 -5.51   5.61
 &gt; 
 &gt; Term: condition
 &gt; Type: response</code></pre>
@@ -1066,34 +1100,34 @@ much wider compared to the comparisons involving the
 priors for the differences between the groups, this time the
 <code>lemon - control</code> difference is much narrower than the other
 two differences involving the <code>sulfer</code> condition:</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">avg_comparisons</span><span class="op">(</span><span class="va">mod_odor.sum_prior</span>, variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"condition"</span> <span class="op">=</span> <span class="st">"pairwise"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;          Contrast Estimate 2.5 % 97.5 %
-&gt;  lemon - control   0.00891 -5.58   5.63
-&gt;  sulfur - control  0.00897 -8.85   8.75
-&gt;  sulfur - lemon   -0.01434 -8.89   8.83
+&gt;  lemon - control   0.00585 -5.57   5.56
+&gt;  sulfur - control  0.02792 -8.77   8.86
+&gt;  sulfur - lemon    0.01175 -8.74   8.78
 &gt; 
 &gt; Term: condition
 &gt; Type: response</code></pre>
 <p>But the <code><a href="../reference/contr.equalprior.html">contr.equalprior()</a></code> coding gives us the same
 prior distribution for all differences between the groups:</p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">avg_comparisons</span><span class="op">(</span></span>
 <span>  <span class="va">mod_odor.equalprior_prior</span>,</span>
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"condition"</span> <span class="op">=</span> <span class="st">"pairwise"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;          Contrast Estimate 2.5 % 97.5 %
-&gt;  lemon - control   0.00523 -5.54   5.56
-&gt;  sulfur - control  0.00171 -5.56   5.54
-&gt;  sulfur - lemon   -0.00831 -5.57   5.57
+&gt;  lemon - control   0.02520 -5.49   5.53
+&gt;  sulfur - control  0.00671 -5.53   5.54
+&gt;  sulfur - lemon   -0.01624 -5.51   5.51
 &gt; 
 &gt; Term: condition
 &gt; Type: response</code></pre>
 <p>Likewise, the implied priors for the ordering of the groups are
 different across the three models:</p>
-<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pr_treatment</span> <span class="op">&lt;-</span> <span class="fu">avg_predictions</span><span class="op">(</span><span class="va">mod_odor.treatment</span>, variables <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/bayesfactor_restricted.html">bayesfactor_restricted</a></span><span class="op">(</span></span>
@@ -1104,10 +1138,10 @@ different across the three models:</p>
 <pre><code>&gt; Bayes Factor (Order-Restriction)
 &gt; 
 &gt; Hypothesis        P(Prior) P(Posterior)   BF
-&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.25         0.77 3.12
+&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.25         0.77 3.05
 &gt; 
 &gt; * Bayes factors for the restricted model vs. the un-restricted model.</code></pre>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pr_sum</span> <span class="op">&lt;-</span> <span class="fu">avg_predictions</span><span class="op">(</span><span class="va">mod_odor.sum</span>, variables <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/bayesfactor_restricted.html">bayesfactor_restricted</a></span><span class="op">(</span></span>
@@ -1118,10 +1152,10 @@ different across the three models:</p>
 <pre><code>&gt; Bayes Factor (Order-Restriction)
 &gt; 
 &gt; Hypothesis        P(Prior) P(Posterior)   BF
-&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.20         0.73 3.70
+&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.20         0.74 3.68
 &gt; 
 &gt; * Bayes factors for the restricted model vs. the un-restricted model.</code></pre>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pr_equalprior</span> <span class="op">&lt;-</span> <span class="fu">avg_predictions</span><span class="op">(</span><span class="va">mod_odor.equalprior</span>, variables <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/bayesfactor_restricted.html">bayesfactor_restricted</a></span><span class="op">(</span></span>
@@ -1132,7 +1166,7 @@ different across the three models:</p>
 <pre><code>&gt; Bayes Factor (Order-Restriction)
 &gt; 
 &gt; Hypothesis        P(Prior) P(Posterior)   BF
-&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.17         0.71 4.26
+&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.17         0.71 4.24
 &gt; 
 &gt; * Bayes factors for the restricted model vs. the un-restricted model.</code></pre>
 <p>We can see that while all models have the very similar posterior

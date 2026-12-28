@@ -54,32 +54,11 @@ bayesfactor_rope(
   verbose = TRUE
 )
 
-bf_parameters(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = 0,
-  ...,
-  verbose = TRUE
-)
+bf_parameters(...)
 
-bf_pointnull(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = 0,
-  ...,
-  verbose = TRUE
-)
+bf_pointnull(...)
 
-bf_rope(
-  posterior,
-  prior = NULL,
-  direction = "two-sided",
-  null = rope_range(posterior, verbose = FALSE),
-  ...,
-  verbose = TRUE
-)
+bf_rope(...)
 
 # S3 method for class 'data.frame'
 bayesfactor_parameters(
@@ -496,9 +475,8 @@ Mattan S. Ben-Shachar
 
 ``` r
 library(bayestestR)
-prior <- distribution_normal(1000, mean = 0, sd = 1)
 posterior <- distribution_normal(1000, mean = .5, sd = .3)
-(BF_pars <- bayesfactor_parameters(posterior, prior, verbose = FALSE))
+(BF_pars <- bayesfactor_parameters(posterior, prior = "norm"))
 #> Bayes Factor (Savage-Dickey density ratio)
 #> 
 #> BF  
@@ -509,10 +487,11 @@ posterior <- distribution_normal(1000, mean = .5, sd = .3)
 #> 
 
 as.numeric(BF_pars)
-#> [1] 1.212843
+#> [1] 1.209764
 
-# known prior density instead of prior samples
-bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
+# If the prior density isn't known, we can supply prior samples instead:
+prior <- distribution_normal(1000, mean = 0, sd = 1)
+bayesfactor_parameters(posterior, prior = prior, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio)
 #> 
 #> BF  
@@ -524,6 +503,7 @@ bayesfactor_parameters(posterior, prior = "norm", verbose = FALSE)
 # \donttest{
 # rstanarm models
 # ---------------
+library(rstanarm)
 contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
 stan_model <- stan_lmer(
   extra ~ group + (1 | ID),
@@ -531,6 +511,20 @@ stan_model <- stan_lmer(
   prior = normal(0, 2, autoscale = FALSE),
   refresh = 0
 )
+# Since the prior is known exactly, we can also specify:
+prior_d <- function(x, ...) dnorm(x, 0, 2, ...)
+bayesfactor_parameters(stan_model, prior = prior_d, parameters = "group")
+#> Bayes Factor (Savage-Dickey density ratio) 
+#> 
+#> Parameter |   BF
+#> ----------------
+#> group1    | 9.57
+#> 
+#> * Evidence Against The Null: 0
+#> 
+
+# Or we can samples from the prior (more computationally intensive)
+# which gives less accurate and less stable results:
 bayesfactor_parameters(stan_model, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio) 
 #> 
@@ -541,73 +535,67 @@ bayesfactor_parameters(stan_model, verbose = FALSE)
 #> 
 #> * Evidence Against The Null: 0
 #> 
-bayesfactor_parameters(stan_model, null = rope_range(stan_model))
-#> Sampling priors, please wait...
+
+# Test against a ROPE (Region of Practical Equivalence):
+bayesfactor_parameters(stan_model,
+  prior = prior_d,
+  parameters = "group",
+  null = rope_range(stan_model)
+)
 #> Bayes Factor (Null-Interval) 
 #> 
-#> Parameter   |   BF
-#> ------------------
-#> (Intercept) | 3.13
-#> group1      | 9.91
+#> Parameter |   BF
+#> ----------------
+#> group1    | 9.64
 #> 
 #> * Evidence Against The Null: [-0.202, 0.202]
 #> 
 
-# Since the prior is known exactly, we can also specify it directly:
-samps <- insight::get_parameters(stan_model)
-bayesfactor_parameters(
-  samps$group1,
-  prior = \(x, ...) dnorm(x, 0, 2, ...),
-  verbose = FALSE
-)
-#> Bayes Factor (Savage-Dickey density ratio)
-#> 
-#> BF  
-#> ----
-#> 9.57
-#> 
-#> * Evidence Against The Null: 0
-#> 
 
 # emmGrid objects
 # ---------------
-group_diff <- pairs(emmeans(stan_model, ~group, data = sleep))
-bayesfactor_parameters(group_diff, prior = stan_model, verbose = FALSE)
+library(emmeans)
+# (Do not support known priors)
+group_diff <- pairs(emmeans(stan_model, ~group))
+group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
+#> Sampling priors, please wait...
+bayesfactor_parameters(group_diff, prior = group_diff_prior, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio)
 #> 
 #> contrast        |   BF
 #> ----------------------
-#> group1 - group2 | 9.07
+#> group1 - group2 | 9.02
 #> 
 #> * Evidence Against The Null: 0
 #> 
-
-# Or
-# group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
-# bayesfactor_parameters(group_diff, prior = group_diff_prior, verbose = FALSE)
 # }
 # brms models
 # -----------
 # \dontrun{
+library(brms)
 contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
 my_custom_priors <-
   set_prior("student_t(3, 0, 1)", class = "b") +
   set_prior("student_t(3, 0, 1)", class = "sd", group = "ID")
 
-brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
+brms_model <- suppressWarnings(brm(
+  extra ~ group + (1 | ID),
   data = sleep,
   prior = my_custom_priors,
+  sample_prior = "yes", # sample *also* from the prior
   refresh = 0
 ))
 #> Compiling Stan program...
 #> Start sampling
+
+# The model sampled from the prior, which is available
+# for the computation of the Bayes factor:
 bayesfactor_parameters(brms_model, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio) 
 #> 
-#> Parameter   |    BF
-#> -------------------
-#> (Intercept) |  7.54
-#> group1      | 11.13
+#> Parameter |   BF
+#> ----------------
+#> group1    | 9.44
 #> 
 #> * Evidence Against The Null: 0
 #> 

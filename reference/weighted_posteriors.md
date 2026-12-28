@@ -206,7 +206,7 @@ if (require("BayesFactor")) {
 #> 
 #> Parameter | Median |        95% CI
 #> ----------------------------------
-#> Posterior |  -0.09 | [-1.37, 0.08]
+#> Posterior |  -0.08 | [-1.39, 0.09]
 
 
 ## weighted prediction distributions via data.frames

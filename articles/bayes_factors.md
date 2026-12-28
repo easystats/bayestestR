@@ -691,6 +691,32 @@ let’s use it to test the null hypothesis that the difference in IQ
 between the two groups is exactly 0:
 
 \
+`# We know the prior:`\
+`prior_d_mom_hsyes`` ``<-`` ``function``(``x``, ``log`` ``=`` ``FALSE``)`` ``{`\
+`  `[`dnorm`](https://rdrr.io/r/stats/Normal.html)`(``x``, mean ``=`` ``0``, sd ``=`` ``5``, log ``=`` ``log``)`\
+`}`\
+\
+[`bayesfactor_parameters`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)`(`\
+`  ``mod_H2``,`\
+`  prior ``=`` ``prior_d_mom_hsyes``,`\
+`  parameter ``=`` ``"mom_hsyes"``,`\
+`  null ``=`` ``0`\
+`)`
+
+    > Bayes Factor (Savage-Dickey density ratio)
+    > 
+    > Parameter |       BF
+    > --------------------
+    > mom_hsyes | 5.93e+03
+    > 
+    > * Evidence Against The Null: 0
+
+(If we didn’t know the prior, the function would attempt to estimate it
+from the prior samples via
+[`unupdate()`](https://easystats.github.io/bayestestR/reference/unupdate.md),
+but this produces less accurate and unstable results:)
+
+\
 `(``sddr`` ``<-`` `[`bayesfactor_parameters`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)`(``mod_H2``, null ``=`` ``0``)``)`
 
     > Bayes Factor (Savage-Dickey density ratio)
@@ -710,7 +736,7 @@ become *more* credible.
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``sddr``)`
 
-![](bayes_factors_files/figure-html/unnamed-chunk-23-1.png)
+![](bayes_factors_files/figure-html/unnamed-chunk-24-1.png)
 
 We can see that the center of the posterior distribution has shifted
 away from 0 (to around 10), and the density at 0 has become much smaller
@@ -758,21 +784,25 @@ This too can be done with
 by specifying a null-region instead of a point null:
 
 \
-`(``sddr_region`` ``<-`` `[`bayesfactor_parameters`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)`(``mod_H2``, null ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``5``, ``5``)``)``)`
+`(``sddr_region`` ``<-`` `[`bayesfactor_parameters`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)`(`\
+`  ``mod_H2``,`\
+`  prior ``=`` ``prior_d_mom_hsyes``,`\
+`  parameters ``=`` ``"mom_hsyes"``,`\
+`  null ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``5``, ``5``)`\
+`)``)`
 
     > Bayes Factor (Null-Interval)
     > 
-    > Parameter   |       BF
-    > ----------------------
-    > (Intercept) | 5.67e+57
-    > mom_hsyes   |   153.01
+    > Parameter |     BF
+    > ------------------
+    > mom_hsyes | 153.11
     > 
     > * Evidence Against The Null: [-5.000, 5.000]
 
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``sddr_region``)`
 
-![](bayes_factors_files/figure-html/unnamed-chunk-25-1.png)
+![](bayes_factors_files/figure-html/unnamed-chunk-26-1.png)
 
 We can see that the null-region has become much less credible by a
 factor of \>100 after observing the data - suggesting that data is more
@@ -794,14 +824,19 @@ alternative will be restricted to the region to the right of the null
 (point or interval):
 
 \
-`(``sddr_directional`` ``<-`` `[`bayesfactor_parameters`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)`(``mod_H2``, null ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``5``, ``5``)``, direction ``=`` ``"right"``)``)`
+`(``sddr_directional`` ``<-`` `[`bayesfactor_parameters`](https://easystats.github.io/bayestestR/reference/bayesfactor_parameters.md)`(`\
+`  ``mod_H2``,`\
+`  prior ``=`` ``prior_d_mom_hsyes``,`\
+`  parameters ``=`` ``"mom_hsyes"``,`\
+`  null ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``5``, ``5``)``,`\
+`  direction ``=`` ``"right"`\
+`)``)`
 
     > Bayes Factor (Null-Interval)
     > 
-    > Parameter   |       BF
-    > ----------------------
-    > (Intercept) | 5.93e+57
-    > mom_hsyes   |   299.53
+    > Parameter |     BF
+    > ------------------
+    > mom_hsyes | 306.22
     > 
     > * Evidence Against The Null: [-5.000, 5.000]
     > *                 Direction: Right-Sided test
@@ -809,7 +844,7 @@ alternative will be restricted to the region to the right of the null
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``sddr_directional``)`
 
-![](bayes_factors_files/figure-html/unnamed-chunk-26-1.png)
+![](bayes_factors_files/figure-html/unnamed-chunk-27-1.png)
 
 As we can see, given that we have an *a priori* assumption about the
 direction of the difference, the evidence against the null is even
@@ -840,16 +875,19 @@ In `bayestestR`, this can be achieved with the
 function:
 
 \
-`my_first_si`` ``<-`` `[`si`](https://easystats.github.io/bayestestR/reference/si.md)`(``mod_H2``, BF ``=`` ``1``, verbose ``=`` ``FALSE``)`\
-\
-[`print`](https://rdrr.io/r/base/print.html)`(``my_first_si``)`
+`(``my_first_si`` ``<-`` `[`si`](https://easystats.github.io/bayestestR/reference/si.md)`(`\
+`  ``mod_H2``,`\
+`  prior ``=`` ``prior_d_mom_hsyes``,`\
+`  parameters ``=`` ``"mom_hsyes"``,`\
+`  BF ``=`` ``1``,`\
+`  verbose ``=`` ``FALSE`\
+`)``)`
 
     > Support Interval
     > 
-    > Parameter   |      BF = 1 SI | Effects |   Component
-    > ----------------------------------------------------
-    > (Intercept) | [74.38, 83.93] |   fixed | conditional
-    > mom_hsyes   | [ 5.95, 17.86] |   fixed | conditional
+    > Parameter |     BF = 1 SI | Effects |   Component
+    > -------------------------------------------------
+    > mom_hsyes | [5.98, 17.62] |   fixed | conditional
 
 The argument `BF = 1` indicates that we want the interval to contain
 values that have gained support by a factor of at least 1 (that is,
@@ -879,7 +917,7 @@ outside this interval has decreased):
 
 ![Plot of the prior and posterior densities of the group difference with
 the BF = 1 support interval shaded in blue. The interval excludes
-0.](bayes_factors_files/figure-html/unnamed-chunk-29-1.png)
+0.](bayes_factors_files/figure-html/unnamed-chunk-30-1.png)
 
 We can also see the this support interval excludes the point null (0) -
 whose credibility we’ve already seen has decreased by the observed data.
@@ -1000,9 +1038,9 @@ how do do so with [emmeans](https://rvlenth.github.io/emmeans/) above).
 
     > 
     >  condition Estimate 2.5 % 97.5 %
-    >    control     30.1 -2.95   63.2
-    >    lemon       30.2 -2.98   63.3
-    >    sulfur      30.0 -3.11   63.3
+    >    control     30.1 -3.10   63.3
+    >    lemon       30.1 -3.21   63.4
+    >    sulfur      30.1 -3.18   63.6
     > 
     > Type: response
 
@@ -1014,9 +1052,9 @@ how do do so with [emmeans](https://rvlenth.github.io/emmeans/) above).
 
     > 
     >  condition Estimate 2.5 % 97.5 %
-    >    control     30.1 -3.67   64.1
-    >    lemon       30.2 -3.82   64.1
-    >    sulfur      30.1 -3.72   64.3
+    >    control     30.4 -3.49   63.3
+    >    lemon       30.4 -3.22   63.2
+    >    sulfur      30.5 -3.62   63.6
     > 
     > Type: response
 
@@ -1028,9 +1066,9 @@ how do do so with [emmeans](https://rvlenth.github.io/emmeans/) above).
 
     > 
     >  condition Estimate 2.5 % 97.5 %
-    >    control     30.2 -3.31   63.8
-    >    lemon       30.3 -3.39   63.7
-    >    sulfur      30.3 -3.21   63.9
+    >    control     30.2 -3.38   63.6
+    >    lemon       30.2 -3.44   63.6
+    >    sulfur      30.2 -3.54   63.7
     > 
     > Type: response
 
@@ -1048,9 +1086,9 @@ this is not the case:
 
     > 
     >          Contrast Estimate 2.5 % 97.5 %
-    >  lemon - control    0.0235 -3.91   3.93
-    >  sulfur - control  -0.0153 -3.95   3.90
-    >  sulfur - lemon    -0.0215 -5.59   5.56
+    >  lemon - control  -0.00988 -3.98   3.88
+    >  sulfur - control -0.00188 -3.88   3.90
+    >  sulfur - lemon    0.01438 -5.51   5.61
     > 
     > Term: condition
     > Type: response
@@ -1069,9 +1107,9 @@ difference is much narrower than the other two differences involving the
 
     > 
     >          Contrast Estimate 2.5 % 97.5 %
-    >  lemon - control   0.00891 -5.58   5.63
-    >  sulfur - control  0.00897 -8.85   8.75
-    >  sulfur - lemon   -0.01434 -8.89   8.83
+    >  lemon - control   0.00585 -5.57   5.56
+    >  sulfur - control  0.02792 -8.77   8.86
+    >  sulfur - lemon    0.01175 -8.74   8.78
     > 
     > Term: condition
     > Type: response
@@ -1089,9 +1127,9 @@ the groups:
 
     > 
     >          Contrast Estimate 2.5 % 97.5 %
-    >  lemon - control   0.00523 -5.54   5.56
-    >  sulfur - control  0.00171 -5.56   5.54
-    >  sulfur - lemon   -0.00831 -5.57   5.57
+    >  lemon - control   0.02520 -5.49   5.53
+    >  sulfur - control  0.00671 -5.53   5.54
+    >  sulfur - lemon   -0.01624 -5.51   5.51
     > 
     > Term: condition
     > Type: response
@@ -1111,7 +1149,7 @@ different across the three models:
     > Bayes Factor (Order-Restriction)
     > 
     > Hypothesis        P(Prior) P(Posterior)   BF
-    > b2 < b1 & b1 < b3     0.25         0.77 3.12
+    > b2 < b1 & b1 < b3     0.25         0.77 3.05
     > 
     > * Bayes factors for the restricted model vs. the un-restricted model.
 
@@ -1127,7 +1165,7 @@ different across the three models:
     > Bayes Factor (Order-Restriction)
     > 
     > Hypothesis        P(Prior) P(Posterior)   BF
-    > b2 < b1 & b1 < b3     0.20         0.73 3.70
+    > b2 < b1 & b1 < b3     0.20         0.74 3.68
     > 
     > * Bayes factors for the restricted model vs. the un-restricted model.
 
@@ -1143,7 +1181,7 @@ different across the three models:
     > Bayes Factor (Order-Restriction)
     > 
     > Hypothesis        P(Prior) P(Posterior)   BF
-    > b2 < b1 & b1 < b3     0.17         0.71 4.26
+    > b2 < b1 & b1 < b3     0.17         0.71 4.24
     > 
     > * Bayes factors for the restricted model vs. the un-restricted model.
 

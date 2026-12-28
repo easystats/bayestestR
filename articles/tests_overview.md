@@ -314,7 +314,7 @@ is the alias of
 \
 [`identical`](https://rdrr.io/r/base/identical.html)`(``bf_pointnull``, ``bayesfactor_pointnull``)`
 
-    > [1] TRUE
+    > [1] FALSE
 
 \
 [`identical`](https://rdrr.io/r/base/identical.html)`(``pd``, ``p_direction``)`

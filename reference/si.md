@@ -292,165 +292,85 @@ Other ci:
 
 ``` r
 library(bayestestR)
+posterior <- distribution_normal(1000, mean = .5, sd = .3)
+si(posterior, prior = "norm", verbose = FALSE)
+#> BF = 1 SI: [0.04, 1.06]
 
+# If the prior density isn't known, we can supply prior samples instead:
 prior <- distribution_normal(1000, mean = 0, sd = 1)
-posterior <- distribution_normal(1000, mean = 0.5, sd = 0.3)
-
-si(posterior, prior, verbose = FALSE)
+si(posterior, prior = prior, verbose = FALSE)
 #> BF = 1 SI: [0.04, 1.04]
 # \donttest{
 # rstanarm models
 # ---------------
 library(rstanarm)
-contrasts(sleep$group) <- contr.equalprior_pairs # see vignette
-stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
+contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
+stan_model <- stan_lmer(
+  extra ~ group + (1 | ID),
+  data = sleep,
+  prior = normal(0, 2, autoscale = FALSE),
+  refresh = 0
+)
+# Since the prior is known exactly, we can also specify:
+prior_d <- function(x, ...) dnorm(x, 0, 2, ...)
+si(stan_model, prior = prior_d, parameters = "group", verbose = FALSE)
+#> Support Interval
 #> 
-#> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 1).
-#> Chain 1: 
-#> Chain 1: Gradient evaluation took 2.8e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.28 seconds.
-#> Chain 1: Adjust your expectations accordingly!
-#> Chain 1: 
-#> Chain 1: 
-#> Chain 1: Iteration:    1 / 2000 [  0%]  (Warmup)
-#> Chain 1: Iteration:  200 / 2000 [ 10%]  (Warmup)
-#> Chain 1: Iteration:  400 / 2000 [ 20%]  (Warmup)
-#> Chain 1: Iteration:  600 / 2000 [ 30%]  (Warmup)
-#> Chain 1: Iteration:  800 / 2000 [ 40%]  (Warmup)
-#> Chain 1: Iteration: 1000 / 2000 [ 50%]  (Warmup)
-#> Chain 1: Iteration: 1001 / 2000 [ 50%]  (Sampling)
-#> Chain 1: Iteration: 1200 / 2000 [ 60%]  (Sampling)
-#> Chain 1: Iteration: 1400 / 2000 [ 70%]  (Sampling)
-#> Chain 1: Iteration: 1600 / 2000 [ 80%]  (Sampling)
-#> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
-#> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
-#> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.102 seconds (Warm-up)
-#> Chain 1:                0.063 seconds (Sampling)
-#> Chain 1:                0.165 seconds (Total)
-#> Chain 1: 
-#> 
-#> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 2).
-#> Chain 2: 
-#> Chain 2: Gradient evaluation took 1.4e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.14 seconds.
-#> Chain 2: Adjust your expectations accordingly!
-#> Chain 2: 
-#> Chain 2: 
-#> Chain 2: Iteration:    1 / 2000 [  0%]  (Warmup)
-#> Chain 2: Iteration:  200 / 2000 [ 10%]  (Warmup)
-#> Chain 2: Iteration:  400 / 2000 [ 20%]  (Warmup)
-#> Chain 2: Iteration:  600 / 2000 [ 30%]  (Warmup)
-#> Chain 2: Iteration:  800 / 2000 [ 40%]  (Warmup)
-#> Chain 2: Iteration: 1000 / 2000 [ 50%]  (Warmup)
-#> Chain 2: Iteration: 1001 / 2000 [ 50%]  (Sampling)
-#> Chain 2: Iteration: 1200 / 2000 [ 60%]  (Sampling)
-#> Chain 2: Iteration: 1400 / 2000 [ 70%]  (Sampling)
-#> Chain 2: Iteration: 1600 / 2000 [ 80%]  (Sampling)
-#> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
-#> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
-#> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.113 seconds (Warm-up)
-#> Chain 2:                0.084 seconds (Sampling)
-#> Chain 2:                0.197 seconds (Total)
-#> Chain 2: 
-#> 
-#> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 3).
-#> Chain 3: 
-#> Chain 3: Gradient evaluation took 1.3e-05 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
-#> Chain 3: Adjust your expectations accordingly!
-#> Chain 3: 
-#> Chain 3: 
-#> Chain 3: Iteration:    1 / 2000 [  0%]  (Warmup)
-#> Chain 3: Iteration:  200 / 2000 [ 10%]  (Warmup)
-#> Chain 3: Iteration:  400 / 2000 [ 20%]  (Warmup)
-#> Chain 3: Iteration:  600 / 2000 [ 30%]  (Warmup)
-#> Chain 3: Iteration:  800 / 2000 [ 40%]  (Warmup)
-#> Chain 3: Iteration: 1000 / 2000 [ 50%]  (Warmup)
-#> Chain 3: Iteration: 1001 / 2000 [ 50%]  (Sampling)
-#> Chain 3: Iteration: 1200 / 2000 [ 60%]  (Sampling)
-#> Chain 3: Iteration: 1400 / 2000 [ 70%]  (Sampling)
-#> Chain 3: Iteration: 1600 / 2000 [ 80%]  (Sampling)
-#> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
-#> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
-#> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.109 seconds (Warm-up)
-#> Chain 3:                0.09 seconds (Sampling)
-#> Chain 3:                0.199 seconds (Total)
-#> Chain 3: 
-#> 
-#> SAMPLING FOR MODEL 'continuous' NOW (CHAIN 4).
-#> Chain 4: 
-#> Chain 4: Gradient evaluation took 1.3e-05 seconds
-#> Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
-#> Chain 4: Adjust your expectations accordingly!
-#> Chain 4: 
-#> Chain 4: 
-#> Chain 4: Iteration:    1 / 2000 [  0%]  (Warmup)
-#> Chain 4: Iteration:  200 / 2000 [ 10%]  (Warmup)
-#> Chain 4: Iteration:  400 / 2000 [ 20%]  (Warmup)
-#> Chain 4: Iteration:  600 / 2000 [ 30%]  (Warmup)
-#> Chain 4: Iteration:  800 / 2000 [ 40%]  (Warmup)
-#> Chain 4: Iteration: 1000 / 2000 [ 50%]  (Warmup)
-#> Chain 4: Iteration: 1001 / 2000 [ 50%]  (Sampling)
-#> Chain 4: Iteration: 1200 / 2000 [ 60%]  (Sampling)
-#> Chain 4: Iteration: 1400 / 2000 [ 70%]  (Sampling)
-#> Chain 4: Iteration: 1600 / 2000 [ 80%]  (Sampling)
-#> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
-#> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
-#> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.102 seconds (Warm-up)
-#> Chain 4:                0.105 seconds (Sampling)
-#> Chain 4:                0.207 seconds (Total)
-#> Chain 4: 
+#> Parameter |    BF = 1 SI | Effects |   Component
+#> ------------------------------------------------
+#> group1    | [0.76, 2.41] |   fixed | conditional
+
+# Or we can samples from the prior (more computationally intensive)
+# which gives less accurate and less stable results:
 si(stan_model, verbose = FALSE)
 #> Support Interval
 #> 
 #> Parameter   |    BF = 1 SI | Effects |   Component
 #> --------------------------------------------------
-#> (Intercept) | [0.31, 2.68] |   fixed | conditional
-#> group1      | [0.42, 2.73] |   fixed | conditional
-si(stan_model, BF = 3, verbose = FALSE)
-#> Support Interval
-#> 
-#> Parameter   |    BF = 3 SI | Effects |   Component
-#> --------------------------------------------------
-#> (Intercept) | [0.78, 2.27] |   fixed | conditional
-#> group1      | [0.74, 2.51] |   fixed | conditional
+#> (Intercept) | [0.43, 2.67] |   fixed | conditional
+#> group1      | [0.77, 2.40] |   fixed | conditional
+
 
 # emmGrid objects
 # ---------------
 library(emmeans)
+# (Do not support known priors)
 group_diff <- pairs(emmeans(stan_model, ~group))
-si(group_diff, prior = stan_model, verbose = FALSE)
+group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
+#> Sampling priors, please wait...
+si(group_diff, prior = group_diff_prior, verbose = FALSE)
 #> Support Interval
 #> 
 #> contrast        |      BF = 1 SI
 #> --------------------------------
-#> group1 - group2 | [-2.76, -0.33]
-
+#> group1 - group2 | [-2.42, -0.74]
+# }
 # brms models
 # -----------
+# \dontrun{
 library(brms)
 contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
 my_custom_priors <-
   set_prior("student_t(3, 0, 1)", class = "b") +
   set_prior("student_t(3, 0, 1)", class = "sd", group = "ID")
 
-brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
+brms_model <- suppressWarnings(brm(
+  extra ~ group + (1 | ID),
   data = sleep,
   prior = my_custom_priors,
+  sample_prior = "yes", # sample *also* from the prior
   refresh = 0
 ))
 #> Compiling Stan program...
 #> Start sampling
+
+# The model sampled from the prior, which is available
+# for the computation of the Bayes factor:
 si(brms_model, verbose = FALSE)
 #> Support Interval
 #> 
-#> Parameter   |    BF = 1 SI | Effects |   Component
-#> --------------------------------------------------
-#> b_Intercept | [0.61, 2.44] |   fixed | conditional
-#> b_group1    | [0.72, 2.60] |   fixed | conditional
+#> Parameter |    BF = 1 SI | Effects |   Component
+#> ------------------------------------------------
+#> b_group1  | [0.70, 2.47] |   fixed | conditional
 # }
 ```

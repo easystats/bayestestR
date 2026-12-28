@@ -165,32 +165,11 @@ functions are aliases of the main functions.
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">bf_parameters</span><span class="op">(</span></span>
-<span>  <span class="va">posterior</span>,</span>
-<span>  prior <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
-<span>  null <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  <span class="va">...</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
+<span><span class="fu">bf_parameters</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">bf_pointnull</span><span class="op">(</span></span>
-<span>  <span class="va">posterior</span>,</span>
-<span>  prior <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
-<span>  null <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  <span class="va">...</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
+<span><span class="fu">bf_pointnull</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">bf_rope</span><span class="op">(</span></span>
-<span>  <span class="va">posterior</span>,</span>
-<span>  prior <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"two-sided"</span>,</span>
-<span>  null <span class="op">=</span> <span class="fu"><a href="rope_range.html">rope_range</a></span><span class="op">(</span><span class="va">posterior</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>  <span class="va">...</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
+<span><span class="fu">bf_rope</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'data.frame'</span></span>
 <span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span>
@@ -555,9 +534,8 @@ the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://easystats.github.io/bayestestR/">bayestestR</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="distribution.html">distribution_normal</a></span><span class="op">(</span><span class="fl">1000</span>, mean <span class="op">=</span> <span class="fl">0</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">posterior</span> <span class="op">&lt;-</span> <span class="fu"><a href="distribution.html">distribution_normal</a></span><span class="op">(</span><span class="fl">1000</span>, mean <span class="op">=</span> <span class="fl">.5</span>, sd <span class="op">=</span> <span class="fl">.3</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">(</span><span class="va">BF_pars</span> <span class="op">&lt;-</span> <span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">posterior</span>, <span class="va">prior</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">(</span><span class="va">BF_pars</span> <span class="op">&lt;-</span> <span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">posterior</span>, prior <span class="op">=</span> <span class="st">"norm"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BF  </span>
@@ -568,10 +546,11 @@ the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">BF_pars</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.212843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.209764</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># known prior density instead of prior samples</span></span></span>
-<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">posterior</span>, prior <span class="op">=</span> <span class="st">"norm"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># If the prior density isn't known, we can supply prior samples instead:</span></span></span>
+<span class="r-in"><span><span class="va">prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="distribution.html">distribution_normal</a></span><span class="op">(</span><span class="fl">1000</span>, mean <span class="op">=</span> <span class="fl">0</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">posterior</span>, prior <span class="op">=</span> <span class="va">prior</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BF  </span>
@@ -583,13 +562,28 @@ the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># rstanarm models</span></span></span>
 <span class="r-in"><span><span class="co"># ---------------</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mc-stan.org/rstanarm/" class="external-link">rstanarm</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/contrasts.html" class="external-link">contrasts</a></span><span class="op">(</span><span class="va">sleep</span><span class="op">$</span><span class="va">group</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">contr.equalprior_pairs</span> <span class="co"># see vingette</span></span></span>
-<span class="r-in"><span><span class="va">stan_model</span> <span class="op">&lt;-</span> <span class="fu">stan_lmer</span><span class="op">(</span></span></span>
+<span class="r-in"><span><span class="va">stan_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_lmer</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">extra</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">ID</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">sleep</span>,</span></span>
-<span class="r-in"><span>  prior <span class="op">=</span> <span class="fu">normal</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, autoscale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  prior <span class="op">=</span> <span class="fu"><a href="https://mc-stan.org/rstanarm/reference/priors.html" class="external-link">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, autoscale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  refresh <span class="op">=</span> <span class="fl">0</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Since the prior is known exactly, we can also specify:</span></span></span>
+<span class="r-in"><span><span class="va">prior_d</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="va">...</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">stan_model</span>, prior <span class="op">=</span> <span class="va">prior_d</span>, parameters <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter |   BF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1    | 9.57</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Or we can samples from the prior (more computationally intensive)</span></span></span>
+<span class="r-in"><span><span class="co"># which gives less accurate and less stable results:</span></span></span>
 <span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">stan_model</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -600,73 +594,67 @@ the Savage–Dickey density ratio. Behavior Research Methods, 58(8), 205.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">stan_model</span>, null <span class="op">=</span> <span class="fu"><a href="rope_range.html">rope_range</a></span><span class="op">(</span><span class="va">stan_model</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Sampling priors, please wait...</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Test against a ROPE (Region of Practical Equivalence):</span></span></span>
+<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">stan_model</span>,</span></span>
+<span class="r-in"><span>  prior <span class="op">=</span> <span class="va">prior_d</span>,</span></span>
+<span class="r-in"><span>  parameters <span class="op">=</span> <span class="st">"group"</span>,</span></span>
+<span class="r-in"><span>  null <span class="op">=</span> <span class="fu"><a href="rope_range.html">rope_range</a></span><span class="op">(</span><span class="va">stan_model</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Null-Interval)</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |   BF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 3.13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 9.91</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter |   BF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1    | 9.64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">[-0.202, 0.202]</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Since the prior is known exactly, we can also specify it directly:</span></span></span>
-<span class="r-in"><span><span class="va">samps</span> <span class="op">&lt;-</span> <span class="fu">insight</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/insight/reference/get_parameters.html" class="external-link">get_parameters</a></span><span class="op">(</span><span class="va">stan_model</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">samps</span><span class="op">$</span><span class="va">group1</span>,</span></span>
-<span class="r-in"><span>  prior <span class="op">=</span> \<span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="va">...</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BF  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ----</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9.57</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># emmGrid objects</span></span></span>
 <span class="r-in"><span><span class="co"># ---------------</span></span></span>
-<span class="r-in"><span><span class="va">group_diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="fu">emmeans</span><span class="op">(</span><span class="va">stan_model</span>, <span class="op">~</span><span class="va">group</span>, data <span class="op">=</span> <span class="va">sleep</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">group_diff</span>, prior <span class="op">=</span> <span class="va">stan_model</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rvlenth.github.io/emmeans/" class="external-link">emmeans</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># (Do not support known priors)</span></span></span>
+<span class="r-in"><span><span class="va">group_diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans</a></span><span class="op">(</span><span class="va">stan_model</span>, <span class="op">~</span><span class="va">group</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">group_diff_prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans</a></span><span class="op">(</span><span class="fu"><a href="unupdate.html">unupdate</a></span><span class="op">(</span><span class="va">stan_model</span><span class="op">)</span>, <span class="op">~</span><span class="va">group</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Sampling priors, please wait...</span>
+<span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">group_diff</span>, prior <span class="op">=</span> <span class="va">group_diff_prior</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> contrast        |   BF</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1 - group2 | 9.07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1 - group2 | 9.02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Or</span></span></span>
-<span class="r-in"><span><span class="co"># group_diff_prior &lt;- pairs(emmeans(unupdate(stan_model), ~group))</span></span></span>
-<span class="r-in"><span><span class="co"># bayesfactor_parameters(group_diff, prior = group_diff_prior, verbose = FALSE)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span><span class="co"># brms models</span></span></span>
 <span class="r-in"><span><span class="co"># -----------</span></span></span>
 <span class="r-in"><span><span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/contrasts.html" class="external-link">contrasts</a></span><span class="op">(</span><span class="va">sleep</span><span class="op">$</span><span class="va">group</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">contr.equalprior_pairs</span> <span class="co"># see vingette</span></span></span>
 <span class="r-in"><span><span class="va">my_custom_priors</span> <span class="op">&lt;-</span></span></span>
-<span class="r-in"><span>  <span class="fu">set_prior</span><span class="op">(</span><span class="st">"student_t(3, 0, 1)"</span>, class <span class="op">=</span> <span class="st">"b"</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">set_prior</span><span class="op">(</span><span class="st">"student_t(3, 0, 1)"</span>, class <span class="op">=</span> <span class="st">"sd"</span>, group <span class="op">=</span> <span class="st">"ID"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/set_prior.html" class="external-link">set_prior</a></span><span class="op">(</span><span class="st">"student_t(3, 0, 1)"</span>, class <span class="op">=</span> <span class="st">"b"</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/set_prior.html" class="external-link">set_prior</a></span><span class="op">(</span><span class="st">"student_t(3, 0, 1)"</span>, class <span class="op">=</span> <span class="st">"sd"</span>, group <span class="op">=</span> <span class="st">"ID"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">brms_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">brm</span><span class="op">(</span><span class="va">extra</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">ID</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="va">brms_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">extra</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">ID</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">sleep</span>,</span></span>
 <span class="r-in"><span>  prior <span class="op">=</span> <span class="va">my_custom_priors</span>,</span></span>
+<span class="r-in"><span>  sample_prior <span class="op">=</span> <span class="st">"yes"</span>, <span class="co"># sample *also* from the prior</span></span></span>
 <span class="r-in"><span>  refresh <span class="op">=</span> <span class="fl">0</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Start sampling</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The model sampled from the prior, which is available</span></span></span>
+<span class="r-in"><span><span class="co"># for the computation of the Bayes factor:</span></span></span>
 <span class="r-in"><span><span class="fu">bayesfactor_parameters</span><span class="op">(</span><span class="va">brms_model</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Bayes Factor (Savage-Dickey density ratio)</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |    BF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  7.54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1      | 11.13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter |   BF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1    | 9.44</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Evidence Against The Null: <span style="color: #00BBBB;">0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

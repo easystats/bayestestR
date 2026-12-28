@@ -72,11 +72,11 @@ summary(lm(V2 ~ V1, data = data))
 #> 
 #> Residuals:
 #>      Min       1Q   Median       3Q      Max 
-#> -2.03218 -0.69896  0.04137  0.65666  1.98222 
+#> -2.17622 -0.41048  0.00939  0.54182  1.80484 
 #> 
 #> Coefficients:
 #>               Estimate Std. Error t value Pr(>|t|)    
-#> (Intercept) -5.443e-17  8.704e-02   0.000        1    
+#> (Intercept) -2.066e-17  8.704e-02   0.000        1    
 #> V1           5.000e-01  8.748e-02   5.715 1.18e-07 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
@@ -112,7 +112,7 @@ summary(lm(V2 ~ V1, data = data))
 #> 
 #> Residuals:
 #>     Min      1Q  Median      3Q     Max 
-#> -3.5804 -0.9836 -0.1632  1.0239  3.5711 
+#> -3.8293 -0.9298 -0.1762  0.8485  2.9480 
 #> 
 #> Coefficients:
 #>             Estimate Std. Error t value Pr(>|t|)    
@@ -121,7 +121,7 @@ summary(lm(V2 ~ V1, data = data))
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
-#> Residual standard error: 1.487 on 48 degrees of freedom
+#> Residual standard error: 1.488 on 48 degrees of freedom
 #> Multiple R-squared:   0.25,  Adjusted R-squared:  0.2344 
 #> F-statistic:    16 on 1 and 48 DF,  p-value: 0.000218
 #> 
@@ -148,13 +148,13 @@ summary(lm(y ~ x1, data = data))
 #> lm(formula = y ~ x1, data = data)
 #> 
 #> Residuals:
-#>     Min      1Q  Median      3Q     Max 
-#> -1.9763 -0.6547 -0.1171  0.6298  2.4189 
+#>      Min       1Q   Median       3Q      Max 
+#> -2.90926 -0.46968 -0.03415  0.65475  2.02218 
 #> 
 #> Coefficients:
-#>              Estimate Std. Error t value Pr(>|t|)  
-#> (Intercept) 3.428e-17  9.848e-02   0.000    1.000  
-#> x1          2.000e-01  9.897e-02   2.021    0.046 *
+#>               Estimate Std. Error t value Pr(>|t|)  
+#> (Intercept) -3.046e-17  9.848e-02   0.000    1.000  
+#> x1           2.000e-01  9.897e-02   2.021    0.046 *
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
@@ -171,24 +171,24 @@ round(c(mean(data$V1), sd(data$V1)), 1)
 #> [1] 0 1
 diff(t.test(data$V1 ~ data$V0)$estimate)
 #> mean in group 1 
-#>       0.3020769 
+#>      -0.1634882 
 summary(lm(V1 ~ V0, data = data))
 #> 
 #> Call:
 #> lm(formula = V1 ~ V0, data = data)
 #> 
 #> Residuals:
-#>      Min       1Q   Median       3Q      Max 
-#> -1.97701 -0.49807 -0.04238  0.53313  1.97701 
+#>     Min      1Q  Median      3Q     Max 
+#> -2.1716 -0.6011 -0.0436  0.6774  2.0844 
 #> 
 #> Coefficients:
 #>             Estimate Std. Error t value Pr(>|t|)
-#> (Intercept)  -0.1510     0.2585  -0.584    0.564
-#> V01           0.3021     0.3656   0.826    0.416
+#> (Intercept)   0.0436     0.2155   0.202    0.841
+#> V01          -0.1635     0.4173  -0.392    0.698
 #> 
-#> Residual standard error: 1.001 on 28 degrees of freedom
-#> Multiple R-squared:  0.0238, Adjusted R-squared:  -0.01107 
-#> F-statistic: 0.6826 on 1 and 28 DF,  p-value: 0.4157
+#> Residual standard error: 1.011 on 28 degrees of freedom
+#> Multiple R-squared:  0.005452,   Adjusted R-squared:  -0.03007 
+#> F-statistic: 0.1535 on 1 and 28 DF,  p-value: 0.6982
 #> 
 summary(glm(V0 ~ V1, data = data, family = "binomial"))
 #> 
@@ -196,15 +196,17 @@ summary(glm(V0 ~ V1, data = data, family = "binomial"))
 #> glm(formula = V0 ~ V1, family = "binomial", data = data)
 #> 
 #> Coefficients:
-#>              Estimate Std. Error z value Pr(>|z|)
-#> (Intercept) 1.022e-16  3.696e-01   0.000    1.000
-#> V1          3.219e-01  3.849e-01   0.836    0.403
+#>             Estimate Std. Error z value Pr(>|z|)  
+#> (Intercept)  -1.0181     0.4153  -2.452   0.0142 *
+#> V1           -0.1714     0.4250  -0.403   0.6867  
+#> ---
+#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> (Dispersion parameter for binomial family taken to be 1)
 #> 
-#>     Null deviance: 41.589  on 29  degrees of freedom
-#> Residual deviance: 40.867  on 28  degrees of freedom
-#> AIC: 44.867
+#>     Null deviance: 34.795  on 29  degrees of freedom
+#> Residual deviance: 34.631  on 28  degrees of freedom
+#> AIC: 38.631
 #> 
 #> Number of Fisher Scoring iterations: 4
 #> 

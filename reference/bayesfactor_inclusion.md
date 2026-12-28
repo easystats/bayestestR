@@ -17,7 +17,7 @@ vignette](https://easystats.github.io/bayestestR/articles/bayes_factors.html).**
 ``` r
 bayesfactor_inclusion(models, match_models = FALSE, prior_odds = NULL, ...)
 
-bf_inclusion(models, match_models = FALSE, prior_odds = NULL, ...)
+bf_inclusion(...)
 ```
 
 ## Arguments
