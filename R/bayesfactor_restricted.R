@@ -140,7 +140,11 @@ bayesfactor_restricted <- function(posterior, ...) {
 
 #' @rdname bayesfactor_restricted
 #' @export
-bf_restricted <- bayesfactor_restricted
+bf_restricted <- function(...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::bayesfactor_restricted)
+  eval.parent(cl)
+}
 
 #' @rdname bayesfactor_restricted
 #' @export

@@ -9,7 +9,7 @@
 \usage{
 bayesfactor_restricted(posterior, ...)
 
-bf_restricted(posterior, ...)
+bf_restricted(...)
 
 \method{bayesfactor_restricted}{stanreg}(
   posterior,

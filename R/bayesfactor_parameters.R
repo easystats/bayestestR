@@ -323,14 +323,29 @@ bayesfactor_rope <- function(
   )
 }
 
+#' @rdname bayesfactor_parameters
 #' @export
-bf_parameters <- bayesfactor_parameters
+bf_parameters <- function(...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::bayesfactor_parameters)
+  eval.parent(cl)
+}
 
+#' @rdname bayesfactor_parameters
 #' @export
-bf_pointnull <- bayesfactor_pointnull
+bf_pointnull <- function(...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::bayesfactor_pointnull)
+  eval.parent(cl)
+}
 
+#' @rdname bayesfactor_parameters
 #' @export
-bf_rope <- bayesfactor_rope
+bf_rope <- function(...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::bayesfactor_rope)
+  eval.parent(cl)
+}
 
 # Methods for Raw Inputs ------------------------------------------------------------
 

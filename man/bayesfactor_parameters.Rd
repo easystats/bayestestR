@@ -4,6 +4,9 @@
 \alias{bayesfactor_parameters}
 \alias{bayesfactor_pointnull}
 \alias{bayesfactor_rope}
+\alias{bf_parameters}
+\alias{bf_pointnull}
+\alias{bf_rope}
 \alias{bayesfactor_parameters.data.frame}
 \alias{bayesfactor_parameters.numeric}
 \alias{bayesfactor_parameters.stanreg}
@@ -36,6 +39,12 @@ bayesfactor_rope(
   ...,
   verbose = TRUE
 )
+
+bf_parameters(...)
+
+bf_pointnull(...)
+
+bf_rope(...)
 
 \method{bayesfactor_parameters}{data.frame}(
   posterior,
