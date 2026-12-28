@@ -1,4 +1,7 @@
 #' Inclusion Bayes Factors for testing predictors across Bayesian models
+#'
+#' This method computes Bayes factors for the inclusion / exclusion of a _term_ across different
+#' models (whose marginal likelihoods have been found with [bayesfactor_models()]).
 #' \cr\cr
 #' The `bf_*` function is an alias of the main function.
 #' \cr\cr
@@ -22,6 +25,7 @@
 #'   than models without effect \eqn{X}?
 #'
 #' ## Match Models
+#'
 #' If `match_models=FALSE` (default), Inclusion BFs are computed by comparing
 #' all models with a term against all models without that term. If `TRUE`,
 #' comparison is restricted to models that (1) do not include any interactions

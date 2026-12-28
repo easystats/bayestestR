@@ -3,11 +3,7 @@
 \name{bayesfactor_inclusion}
 \alias{bayesfactor_inclusion}
 \alias{bf_inclusion}
-\title{Inclusion Bayes Factors for testing predictors across Bayesian models
-\cr\cr
-The \verb{bf_*} function is an alias of the main function.
-\cr\cr
-\strong{For more info, see \href{https://easystats.github.io/bayestestR/articles/bayes_factors.html}{the Bayes factors vignette}.}}
+\title{Inclusion Bayes Factors for testing predictors across Bayesian models}
 \usage{
 bayesfactor_inclusion(models, match_models = FALSE, prior_odds = NULL, ...)
 
@@ -29,7 +25,8 @@ log(BF) for each effect (Use \code{as.numeric()} to extract the non-log Bayes
 factors; see examples).
 }
 \description{
-Inclusion Bayes Factors for testing predictors across Bayesian models
+This method computes Bayes factors for the inclusion / exclusion of a \emph{term} across different
+models (whose marginal likelihoods have been found with \code{\link[=bayesfactor_models]{bayesfactor_models()}}).
 \cr\cr
 The \verb{bf_*} function is an alias of the main function.
 \cr\cr
