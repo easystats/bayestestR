@@ -47,7 +47,14 @@
 
 
 #' @keywords internal
-.compute_interval_dataframe <- function(x, ci, verbose, fun, method = "samples") {
+.compute_interval_dataframe <- function(
+  x,
+  ci,
+  verbose,
+  fun,
+  method = "samples",
+  continuous = TRUE
+) {
   numeric_variables <- vapply(x, is.numeric, TRUE)
   ci_fun <- get(fun, asNamespace("bayestestR"))
   # only hdi() has a `method` argument
@@ -57,7 +64,7 @@
     x[, numeric_variables, drop = FALSE],
     function(i) {
       if (is_hdi) {
-        ci_fun(i, ci = ci, verbose = verbose, method = method)
+        ci_fun(i, ci = ci, verbose = verbose, method = method, continuous = continuous)
       } else {
         ci_fun(i, ci = ci, verbose = verbose)
       }
@@ -65,14 +72,14 @@
   ))
 
   dat <- data.frame(
-    Parameter = rep(names(out), each = length(ci)),
+    Parameter = rep(names(out), times = vapply(out, nrow, 1L)),
     do.call(rbind, out),
     stringsAsFactors = FALSE,
     row.names = NULL
   )
 
   # the density method keeps the SPI label when printed
-  if (is_hdi && identical(method, "density")) {
+  if (is_hdi && identical(method, "density") && isTRUE(continuous)) {
     class(dat) <- unique(c("bayestestR_hdi", "see_hdi", "bayestestR_spi", class(dat)))
   } else {
     class(dat) <- unique(c(paste0("bayestestR_", fun), paste0("see_", fun), class(dat)))
@@ -90,20 +97,21 @@
   parameters,
   verbose,
   fun,
-  method = "samples"
+  method = "samples",
+  continuous = TRUE
 ) {
   fixed <- fixed.data <- NULL
   random <- random.data <- NULL
 
   if (effects %in% c("fixed", "all")) {
     fixed.data <- insight::get_parameters(x, effects = "fixed", parameters = parameters, verbose = verbose)
-    fixed <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method)
+    fixed <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method, continuous)
     fixed$Group <- "fixed"
   }
 
   if (effects %in% c("random", "all")) {
     random.data <- insight::get_parameters(x, effects = "random", parameters = parameters, verbose = verbose)
-    random <- .compute_interval_dataframe(random.data, ci, verbose, fun, method)
+    random <- .compute_interval_dataframe(random.data, ci, verbose, fun, method, continuous)
     random$Group <- "random"
   }
 
@@ -124,9 +132,10 @@
   parameters,
   verbose,
   fun,
-  method = "samples"
+  method = "samples",
+  continuous = TRUE
 ) {
   fixed.data <- insight::get_parameters(x, parameters = parameters, verbose = verbose)
-  d <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method)
+  d <- .compute_interval_dataframe(fixed.data, ci, verbose, fun, method, continuous)
   list(result = d, data = fixed.data)
 }

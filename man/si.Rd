@@ -10,7 +10,14 @@
 \usage{
 si(posterior, ...)
 
-\method{si}{numeric}(posterior, prior = NULL, BF = 1, verbose = TRUE, ...)
+\method{si}{numeric}(
+  posterior,
+  prior = NULL,
+  BF = 1,
+  density_method = "logspline",
+  verbose = TRUE,
+  ...
+)
 
 \method{si}{stanreg}(
   posterior,
@@ -32,7 +39,15 @@ si(posterior, ...)
   ...
 )
 
-\method{si}{data.frame}(posterior, prior = NULL, BF = 1, rvar_col = NULL, verbose = TRUE, ...)
+\method{si}{data.frame}(
+  posterior,
+  prior = NULL,
+  BF = 1,
+  rvar_col = NULL,
+  density_method = "logspline",
+  verbose = TRUE,
+  ...
+)
 }
 \arguments{
 \item{posterior}{A numerical vector, \code{stanreg} / \code{brmsfit} object,
@@ -42,9 +57,16 @@ from (see 'Details').}
 \item{...}{Arguments passed to and from other methods. (Can be used to pass
 arguments to internal \code{\link[logspline:logspline]{logspline::logspline()}}.)}
 
-\item{prior}{An object representing a prior distribution (see 'Details').}
+\item{prior}{An object representing a prior distribution (see 'Obtaining Prior Densities' in
+\code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}).}
 
 \item{BF}{The amount of support required to be included in the support interval.}
+
+\item{density_method}{Method used to estimate the densities of posterior
+(and prior) samples. One of \code{"logspline"} (default, uses the
+\pkg{logspline} package) or \code{"kernel"} (uses a Gaussian kernel with the
+bandwidth of \code{\link[stats:bw.nrd0]{stats::bw.nrd0()}}). Only used by the methods for numeric
+vectors and data frames, and passed on from the other methods via \code{...}.}
 
 \item{verbose}{Toggle off warnings.}
 
@@ -114,6 +136,11 @@ than \emph{1/k}.
 }
 \details{
 This method is used to compute support intervals based on prior and posterior distributions.
+You can supply known prior densities for supported fitted models using the
+draw column names or order described in \code{\link[=bayesfactor_parameters]{bayesfactor_parameters()}}.
+Support intervals require the full prior density for each parameter.
+For results from \strong{emmeans} or \strong{marginaleffects}, use prior estimates as
+described in \emph{Obtaining prior samples}.
 }
 \note{
 There is also a \href{https://easystats.github.io/see/articles/bayestestR.html}{\code{plot()}-method} implemented in the \href{https://easystats.github.io/see/}{\pkg{see}-package}.
@@ -159,29 +186,30 @@ samples are detected, a warning is issued.
 
 \section{Obtaining prior samples}{
 
-
-It is important to provide the correct \code{prior} for meaningful results,
-to match the \code{posterior}-type input:
 \itemize{
-\item \strong{A numeric vector} - \code{prior} should also be a \emph{numeric vector}, representing the prior-distribution
-\item \strong{A data frame} - \code{prior} should also be a \emph{data frame}, representing the prior-estimates, in matching column order.
+\item \strong{A data frame} - representing the prior-estimates, matching \code{posterior}
+in column order or names.
 \itemize{
-\item If \code{rvar_col} is specified, \code{prior} should be \emph{the name of an \code{rvar} column} that represents the prior-estimates.
+\item If \code{posterior} is a numeric vector, \code{prior} should also be a \emph{numeric vector},
+representing the prior-estimates.
+\item If \code{rvar_col} is specified for the posterior, \code{prior} should be \emph{the name}
+of an \code{rvar} column_ that represents the prior-estimates.
 }
 \item \strong{Supported Bayesian model (\code{stanreg}, \code{brmsfit}, etc.)}
 \itemize{
-\item \code{prior} should be \emph{a model an equivalent model with MCMC samples from the priors \strong{only}}. See \code{\link[=unupdate]{unupdate()}}.
+\item \code{prior} should be \emph{an equivalent model} with MCMC samples from the priors \strong{only}. See \code{\link[=unupdate]{unupdate()}}.
 \item If \code{prior} is set to \code{NULL}, \code{\link[=unupdate]{unupdate()}} is called internally (not supported for \code{brmsfit_multiple} model).
 \itemize{
-\item A special case is \code{brmsfit} model with fit with \code{sample_prior = "yes"}:
+\item For a \code{brmsfit} model fit with \code{sample_prior = "yes"},
 stored prior draws are used when they can be matched to requested parameters.
 Note that Bayes factors are \emph{not} estimated for parameters with improper
 priors and the overall intercept (see \code{\link[brms:brm]{brms::brm()}}) - which they shouldn't
 be estimated for anyway. (Not supported for \code{\link[=bayesfactor_restricted]{bayesfactor_restricted()}}.)
 }
 }
-\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be \emph{an equivalent output} from a \code{{marginaleffects}} function based on a prior-model
-(See \code{\link[=unupdate]{unupdate()}}).
+\item \strong{Output from a \code{{marginaleffects}} function} - \code{prior} should also be
+\emph{an equivalent output} from a \code{{marginaleffects}} function based on a
+prior-model (See \code{\link[=unupdate]{unupdate()}}).
 \item \strong{Output from an \code{{emmeans}} function}
 \itemize{
 \item \code{prior} should also be \emph{an equivalent output} from an \code{{emmeans}} function based on a prior-model (See \code{\link[=unupdate]{unupdate()}}).
@@ -193,41 +221,65 @@ any transformations -- \code{"log"}, \code{"response"}, etc. -- or any \code{reg
 }
 
 \examples{
-\dontshow{if (require("logspline") && require("rstanarm") && require("brms") && require("emmeans")) withAutoprint(\{ # examplesIf}
+\dontshow{if (require("logspline")) withAutoprint(\{ # examplesIf}
 library(bayestestR)
+posterior <- distribution_normal(1000, mean = .5, sd = .3)
+si(posterior, prior = "norm", verbose = FALSE)
 
+# If the prior density isn't known, we can supply prior samples instead:
 prior <- distribution_normal(1000, mean = 0, sd = 1)
-posterior <- distribution_normal(1000, mean = 0.5, sd = 0.3)
-
-si(posterior, prior, verbose = FALSE)
+si(posterior, prior = prior, verbose = FALSE)
+\dontshow{\}) # examplesIf}
+\dontshow{if (require("rstanarm") && require("emmeans") && require("logspline")) withAutoprint(\{ # examplesIf}
 \donttest{
 # rstanarm models
 # ---------------
 library(rstanarm)
-contrasts(sleep$group) <- contr.equalprior_pairs # see vignette
-stan_model <- stan_lmer(extra ~ group + (1 | ID), data = sleep)
+contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
+stan_model <- stan_lmer(
+  extra ~ group + (1 | ID),
+  data = sleep,
+  prior = normal(0, 2, autoscale = FALSE),
+  refresh = 0
+)
+# Since the prior is known exactly, we can also specify:
+prior_d <- function(x, ...) dnorm(x, 0, 2, ...)
+si(stan_model, prior = prior_d, parameters = "group", verbose = FALSE)
+
+# Or we can samples from the prior (more computationally intensive)
+# which gives less accurate and less stable results:
 si(stan_model, verbose = FALSE)
-si(stan_model, BF = 3, verbose = FALSE)
+
 
 # emmGrid objects
 # ---------------
 library(emmeans)
+# (Do not support known priors)
 group_diff <- pairs(emmeans(stan_model, ~group))
-si(group_diff, prior = stan_model, verbose = FALSE)
-
+group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
+si(group_diff, prior = group_diff_prior, verbose = FALSE)
+}
+\dontshow{\}) # examplesIf}
+\dontshow{if (require("brms") && require("logspline")) withAutoprint(\{ # examplesIf}
 # brms models
 # -----------
+\dontrun{
 library(brms)
 contrasts(sleep$group) <- contr.equalprior_pairs # see vingette
 my_custom_priors <-
   set_prior("student_t(3, 0, 1)", class = "b") +
   set_prior("student_t(3, 0, 1)", class = "sd", group = "ID")
 
-brms_model <- suppressWarnings(brm(extra ~ group + (1 | ID),
+brms_model <- suppressWarnings(brm(
+  extra ~ group + (1 | ID),
   data = sleep,
   prior = my_custom_priors,
+  sample_prior = "yes", # sample *also* from the prior
   refresh = 0
 ))
+
+# The model sampled from the prior, which is available
+# for the computation of the Bayes factor:
 si(brms_model, verbose = FALSE)
 }
 \dontshow{\}) # examplesIf}

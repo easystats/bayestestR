@@ -9,8 +9,8 @@
 #'
 #' @param x A `stanreg` or `brmsfit` model, or a vector representing a posterior
 #' distribution.
-#' @param method Can be ["ETI"][eti] (default), ["HDI"][hdi], ["BCI"][bci],
-#' `"SPI"` (the [HDI][hdi] with `method = "density"`) or ["SI"][si].
+#' @param method Can be [`"ETI"`][eti] (default),
+#' [`"HDI"`, `"SPI"`, `"HDR"`][hdi], [`"BCI"`][bci], or [`"SI"`][si].
 #' @param ci Value or vector of probability of the CI (between 0 and 1)
 #'   to be estimated. Default to `0.95` (`95%`).
 #' @inheritParams hdi
@@ -125,14 +125,25 @@ ci <- function(x, ...) {
     )
   } else if (tolower(method) == "spi") {
     return(
-      hdi(
+      spi(
         x,
         ci = ci,
         effects = effects,
         component = component,
         parameters = parameters,
         verbose = verbose,
-        method = "density",
+        ...
+      )
+    )
+  } else if (tolower(method) == "hdr") {
+    return(
+      hdr(
+        x,
+        ci = ci,
+        effects = effects,
+        component = component,
+        parameters = parameters,
+        verbose = verbose,
         ...
       )
     )
@@ -153,7 +164,8 @@ ci <- function(x, ...) {
       "`method` should be 'ETI' (for equal-tailed interval), ",
       "'HDI' (for highest density interval), 'BCI' (for bias corrected and ",
       "accelerated bootstrap intervals), 'SPI' (for shortest probability ",
-      "interval) or 'SI' (for support interval)."
+      "interval), 'HDR' (for highest density region) or 'SI' (for support ",
+      "interval)."
     ))
   }
 }

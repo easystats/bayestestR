@@ -111,17 +111,14 @@ test_that("ci - BayesFactor", {
 })
 
 
-# deprecated spi() ----------------------
+# spi() ---------------------------------
 
-test_that("spi() is deprecated and returns hdi(method = 'density')", {
+test_that("spi() returns hdi(method = 'density')", {
   skip_if_not_installed("quadprog")
   set.seed(123)
   x <- rnorm(1000)
-  expect_warning(
-    out <- spi(x, ci = c(0.8, 0.95)),
-    "hdi(method = \"density\")",
-    fixed = TRUE,
-    class = "deprecatedWarning"
+  expect_identical(
+    spi(x, ci = c(0.8, 0.95)),
+    hdi(x, ci = c(0.8, 0.95), method = "density")
   )
-  expect_identical(out, hdi(x, ci = c(0.8, 0.95), method = "density"))
 })
