@@ -28,6 +28,7 @@ Gelman
 Ghosh
 Grasman
 Gronau's
+HDCI
 HDI
 HDInterval
 HDR
@@ -62,7 +63,9 @@ Midya
 Modelling
 Morey
 Multicollinearity
+Musfeld
 ORCID
+Oberauer
 Ozer
 PWS
 Parmigiani
@@ -72,6 +75,7 @@ Preprint
 Psychonomic
 ROPE's
 ROPEs
+ROPE’s
 Raftery
 Rhat
 Rouder
@@ -100,7 +104,6 @@ Zheng
 al
 arxiv
 autocorrelated
-bayesAB
 bayesQR
 bcplm
 behavioural
@@ -171,7 +174,6 @@ stanreg
 summarise
 summarised
 th
-treedepth
 tweedie
 un
 underbrace
