@@ -9,8 +9,8 @@ test_that("data.frame w/ rvar_col descrive_posterior etc", {
   dfx
 
   ## Errors
-  expect_error(p_direction(dfx, rvar_col = "mu"))
-  expect_error(p_direction(dfx, rvar_col = "my_rvarrrrrr"))
+  expect_error(p_direction(dfx, rvar_col = "mu"), regexp = "argument must")
+  expect_error(p_direction(dfx, rvar_col = "my_rvarrrrrr"), regexp = "argument must")
 
 
   ## describe_posterior

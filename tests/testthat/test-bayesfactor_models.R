@@ -36,7 +36,7 @@ test_that("bayesfactor_models BIC", {
   )
 
   # only on same data!
-  expect_warning(bayesfactor_models(mo1, mo2, mo4_e))
+  expect_warning(bayesfactor_models(mo1, mo2, mo4_e), regexp = "When comparing")
 
   # update models
   expect_equal(update(BFM2, subset = c(1, 2))$log_BF, c(1, 57.3, 54.52), tolerance = 0.1)
@@ -78,7 +78,7 @@ test_that("bayesfactor_models BIC (unsupported / diff nobs)", {
   }
 
   # Should warm
-  expect_warning(bayesfactor_models(fit1, fit2a))
+  expect_warning(bayesfactor_models(fit1, fit2a), regexp = "When comparing")
 
   # Should fail
   suppressWarnings(expect_message(bayesfactor_models(fit1, fit2b), "Unable"))
@@ -138,7 +138,7 @@ test_that("bayesfactor_models STAN", {
   suppressMessages({
     expect_warning({
       stan_models <- bayesfactor_models(stan_bf_0, stan_bf_1)
-    })
+    }, regexp = "Bayes factors")
   })
   expect_s3_class(stan_models, "bayesfactor_models")
   expect_length(stan_models$log_BF, 2)
