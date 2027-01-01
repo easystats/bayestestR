@@ -71,13 +71,14 @@ Description: Provides utilities to describe posterior
 Depends:
     R (>= 3.6)
 Imports:
-    insight (>= 1.7.0),
+    insight (>= 1.8.0),
     datawizard (>= 1.5.0),
     graphics,
     methods,
     stats,
     utils
 Suggests:
+    arm,
     BayesFactor (>= 0.9.12-4.4),
     bayesQR,
     bayesplot,
@@ -87,8 +88,10 @@ Suggests:
     boot,
     bridgesampling (>= 1.2-1),
     brms,
+    coda,
     collapse,
     curl,
+    distributional,
     effectsize,
     emmeans,
     gamm4,

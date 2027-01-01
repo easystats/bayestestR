@@ -5,9 +5,7 @@
 * The `resp` argument of `bayesian_as_frequentist()` is renamed to `response`.
   `resp =` still works by partial matching.
 
-* `spi()` is deprecated. Use `hdi(method = "density")`, which returns the same
-  interval (#719). `spi()` is no longer an S3 generic, so its methods (such as
-  `spi.numeric()`) are gone.
+* `spi()` is now simply an alias for `hdi(method = "density")`.
 
 * `bayesian_as_frequentist()` with `REML = FALSE` returned a REML fit for models
   refit with `lme4::lmer()` or `gamm4::gamm4()`. It now returns a maximum
@@ -26,7 +24,32 @@
 * New function `p_wald()`, the posterior-based Wald-type statistic of Liu et al.
   (2022) to test point null values of one or several parameters (#360).
 
+* `bayesfactor_parameters()` and `si()` can use known continuous priors supplied
+  as density functions, family names, or **distributional** objects (#767).
+
+* `bayesfactor_parameters()` and `si()` gain the `density_method` argument
+  to choose between `"logspline"` (default) and `"kernel"` density estimates
+  (#767).
+
 * The package license changed from GPL-3 to MIT (#368).
+
+* `bayesfactor_parameters()` reuses stored `brmsfit` prior draws when they
+  cover all requested parameters and `prior = NULL` (#650).
+
+* `estimate_density()` with the default kernel method, and the functions that
+  use it (such as `map_estimate()`, `p_map()` and `describe_posterior()`), are
+  faster for long posteriors. `density()` no longer deparses the posterior
+  samples.
+
+* `hdi()`, `eti()`, `bci()`, `ci()`, `si()`, `rope()`, `equivalence_test()` and
+  `sexit()` now stop with an informative error for `ci = NULL`, instead of
+  failing with an obscure message. `describe_posterior(ci = NULL)` continues
+  to skip the intervals (easystats/easystats#328).
+
+* `hdi()` gains a `continuous` argument. `continuous = FALSE` returns the
+  highest density region, which might be discontinuous for multimodal
+  distributions, returning several intervals per `ci` value. `hdr()` is an alias
+  for `hdi(continuous = FALSE)`. (#719)
 
 * `hdi()` gains a method for `density` objects (see `stats::density()`) (#433).
 
@@ -41,9 +64,8 @@
 * `hdi()` gains a `method` argument. `method = "samples"` (default) keeps
   the current algorithm, and `method = "density"` uses the SPIn algorithm of
   `spi()`. The help page of `hdi()` now describes both algorithms (#719, #519).
-  `hdi(ci_method = "spi")` now selects `method = "density"` for all objects,
-  not only for some model classes. Like `method = "samples"`,
-  `method = "density"` drops missing values, where `spi()` failed on them.
+
+* All `hdi()` methods consistently drop missing values without error.
 
 * `bayesfactor()` now passes `verbose` to `bayesfactor_models()` (#743).
 

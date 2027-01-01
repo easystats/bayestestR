@@ -181,7 +181,7 @@ test_that("emmGrid bayesfactor_restricted", {
   expect_length(xrbf$log_BF, 2)
   expect_length(xrbf$p_prior, 2)
   expect_length(xrbf$p_posterior, 2)
-  expect_warning(bayesfactor_restricted(em_, hypothesis = hyps))
+  expect_warning(bayesfactor_restricted(em_, hypothesis = hyps), regexp = "Please provide")
 
   xrbf2 <- bayesfactor_restricted(emc_, prior = model_p, hypothesis = hyps)
   expect_equal(xrbf, xrbf2, tolerance = 0.1)
