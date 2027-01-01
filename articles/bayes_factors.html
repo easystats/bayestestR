@@ -324,7 +324,7 @@ other.</p>
 &gt; * Against Denominator: [mod_H0] (Intercept only)
 &gt; *   Bayes Factor Type: marginal likelihoods (bridgesampling)</code></pre>
 <p>We can see that both models that allow for a difference between the
-groups are much more supported by the data - with <span class="math inline">BF&gt;11661.33</span> - compared to the null
+groups are much more supported by the data - with <span class="math inline">BF&gt;11660.01</span> - compared to the null
 (intercept only).</p>
 <p>Note that <strong>interpretation guides</strong> for Bayes factors
 can be found in the <code>effectsize</code> package:</p>
@@ -445,7 +445,7 @@ Ghosh, &amp; Littman (2011)</span>].</p>
 <p>(<code><a href="../reference/bayesfactor_inclusion.html">bayesfactor_inclusion()</a></code> is meant to provide Bayes
 Factors per predictor, similar to JASP’s <em>Effects</em> option.)</p>
 <p>We can see that across the 3 models under consideration, models
-<em>with</em> the <code>mom_hs</code> term fit the data 27977.06 times
+<em>with</em> the <code>mom_hs</code> term fit the data 27994.51 times
 more than the model <em>without</em> that term.</p>
 </div>
 <div class="section level4">
@@ -463,7 +463,8 @@ models.</p>
 <pre><code>&gt; Iteration: 1
 &gt; Iteration: 2
 &gt; Iteration: 3
-&gt; Iteration: 4</code></pre>
+&gt; Iteration: 4
+&gt; Iteration: 5</code></pre>
 <pre><code>&gt; Iteration: 1
 &gt; Iteration: 2
 &gt; Iteration: 3
@@ -479,8 +480,8 @@ comes from the second model.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ppp</span>, <span class="st">"weights"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt;    Model weights pweights
 &gt; 1 mod_H0       1  2.5e-05
-&gt; 2 mod_H1   31662  7.9e-01
-&gt; 3 mod_H2    8338  2.1e-01</code></pre>
+&gt; 2 mod_H1   31664  7.9e-01
+&gt; 3 mod_H2    8335  2.1e-01</code></pre>
 </div>
 </div>
 <div class="section level3">
@@ -536,9 +537,9 @@ difference isn’t just positive, it’s larger than 4.</p>
 &gt; 
 &gt;  Denominator\Numerator   |   [1] |   [positive] |   [strong]
 &gt; -----------------------------------------------------------
-&gt; [1] (Un-restricted)      |     1 |         2.00 |       4.70
-&gt; [positive] mom_hsyes &gt; 0 | 0.500 |            1 |       2.35
-&gt; [strong] mom_hsyes &gt; 4   | 0.213 |        0.426 |          1</code></pre>
+&gt; [1] (Un-restricted)      |     1 |         1.98 |       4.67
+&gt; [positive] mom_hsyes &gt; 0 | 0.504 |            1 |       2.35
+&gt; [strong] mom_hsyes &gt; 4   | 0.214 |        0.425 |          1</code></pre>
 <p>We can see the “strong” model is preferred over both the
 un-restricted model and the “positive” model.</p>
 <p>Again, we can use the transitive properties of Bayes factors to find
@@ -560,9 +561,9 @@ BF_{2r,0} &amp; = BF_{2,0} \times BF_{2r,2} \\
 <span><span class="va">BF_2r.2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">bf_rstr</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span></span>
 <span><span class="op">(</span><span class="va">BF_2r.0</span> <span class="op">&lt;-</span> <span class="va">BF_2.0</span> <span class="op">*</span> <span class="va">BF_2r.2</span><span class="op">)</span></span></code></pre></div>
-<pre><code>&gt; [1] 54774</code></pre>
+<pre><code>&gt; [1] 54396</code></pre>
 <p>So the data support the hypothesis that the difference is small but
-strictly positive 54774.05 times more than the hypothesis that the
+strictly positive 54395.64 times more than the hypothesis that the
 difference is exactly 0.</p>
 <p><strong>Because these restrictions are on the prior distribution,
 they are only appropriate for testing pre-planned (<em>a priori</em>)
@@ -625,7 +626,7 @@ of the three conditions:</p>
 <pre><code>&gt; Bayes Factor (Order-Restriction)
 &gt; 
 &gt; Hypothesis                         P(Prior) P(Posterior)   BF
-&gt; lemon &lt; control &amp; control &lt; sulfur     0.17         0.67 4.02
+&gt; lemon &lt; control &amp; control &lt; sulfur     0.17         0.67 4.00
 &gt; 
 &gt; * Bayes factors for the restricted model vs. the un-restricted model.</code></pre>
 <p>We can see that a-priori, this specific ordering of the 3 means has a
@@ -664,9 +665,9 @@ BF_{+,-} &amp; = BF_{+,0} \times BF_{0,-} \\
 &gt; 
 &gt;  Denominator\Numerator        |   [1] |   [positive] |   [negative]
 &gt; ------------------------------------------------------------------
-&gt; [1] (Un-restricted)           |     1 |        0.050 |         1.96
-&gt; [positive] lemon - sulfur &gt; 0 | 19.99 |            1 |        39.19
-&gt; [negative] lemon - sulfur &lt; 0 | 0.510 |        0.026 |            1</code></pre>
+&gt; [1] (Un-restricted)           |     1 |        0.049 |         1.96
+&gt; [positive] lemon - sulfur &gt; 0 | 20.23 |            1 |        39.56
+&gt; [negative] lemon - sulfur &lt; 0 | 0.511 |        0.025 |            1</code></pre>
 <p>The hypothesis that the lemon condition yields lower ratings than the
 sulfur condition is about 60 times more supported by the data than the
 hypothesis that the lemon condition has higher ratings than the sulfur
@@ -750,7 +751,7 @@ between the two groups is exactly 0:</p>
 &gt; 
 &gt; Parameter |       BF
 &gt; --------------------
-&gt; mom_hsyes | 5.93e+03
+&gt; mom_hsyes | 5.53e+03
 &gt; 
 &gt; * Evidence Against The Null: 0</code></pre>
 <p>(If we didn’t know the prior, the function would attempt to estimate
@@ -762,8 +763,8 @@ less accurate and unstable results:)</p>
 &gt; 
 &gt; Parameter   |       BF
 &gt; ----------------------
-&gt; (Intercept) | 4.19e+60
-&gt; mom_hsyes   | 5.95e+03
+&gt; (Intercept) | 1.61e+54
+&gt; mom_hsyes   | 5.50e+03
 &gt; 
 &gt; * Evidence Against The Null: 0</code></pre>
 <p>Looking at the Savage-Dickey density ratio for the
@@ -822,7 +823,7 @@ specifying a null-region instead of a point null:</p>
 &gt; 
 &gt; Parameter |     BF
 &gt; ------------------
-&gt; mom_hsyes | 153.11
+&gt; mom_hsyes | 158.61
 &gt; 
 &gt; * Evidence Against The Null: [-5.000, 5.000]</code></pre>
 <div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
@@ -860,7 +861,7 @@ alternative will be restricted to the region to the right of the null
 &gt; 
 &gt; Parameter |     BF
 &gt; ------------------
-&gt; mom_hsyes | 306.22
+&gt; mom_hsyes | 317.22
 &gt; 
 &gt; * Evidence Against The Null: [-5.000, 5.000]
 &gt; *                 Direction: Right-Sided test</code></pre>
@@ -906,7 +907,7 @@ higher than the prior densities.</p>
 &gt; 
 &gt; Parameter |     BF = 1 SI | Effects |   Component
 &gt; -------------------------------------------------
-&gt; mom_hsyes | [5.98, 17.62] |   fixed | conditional</code></pre>
+&gt; mom_hsyes | [5.95, 17.33] |   fixed | conditional</code></pre>
 <p>The argument <code>BF = 1</code> indicates that we want the interval
 to contain values that have gained support by a factor of at least 1
 (that is, <em>any</em> support at all).</p>
@@ -920,8 +921,8 @@ distribution:</p>
 &gt; 
 &gt; Parameter   |        95% HDI
 &gt; ----------------------------
-&gt; (Intercept) | [75.52, 83.06]
-&gt; mom_hsyes   | [ 5.56, 13.87]</code></pre>
+&gt; (Intercept) | [75.37, 82.81]
+&gt; mom_hsyes   | [ 5.58, 13.81]</code></pre>
 <p>Visually, we can see that the credibility of all the values within
 this interval has increased (and likewise the credibility of all the
 values outside this interval has decreased):</p>
@@ -1045,9 +1046,9 @@ these Bayesian (prior) models (after we already showed how do do so with
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;  condition Estimate 2.5 % 97.5 %
-&gt;    control     30.1 -3.10   63.3
-&gt;    lemon       30.1 -3.21   63.4
-&gt;    sulfur      30.1 -3.18   63.6
+&gt;    control     30.1 -3.38   63.4
+&gt;    lemon       30.1 -3.49   63.5
+&gt;    sulfur      30.1 -3.26   63.5
 &gt; 
 &gt; Type: response</code></pre>
 <div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
@@ -1057,9 +1058,9 @@ these Bayesian (prior) models (after we already showed how do do so with
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;  condition Estimate 2.5 % 97.5 %
-&gt;    control     30.4 -3.49   63.3
-&gt;    lemon       30.4 -3.22   63.2
-&gt;    sulfur      30.5 -3.62   63.6
+&gt;    control     30.3 -3.49   63.7
+&gt;    lemon       30.3 -3.60   63.7
+&gt;    sulfur      30.2 -3.80   64.0
 &gt; 
 &gt; Type: response</code></pre>
 <div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
@@ -1069,9 +1070,9 @@ these Bayesian (prior) models (after we already showed how do do so with
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;  condition Estimate 2.5 % 97.5 %
-&gt;    control     30.2 -3.38   63.6
-&gt;    lemon       30.2 -3.44   63.6
-&gt;    sulfur      30.2 -3.54   63.7
+&gt;    control     30.4 -3.27   63.7
+&gt;    lemon       30.4 -3.35   63.7
+&gt;    sulfur      30.5 -3.21   63.5
 &gt; 
 &gt; Type: response</code></pre>
 <p>We can see that for all 3 models, the means of all three groups have
@@ -1085,10 +1086,10 @@ this is not the case:</p>
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"condition"</span> <span class="op">=</span> <span class="st">"pairwise"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
-&gt;          Contrast Estimate 2.5 % 97.5 %
-&gt;  lemon - control  -0.00988 -3.98   3.88
-&gt;  sulfur - control -0.00188 -3.88   3.90
-&gt;  sulfur - lemon    0.01438 -5.51   5.61
+&gt;          Contrast  Estimate 2.5 % 97.5 %
+&gt;  lemon - control  -0.007215 -3.94   3.93
+&gt;  sulfur - control -0.011898 -3.95   3.90
+&gt;  sulfur - lemon   -0.000436 -5.61   5.55
 &gt; 
 &gt; Term: condition
 &gt; Type: response</code></pre>
@@ -1104,9 +1105,9 @@ two differences involving the <code>sulfer</code> condition:</p>
 <code class="sourceCode R"><span><span class="fu">avg_comparisons</span><span class="op">(</span><span class="va">mod_odor.sum_prior</span>, variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"condition"</span> <span class="op">=</span> <span class="st">"pairwise"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;          Contrast Estimate 2.5 % 97.5 %
-&gt;  lemon - control   0.00585 -5.57   5.56
-&gt;  sulfur - control  0.02792 -8.77   8.86
-&gt;  sulfur - lemon    0.01175 -8.74   8.78
+&gt;  lemon - control    0.0151 -5.61   5.59
+&gt;  sulfur - control   0.0213 -8.87   8.90
+&gt;  sulfur - lemon     0.0441 -8.80   8.85
 &gt; 
 &gt; Term: condition
 &gt; Type: response</code></pre>
@@ -1119,9 +1120,9 @@ prior distribution for all differences between the groups:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; 
 &gt;          Contrast Estimate 2.5 % 97.5 %
-&gt;  lemon - control   0.02520 -5.49   5.53
-&gt;  sulfur - control  0.00671 -5.53   5.54
-&gt;  sulfur - lemon   -0.01624 -5.51   5.51
+&gt;  lemon - control    0.0154 -5.62   5.64
+&gt;  sulfur - control   0.0112 -5.51   5.58
+&gt;  sulfur - lemon     0.0142 -5.49   5.56
 &gt; 
 &gt; Term: condition
 &gt; Type: response</code></pre>
@@ -1138,7 +1139,7 @@ different across the three models:</p>
 <pre><code>&gt; Bayes Factor (Order-Restriction)
 &gt; 
 &gt; Hypothesis        P(Prior) P(Posterior)   BF
-&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.25         0.77 3.05
+&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.25         0.77 3.12
 &gt; 
 &gt; * Bayes factors for the restricted model vs. the un-restricted model.</code></pre>
 <div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
@@ -1152,7 +1153,7 @@ different across the three models:</p>
 <pre><code>&gt; Bayes Factor (Order-Restriction)
 &gt; 
 &gt; Hypothesis        P(Prior) P(Posterior)   BF
-&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.20         0.74 3.68
+&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.20         0.73 3.71
 &gt; 
 &gt; * Bayes factors for the restricted model vs. the un-restricted model.</code></pre>
 <div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
@@ -1166,7 +1167,7 @@ different across the three models:</p>
 <pre><code>&gt; Bayes Factor (Order-Restriction)
 &gt; 
 &gt; Hypothesis        P(Prior) P(Posterior)   BF
-&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.17         0.71 4.24
+&gt; b2 &lt; b1 &amp; b1 &lt; b3     0.16         0.71 4.33
 &gt; 
 &gt; * Bayes factors for the restricted model vs. the un-restricted model.</code></pre>
 <p>We can see that while all models have the very similar posterior

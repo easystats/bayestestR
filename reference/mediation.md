@@ -251,12 +251,12 @@ mediation(m3, centrality = "mean", ci = 0.95)
 #> 
 #> Effect                 | Estimate |          95% ETI
 #> ----------------------------------------------------
-#> Direct Effect (ADE)    |   -0.041 | [-0.124,  0.041]
-#> Indirect Effect (ACME) |   -0.018 | [-0.043,  0.006]
-#> Mediator Effect        |   -0.241 | [-0.298, -0.183]
-#> Total Effect           |   -0.059 | [-0.145,  0.029]
+#> Direct Effect (ADE)    |   -0.040 | [-0.123,  0.042]
+#> Indirect Effect (ACME) |   -0.018 | [-0.043,  0.007]
+#> Mediator Effect        |   -0.242 | [-0.298, -0.187]
+#> Total Effect           |   -0.058 | [-0.143,  0.026]
 #> 
-#> Proportion mediated: 30.30% [-216.03%, 276.63%]
+#> Proportion mediated: 31.21% [-215.29%, 277.71%]
 #> 
 #> 
 #> The proportion mediated or its interval lies outside 0% to 100%. This

@@ -318,7 +318,7 @@ si(stan_model, prior = prior_d, parameters = "group", verbose = FALSE)
 #> 
 #> Parameter |    BF = 1 SI | Effects |   Component
 #> ------------------------------------------------
-#> group1    | [0.76, 2.41] |   fixed | conditional
+#> group1    | [0.69, 2.47] |   fixed | conditional
 
 # Or we can samples from the prior (more computationally intensive)
 # which gives less accurate and less stable results:
@@ -327,8 +327,8 @@ si(stan_model, verbose = FALSE)
 #> 
 #> Parameter   |    BF = 1 SI | Effects |   Component
 #> --------------------------------------------------
-#> (Intercept) | [0.43, 2.67] |   fixed | conditional
-#> group1      | [0.77, 2.40] |   fixed | conditional
+#> (Intercept) | [0.42, 2.66] |   fixed | conditional
+#> group1      | [0.66, 2.47] |   fixed | conditional
 
 
 # emmGrid objects
@@ -343,7 +343,7 @@ si(group_diff, prior = group_diff_prior, verbose = FALSE)
 #> 
 #> contrast        |      BF = 1 SI
 #> --------------------------------
-#> group1 - group2 | [-2.42, -0.74]
+#> group1 - group2 | [-2.42, -0.72]
 # }
 # brms models
 # -----------

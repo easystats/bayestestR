@@ -172,9 +172,9 @@ model <- suppressWarnings(rstanarm::stan_glm(
 ))
 effective_sample(model)
 #>     Parameter ESS_bulk ESS_tail
-#> 1 (Intercept)      195      131
-#> 2          wt      201      124
-#> 3        gear      221      129
+#> 1 (Intercept)      190      130
+#> 2          wt      216      215
+#> 3        gear      204      134
 
 model <- suppressWarnings(brms::brm(
   mpg ~ wt,

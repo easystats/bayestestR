@@ -225,9 +225,9 @@ if (require("rstanarm")) {
 }
 #> # The thresholds beyond which the effect is considered as significant (i.e., non-negligible) and large are |0.30| and |1.81| (corresponding respectively to 0.05 and 0.30 of the outcome's SD).
 #> 
-#> - (Intercept) (Median = 53.08, 95% CI [41.27, 64.84]) has 100.00%, 100.00% and 100.00% probability of being positive (> 0), significant (> 0.30) and large (> 1.81)
-#> - wt (Median = -8.13, 95% CI [-13.01, -3.96]) has 100.00%, 99.88% and 99.25% probability of being negative (< 0), significant (< -0.30) and large (< -1.81)
-#> - cyl (Median = -3.68, 95% CI [-5.52, -1.69]) has 100.00%, 99.88% and 96.88% probability of being negative (< 0), significant (< -0.30) and large (< -1.81)
-#> - wt:cyl (Median = 0.76, 95% CI [0.13, 1.39]) has 98.88%, 92.12% and 0.00% probability of being positive (> 0), significant (> 0.30) and large (> 1.81)
+#> - (Intercept) (Median = 52.66, 95% CI [40.62, 63.78]) has 100.00%, 100.00% and 100.00% probability of being positive (> 0), significant (> 0.30) and large (> 1.81)
+#> - wt (Median = -8.07, 95% CI [-12.39, -3.47]) has 100.00%, 100.00% and 99.88% probability of being negative (< 0), significant (< -0.30) and large (< -1.81)
+#> - cyl (Median = -3.56, 95% CI [-5.41, -1.51]) has 99.88%, 99.75% and 95.00% probability of being negative (< 0), significant (< -0.30) and large (< -1.81)
+#> - wt:cyl (Median = 0.72, 95% CI [0.07, 1.33]) has 98.25%, 90.00% and 0.00% probability of being positive (> 0), significant (> 0.30) and large (> 1.81)
 # }
 ```

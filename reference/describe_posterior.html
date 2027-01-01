@@ -452,15 +452,15 @@ Frontiers in Psychology 2019;10:2767. <a href="https://doi.org/10.3389/fpsyg.201
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Median |         95% CI |     pd |          ROPE | % in ROPE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  38.94 | [30.09, 47.23] |   100% | [-0.60, 0.60] |        0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.37 | [-6.57, -4.25] |   100% | [-0.60, 0.60] |        0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.38 | [-2.03,  1.30] | 63.50% | [-0.60, 0.60] |    44.74%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  39.37 | [26.47, 48.91] |   100% | [-0.60, 0.60] |        0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.58 | [-6.87, -3.92] |   100% | [-0.60, 0.60] |        0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.42 | [-2.17,  2.10] | 63.50% | [-0.60, 0.60] |    38.95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |  Rhat | ESS (tail)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 1.011 |        152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          | 1.017 |        155</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        | 1.007 |        138</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 0.999 |        134</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          | 1.001 |        151</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        | 1.000 |        105</span>
 <span class="r-in"><span><span class="fu">describe_posterior</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">model</span>,</span></span>
 <span class="r-in"><span>  centrality <span class="op">=</span> <span class="st">"all"</span>, dispersion <span class="op">=</span> <span class="cn">TRUE</span>, test <span class="op">=</span> <span class="st">"all"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
@@ -469,49 +469,49 @@ Frontiers in Psychology 2019;10:2767. <a href="https://doi.org/10.3389/fpsyg.201
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Median |  MAD |  Mean |   SD |   MAP |         95% CI | p (MAP)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  38.94 | 5.21 | 38.92 | 4.87 | 39.81 | [30.09, 47.23] |  &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.37 | 0.63 | -5.43 | 0.64 | -5.19 | [-6.57, -4.25] |  &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.38 | 0.92 | -0.34 | 0.90 | -0.80 | [-2.03,  1.30] |  0.843 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  39.37 | 5.84 | 39.01 | 5.96 | 38.58 | [26.47, 48.91] |  &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.58 | 0.80 | -5.55 | 0.80 | -5.46 | [-6.87, -3.92] |  &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.42 | 1.05 | -0.30 | 1.08 | -0.47 | [-2.17,  2.10] |  0.890 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |     pd | p (ROPE) |   ps |          ROPE | % in ROPE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |   100% |   &lt; .001 | 1.00 | [-0.60, 0.60] |        0%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> wt          |   100% |   &lt; .001 | 1.00 | [-0.60, 0.60] |        0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        | 63.50% |   0.425  | 0.42 | [-0.60, 0.60] |    44.74%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        | 63.50% |   0.370  | 0.42 | [-0.60, 0.60] |    38.95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Equivalence (ROPE) |       BF |  Rhat | ESS (tail)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |           Rejected | 1.14e+05 | 1.011 |        152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |           Rejected | 1.70e+04 | 1.017 |        155</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |          Undecided |    0.049 | 1.007 |        138</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Equivalence (ROPE) |     BF |  Rhat | ESS (tail)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |           Rejected | 246.87 | 0.999 |        134</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |           Rejected | 283.38 | 1.001 |        151</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |          Undecided |  0.064 | 1.000 |        105</span>
 <span class="r-in"><span><span class="fu">describe_posterior</span><span class="op">(</span><span class="va">model</span>, ci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.80</span>, <span class="fl">0.90</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Summary of Posterior Distribution</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Median |         80% CI |         90% CI |     pd |          ROPE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  38.94 | [33.06, 44.88] | [31.18, 46.44] |   100% | [-0.60, 0.60]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.37 | [-6.18, -4.57] | [-6.44, -4.40] |   100% | [-0.60, 0.60]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.38 | [-1.37,  0.86] | [-1.67,  1.20] | 63.50% | [-0.60, 0.60]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  39.37 | [30.95, 46.15] | [28.57, 47.86] |   100% | [-0.60, 0.60]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.58 | [-6.55, -4.52] | [-6.74, -4.26] |   100% | [-0.60, 0.60]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.42 | [-1.59,  1.18] | [-1.95,  1.67] | 63.50% | [-0.60, 0.60]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | % in ROPE |  Rhat | ESS (tail)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |        0% | 1.011 |        152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |        0% | 1.017 |        155</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |    44.74% | 1.007 |        138</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |        0% | 0.999 |        134</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |        0% | 1.001 |        151</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |    38.95% | 1.000 |        105</span>
 <span class="r-in"><span><span class="fu">describe_posterior</span><span class="op">(</span><span class="va">model</span>, rope_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="st">"default"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">Summary of Posterior Distribution</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Median |         95% CI |     pd |           ROPE | % in ROPE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  38.94 | [30.09, 47.23] |   100% | [-10.00, 5.00] |        0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.37 | [-6.57, -4.25] |   100% | [ -0.20, 0.20] |        0%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.38 | [-2.03,  1.30] | 63.50% | [ -0.10, 0.10] |     6.84%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |  39.37 | [26.47, 48.91] |   100% | [-10.00, 5.00] |        0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          |  -5.58 | [-6.87, -3.92] |   100% | [ -0.20, 0.20] |        0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        |  -0.42 | [-2.17,  2.10] | 63.50% | [ -0.10, 0.10] |     8.95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   |  Rhat | ESS (tail)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 1.011 |        152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> wt          | 1.017 |        155</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gear        | 1.007 |        138</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) | 0.999 |        134</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> wt          | 1.001 |        151</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gear        | 1.000 |        105</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># emmeans estimates</span></span></span>
 <span class="r-in"><span><span class="co"># -----------------------------------------------</span></span></span>
@@ -520,7 +520,7 @@ Frontiers in Psychology 2019;10:2767. <a href="https://doi.org/10.3389/fpsyg.201
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> X1      | Median |         95% CI |   pd |          ROPE | % in ROPE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> overall |  -5.37 | [-6.57, -4.25] | 100% | [-0.10, 0.10] |        0%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> overall |  -5.58 | [-6.87, -3.92] | 100% | [-0.10, 0.10] |        0%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># BayesFactor objects</span></span></span>
 <span class="r-in"><span><span class="co"># -----------------------------------------------</span></span></span>

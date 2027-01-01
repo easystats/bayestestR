@@ -238,15 +238,15 @@ ci(model, method = "ETI", ci = c(0.80, 0.89, 0.95))
 #> 
 #> Parameter   |        80% ETI |        89% ETI |        95% ETI | Effects |   Component
 #> --------------------------------------------------------------------------------------
-#> (Intercept) | [34.59, 39.93] | [34.12, 40.56] | [33.42, 41.04] |   fixed | conditional
-#> wt          | [-6.10, -4.52] | [-6.27, -4.33] | [-6.37, -4.20] |   fixed | conditional
+#> (Intercept) | [34.42, 40.20] | [34.09, 40.64] | [33.18, 41.21] |   fixed | conditional
+#> wt          | [-6.09, -4.54] | [-6.31, -4.35] | [-6.51, -4.12] |   fixed | conditional
 ci(model, method = "HDI", ci = c(0.80, 0.89, 0.95))
 #> Highest Density Interval 
 #> 
 #> Parameter   |        80% HDI |        89% HDI |        95% HDI
 #> --------------------------------------------------------------
-#> (Intercept) | [34.36, 39.67] | [34.20, 40.60] | [33.36, 40.92]
-#> wt          | [-6.09, -4.51] | [-6.37, -4.47] | [-6.37, -4.18]
+#> (Intercept) | [35.25, 40.54] | [33.80, 40.33] | [33.80, 41.49]
+#> wt          | [-6.08, -4.51] | [-6.25, -4.29] | [-6.45, -4.12]
 bf <- BayesFactor::ttestBF(x = rnorm(100, 1, 1))
 ci(bf, method = "ETI")
 #> Equal-Tailed Interval
@@ -266,11 +266,11 @@ ci(model, method = "ETI")
 #> 
 #> X1      |        95% ETI
 #> ------------------------
-#> overall | [-6.37, -4.20]
+#> overall | [-6.51, -4.12]
 ci(model, method = "HDI")
 #> Highest Density Interval
 #> 
 #> X1      |        95% HDI
 #> ------------------------
-#> overall | [-6.37, -4.18]
+#> overall | [-6.45, -4.12]
 ```

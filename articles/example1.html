@@ -215,12 +215,12 @@ coefficients) of the model.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">posteriors</span><span class="op">)</span> <span class="co"># Show the first 6 rows</span></span></code></pre></div>
 <pre><code>&gt;   (Intercept) Petal.Length
-&gt; 1         4.4         0.39
-&gt; 2         4.4         0.40
+&gt; 1         4.2         0.43
+&gt; 2         4.2         0.43
 &gt; 3         4.3         0.41
-&gt; 4         4.3         0.40
-&gt; 5         4.3         0.40
-&gt; 6         4.3         0.41</code></pre>
+&gt; 4         4.3         0.41
+&gt; 5         4.4         0.40
+&gt; 6         4.4         0.39</code></pre>
 <p>As we can see, the parameters take the form of a lengthy dataframe
 with two columns, corresponding to the <code>intercept</code> and the
 effect of <code>Petal.Length</code>. These columns contain the
@@ -472,7 +472,7 @@ you’re a chicken</em>). But, <strong>by how much?</strong></p>
 <pre><code>&gt; [1] 52</code></pre>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hdi.html">hdi</a></span><span class="op">(</span><span class="va">posteriors</span><span class="op">$</span><span class="va">feedsunflower</span><span class="op">)</span></span></code></pre></div>
-<pre><code>&gt; 95% HDI: [2.76, 101.93]</code></pre>
+<pre><code>&gt; 95% HDI: [2.26, 101.46]</code></pre>
 <p>It makes you fat by around 51 grams (the median). However, the
 uncertainty is quite high: <strong>there is 89% chance that the
 difference between the two feed types is between 14 and 91.</strong></p>
@@ -513,7 +513,7 @@ are not null</strong>, <em>i.e.</em>, which are outside this range.</p>
 &gt; 
 &gt; Inside ROPE
 &gt; -----------
-&gt; 4.95 %</code></pre>
+&gt; 4.98 %</code></pre>
 <p><strong>5% of the 89% CI can be considered as null</strong>. Is that
 a lot? Based on our <a href="https://easystats.github.io/bayestestR/articles/guidelines.html"><strong>guidelines</strong></a>,
 yes, it is too much. <strong>Based on this particular definition of
@@ -583,7 +583,7 @@ with the following:</p>
 &gt; 
 &gt; Parameter |     pd
 &gt; ------------------
-&gt; Posterior | 98.09%</code></pre>
+&gt; Posterior | 97.91%</code></pre>
 <p>Interestingly, it so happens that <strong>this index is usually
 highly correlated with the frequentist <em>p</em>-value</strong>. We
 could almost roughly infer the corresponding <em>p</em>-value with a
@@ -646,13 +646,13 @@ be run directly on the model:</p>
 &gt; 
 &gt; Parameter     | Median |           95% CI |     pd |          ROPE | % in ROPE
 &gt; ------------------------------------------------------------------------------
-&gt; (Intercept)   | 277.13 | [240.57, 312.75] |   100% | [-6.17, 6.17] |        0%
-&gt; feedsunflower |  51.69 | [  2.81, 102.04] | 98.09% | [-6.17, 6.17] |     1.01%
+&gt; (Intercept)   | 277.00 | [241.54, 312.66] |   100% | [-6.17, 6.17] |        0%
+&gt; feedsunflower |  51.75 | [  2.15, 101.38] | 97.91% | [-6.17, 6.17] |     1.05%
 &gt; 
 &gt; Parameter     |       BF |  Rhat | ESS (tail)
 &gt; ---------------------------------------------
-&gt; (Intercept)   | 1.77e+13 | 1.000 |      24371
-&gt; feedsunflower |    0.770 | 1.000 |      24697</code></pre>
+&gt; (Intercept)   | 1.69e+14 | 1.000 |      24250
+&gt; feedsunflower |    0.716 | 1.000 |      25002</code></pre>
 <p><strong>Tada!</strong> There we have it! The <strong>median</strong>,
 the <strong>CI</strong>, the <strong>pd</strong> and the <strong>ROPE
 percentage</strong>!</p>

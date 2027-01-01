@@ -189,8 +189,8 @@ obvious that people use it instead of the Bayesian framework… right?
 
 | Parameter | Median | 95% CI | pd | ROPE | % in ROPE | Rhat | ESS (tail) |
 |:---|---:|:---|:---|:---|---:|:---|---:|
-| (Intercept) | 4.30 | \[4.15, 4.46\] | 100% | \[-0.08, 0.08\] | 0% | 1.000 | 2562 |
-| Petal.Length | 0.41 | \[0.37, 0.45\] | 100% | \[-0.08, 0.08\] | 0% | 1.000 | 2584 |
+| (Intercept) | 4.31 | \[4.15, 4.47\] | 100% | \[-0.08, 0.08\] | 0% | 1.000 | 2807 |
+| Petal.Length | 0.41 | \[0.37, 0.45\] | 100% | \[-0.08, 0.08\] | 0% | 1.001 | 2583 |
 
 Summary of Posterior Distribution {.table style="width:99%;"}
 

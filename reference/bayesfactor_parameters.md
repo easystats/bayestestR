@@ -516,9 +516,9 @@ prior_d <- function(x, ...) dnorm(x, 0, 2, ...)
 bayesfactor_parameters(stan_model, prior = prior_d, parameters = "group")
 #> Bayes Factor (Savage-Dickey density ratio) 
 #> 
-#> Parameter |   BF
-#> ----------------
-#> group1    | 9.57
+#> Parameter |    BF
+#> -----------------
+#> group1    | 15.23
 #> 
 #> * Evidence Against The Null: 0
 #> 
@@ -528,10 +528,10 @@ bayesfactor_parameters(stan_model, prior = prior_d, parameters = "group")
 bayesfactor_parameters(stan_model, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio) 
 #> 
-#> Parameter   |   BF
-#> ------------------
-#> (Intercept) | 3.31
-#> group1      | 9.93
+#> Parameter   |    BF
+#> -------------------
+#> (Intercept) |  2.98
+#> group1      | 15.28
 #> 
 #> * Evidence Against The Null: 0
 #> 
@@ -544,9 +544,9 @@ bayesfactor_parameters(stan_model,
 )
 #> Bayes Factor (Null-Interval) 
 #> 
-#> Parameter |   BF
-#> ----------------
-#> group1    | 9.64
+#> Parameter |    BF
+#> -----------------
+#> group1    | 15.04
 #> 
 #> * Evidence Against The Null: [-0.202, 0.202]
 #> 
@@ -562,9 +562,9 @@ group_diff_prior <- pairs(emmeans(unupdate(stan_model), ~group))
 bayesfactor_parameters(group_diff, prior = group_diff_prior, verbose = FALSE)
 #> Bayes Factor (Savage-Dickey density ratio)
 #> 
-#> contrast        |   BF
-#> ----------------------
-#> group1 - group2 | 9.02
+#> contrast        |    BF
+#> -----------------------
+#> group1 - group2 | 14.16
 #> 
 #> * Evidence Against The Null: 0
 #> 

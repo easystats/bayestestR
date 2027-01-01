@@ -111,12 +111,12 @@ the model.
 [`head`](https://rdrr.io/r/utils/head.html)`(``posteriors``)`` ``# Show the first 6 rows`
 
     >   (Intercept) Petal.Length
-    > 1         4.4         0.39
-    > 2         4.4         0.40
+    > 1         4.2         0.43
+    > 2         4.2         0.43
     > 3         4.3         0.41
-    > 4         4.3         0.40
-    > 5         4.3         0.40
-    > 6         4.3         0.41
+    > 4         4.3         0.41
+    > 5         4.4         0.40
+    > 6         4.4         0.39
 
 As we can see, the parameters take the form of a lengthy dataframe with
 two columns, corresponding to the `intercept` and the effect of
@@ -399,7 +399,7 @@ Let us compute the **median** and the **CI**:
 \
 [`hdi`](https://easystats.github.io/bayestestR/reference/hdi.md)`(``posteriors``$``feedsunflower``)`
 
-    > 95% HDI: [2.76, 101.93]
+    > 95% HDI: [2.26, 101.46]
 
 It makes you fat by around 51 grams (the median). However, the
 uncertainty is quite high: **there is 89% chance that the difference
@@ -443,7 +443,7 @@ outside this range.
     > 
     > Inside ROPE
     > -----------
-    > 4.95 %
+    > 4.98 %
 
 **5% of the 89% CI can be considered as null**. Is that a lot? Based on
 our
@@ -529,7 +529,7 @@ It can, in fact, be computed more easily with the following:
     > 
     > Parameter |     pd
     > ------------------
-    > Posterior | 98.09%
+    > Posterior | 97.91%
 
 Interestingly, it so happens that **this index is usually highly
 correlated with the frequentist *p*-value**. We could almost roughly
@@ -596,13 +596,13 @@ run directly on the model:
     > 
     > Parameter     | Median |           95% CI |     pd |          ROPE | % in ROPE
     > ------------------------------------------------------------------------------
-    > (Intercept)   | 277.13 | [240.57, 312.75] |   100% | [-6.17, 6.17] |        0%
-    > feedsunflower |  51.69 | [  2.81, 102.04] | 98.09% | [-6.17, 6.17] |     1.01%
+    > (Intercept)   | 277.00 | [241.54, 312.66] |   100% | [-6.17, 6.17] |        0%
+    > feedsunflower |  51.75 | [  2.15, 101.38] | 97.91% | [-6.17, 6.17] |     1.05%
     > 
     > Parameter     |       BF |  Rhat | ESS (tail)
     > ---------------------------------------------
-    > (Intercept)   | 1.77e+13 | 1.000 |      24371
-    > feedsunflower |    0.770 | 1.000 |      24697
+    > (Intercept)   | 1.69e+14 | 1.000 |      24250
+    > feedsunflower |    0.716 | 1.000 |      25002
 
 **Tada!** There we have it! The **median**, the **CI**, the **pd** and
 the **ROPE percentage**!

@@ -350,7 +350,7 @@ print(test, digits = 4)
 # \donttest{
 model <- rstanarm::stan_glm(mpg ~ wt + cyl, data = mtcars, refresh = 0)
 equivalence_test(model)
-#> Possible multicollinearity between cyl and wt (r = 0.78). This might
+#> Possible multicollinearity between cyl and wt (r = 0.79). This might
 #>   lead to inappropriate results. See 'Details' in '?equivalence_test'.
 #> # Test for Practical Equivalence
 #> 
@@ -358,44 +358,44 @@ equivalence_test(model)
 #> 
 #> Parameter   |       H0 | inside ROPE |        95% ETI
 #> -----------------------------------------------------
-#> (Intercept) | Rejected |      0.00 % | [36.07, 43.16]
-#> wt          | Rejected |      0.00 % | [-4.70, -1.67]
-#> cyl         | Rejected |      0.00 % | [-2.30, -0.65]
+#> (Intercept) | Rejected |      0.00 % | [36.21, 43.15]
+#> wt          | Rejected |      0.00 % | [-4.77, -1.62]
+#> cyl         | Rejected |      0.00 % | [-2.38, -0.66]
 #> 
 #> 
 # multiple ROPE ranges - asymmetric, symmetric, default
 equivalence_test(model, range = list(c(10, 40), c(-5, -4), "default"))
-#> Possible multicollinearity between cyl and wt (r = 0.78). This might
+#> Possible multicollinearity between cyl and wt (r = 0.79). This might
 #>   lead to inappropriate results. See 'Details' in '?equivalence_test'.
 #> # Test for Practical Equivalence
 #> 
 #> Parameter   |        H0 | inside ROPE |        95% ETI |           ROPE
 #> -----------------------------------------------------------------------
-#> (Intercept) | Undecided |     57.16 % | [36.07, 43.16] | [10.00, 40.00]
-#> wt          | Undecided |     12.18 % | [-4.70, -1.67] | [-5.00, -4.00]
-#> cyl         |  Rejected |      0.00 % | [-2.30, -0.65] |  [-0.10, 0.10]
+#> (Intercept) | Undecided |     58.95 % | [36.21, 43.15] | [10.00, 40.00]
+#> wt          | Undecided |     13.58 % | [-4.77, -1.62] | [-5.00, -4.00]
+#> cyl         |  Rejected |      0.00 % | [-2.38, -0.66] |  [-0.10, 0.10]
 #> 
 #> 
 # named ROPE ranges
 equivalence_test(model, range = list(wt = c(-5, -4), `(Intercept)` = c(10, 40)))
-#> Possible multicollinearity between cyl and wt (r = 0.78). This might
+#> Possible multicollinearity between cyl and wt (r = 0.79). This might
 #>   lead to inappropriate results. See 'Details' in '?equivalence_test'.
 #> # Test for Practical Equivalence
 #> 
 #> Parameter   |        H0 | inside ROPE |        95% ETI |           ROPE
 #> -----------------------------------------------------------------------
-#> (Intercept) | Undecided |     57.16 % | [36.07, 43.16] | [10.00, 40.00]
-#> wt          | Undecided |     12.18 % | [-4.70, -1.67] | [-5.00, -4.00]
-#> cyl         |  Rejected |      0.00 % | [-2.30, -0.65] |  [-0.10, 0.10]
+#> (Intercept) | Undecided |     58.95 % | [36.21, 43.15] | [10.00, 40.00]
+#> wt          | Undecided |     13.58 % | [-4.77, -1.62] | [-5.00, -4.00]
+#> cyl         |  Rejected |      0.00 % | [-2.38, -0.66] |  [-0.10, 0.10]
 #> 
 #> 
 
 # plot result
 test <- equivalence_test(model)
-#> Possible multicollinearity between cyl and wt (r = 0.78). This might
+#> Possible multicollinearity between cyl and wt (r = 0.79). This might
 #>   lead to inappropriate results. See 'Details' in '?equivalence_test'.
 plot(test)
-#> Picking joint bandwidth of 0.0898
+#> Picking joint bandwidth of 0.0917
 
 
 equivalence_test(emmeans::emtrends(model, ~1, "wt", data = mtcars))
@@ -405,7 +405,7 @@ equivalence_test(emmeans::emtrends(model, ~1, "wt", data = mtcars))
 #> 
 #> X1      |       H0 | inside ROPE |        95% ETI
 #> -------------------------------------------------
-#> overall | Rejected |      0.00 % | [-4.70, -1.67]
+#> overall | Rejected |      0.00 % | [-4.77, -1.62]
 #> 
 #> 
 
@@ -415,8 +415,8 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 1e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.1 seconds.
+#> Chain 1: Gradient evaluation took 9e-06 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.09 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -433,15 +433,15 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 0.012 seconds (Warm-up)
-#> Chain 1:                0.01 seconds (Sampling)
-#> Chain 1:                0.022 seconds (Total)
+#> Chain 1:  Elapsed Time: 0.016 seconds (Warm-up)
+#> Chain 1:                0.013 seconds (Sampling)
+#> Chain 1:                0.029 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 4e-06 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.04 seconds.
+#> Chain 2: Gradient evaluation took 3e-06 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -458,15 +458,15 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 0.013 seconds (Warm-up)
-#> Chain 2:                0.012 seconds (Sampling)
-#> Chain 2:                0.025 seconds (Total)
+#> Chain 2:  Elapsed Time: 0.017 seconds (Warm-up)
+#> Chain 2:                0.015 seconds (Sampling)
+#> Chain 2:                0.032 seconds (Total)
 #> Chain 2: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 3).
 #> Chain 3: 
-#> Chain 3: Gradient evaluation took 4e-06 seconds
-#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.04 seconds.
+#> Chain 3: Gradient evaluation took 3e-06 seconds
+#> Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
 #> Chain 3: Adjust your expectations accordingly!
 #> Chain 3: 
 #> Chain 3: 
@@ -483,9 +483,9 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 3: 
-#> Chain 3:  Elapsed Time: 0.013 seconds (Warm-up)
-#> Chain 3:                0.012 seconds (Sampling)
-#> Chain 3:                0.025 seconds (Total)
+#> Chain 3:  Elapsed Time: 0.017 seconds (Warm-up)
+#> Chain 3:                0.015 seconds (Sampling)
+#> Chain 3:                0.032 seconds (Total)
 #> Chain 3: 
 #> 
 #> SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 4).
@@ -508,9 +508,9 @@ model <- brms::brm(mpg ~ wt + cyl, data = mtcars)
 #> Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
 #> Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
 #> Chain 4: 
-#> Chain 4:  Elapsed Time: 0.013 seconds (Warm-up)
-#> Chain 4:                0.017 seconds (Sampling)
-#> Chain 4:                0.03 seconds (Total)
+#> Chain 4:  Elapsed Time: 0.016 seconds (Warm-up)
+#> Chain 4:                0.015 seconds (Sampling)
+#> Chain 4:                0.031 seconds (Total)
 #> Chain 4: 
 equivalence_test(model)
 #> Possible multicollinearity between b_cyl and b_wt (r = 0.77). This might

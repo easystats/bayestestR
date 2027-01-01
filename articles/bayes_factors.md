@@ -215,7 +215,7 @@ models. In such a case, the Bayes factor is a measure of the
     > *   Bayes Factor Type: marginal likelihoods (bridgesampling)
 
 We can see that both models that allow for a difference between the
-groups are much more supported by the data - with BF\>11661.33 -
+groups are much more supported by the data - with BF\>11660.01 -
 compared to the null (intercept only).
 
 Note that **interpretation guides** for Bayes factors can be found in
@@ -359,7 +359,7 @@ is meant to provide Bayes Factors per predictor, similar to JASP’s
 *Effects* option.)
 
 We can see that across the 3 models under consideration, models *with*
-the `mom_hs` term fit the data 27977.06 times more than the model
+the `mom_hs` term fit the data 27994.51 times more than the model
 *without* that term.
 
 #### Averaging posteriors
@@ -379,6 +379,7 @@ can also average the **posterior estimate** across models.
     > Iteration: 2
     > Iteration: 3
     > Iteration: 4
+    > Iteration: 5
 
     > Iteration: 1
     > Iteration: 2
@@ -402,8 +403,8 @@ comes from the second model.
 
     >    Model weights pweights
     > 1 mod_H0       1  2.5e-05
-    > 2 mod_H1   31662  7.9e-01
-    > 3 mod_H2    8338  2.1e-01
+    > 2 mod_H1   31664  7.9e-01
+    > 3 mod_H2    8335  2.1e-01
 
 ### Order restricted models
 
@@ -467,9 +468,9 @@ Here too we can obtain a matrix of BFs between all models:
     > 
     >  Denominator\Numerator   |   [1] |   [positive] |   [strong]
     > -----------------------------------------------------------
-    > [1] (Un-restricted)      |     1 |         2.00 |       4.70
-    > [positive] mom_hsyes > 0 | 0.500 |            1 |       2.35
-    > [strong] mom_hsyes > 4   | 0.213 |        0.426 |          1
+    > [1] (Un-restricted)      |     1 |         1.98 |       4.67
+    > [positive] mom_hsyes > 0 | 0.504 |            1 |       2.35
+    > [strong] mom_hsyes > 4   | 0.214 |        0.425 |          1
 
 We can see the “strong” model is preferred over both the un-restricted
 model and the “positive” model.
@@ -491,10 +492,10 @@ BF comparing \mathcal{H}\_{2r} and \mathcal{H}\_0:
 \
 `(``BF_2r.0`` ``<-`` ``BF_2.0`` ``*`` ``BF_2r.2``)`
 
-    > [1] 54774
+    > [1] 54396
 
 So the data support the hypothesis that the difference is small but
-strictly positive 54774.05 times more than the hypothesis that the
+strictly positive 54395.64 times more than the hypothesis that the
 difference is exactly 0.
 
 **Because these restrictions are on the prior distribution, they are
@@ -574,7 +575,7 @@ the three conditions:
     > Bayes Factor (Order-Restriction)
     > 
     > Hypothesis                         P(Prior) P(Posterior)   BF
-    > lemon < control & control < sulfur     0.17         0.67 4.02
+    > lemon < control & control < sulfur     0.17         0.67 4.00
     > 
     > * Bayes factors for the restricted model vs. the un-restricted model.
 
@@ -616,9 +617,9 @@ difference is negative*:
     > 
     >  Denominator\Numerator        |   [1] |   [positive] |   [negative]
     > ------------------------------------------------------------------
-    > [1] (Un-restricted)           |     1 |        0.050 |         1.96
-    > [positive] lemon - sulfur > 0 | 19.99 |            1 |        39.19
-    > [negative] lemon - sulfur < 0 | 0.510 |        0.026 |            1
+    > [1] (Un-restricted)           |     1 |        0.049 |         1.96
+    > [positive] lemon - sulfur > 0 | 20.23 |            1 |        39.56
+    > [negative] lemon - sulfur < 0 | 0.511 |        0.025 |            1
 
 The hypothesis that the lemon condition yields lower ratings than the
 sulfur condition is about 60 times more supported by the data than the
@@ -707,7 +708,7 @@ between the two groups is exactly 0:
     > 
     > Parameter |       BF
     > --------------------
-    > mom_hsyes | 5.93e+03
+    > mom_hsyes | 5.53e+03
     > 
     > * Evidence Against The Null: 0
 
@@ -723,8 +724,8 @@ but this produces less accurate and unstable results:)
     > 
     > Parameter   |       BF
     > ----------------------
-    > (Intercept) | 4.19e+60
-    > mom_hsyes   | 5.95e+03
+    > (Intercept) | 1.61e+54
+    > mom_hsyes   | 5.50e+03
     > 
     > * Evidence Against The Null: 0
 
@@ -795,7 +796,7 @@ by specifying a null-region instead of a point null:
     > 
     > Parameter |     BF
     > ------------------
-    > mom_hsyes | 153.11
+    > mom_hsyes | 158.61
     > 
     > * Evidence Against The Null: [-5.000, 5.000]
 
@@ -836,7 +837,7 @@ alternative will be restricted to the region to the right of the null
     > 
     > Parameter |     BF
     > ------------------
-    > mom_hsyes | 306.22
+    > mom_hsyes | 317.22
     > 
     > * Evidence Against The Null: [-5.000, 5.000]
     > *                 Direction: Right-Sided test
@@ -887,7 +888,7 @@ function:
     > 
     > Parameter |     BF = 1 SI | Effects |   Component
     > -------------------------------------------------
-    > mom_hsyes | [5.98, 17.62] |   fixed | conditional
+    > mom_hsyes | [5.95, 17.33] |   fixed | conditional
 
 The argument `BF = 1` indicates that we want the interval to contain
 values that have gained support by a factor of at least 1 (that is,
@@ -905,8 +906,8 @@ distribution:
     > 
     > Parameter   |        95% HDI
     > ----------------------------
-    > (Intercept) | [75.52, 83.06]
-    > mom_hsyes   | [ 5.56, 13.87]
+    > (Intercept) | [75.37, 82.81]
+    > mom_hsyes   | [ 5.58, 13.81]
 
 Visually, we can see that the credibility of all the values within this
 interval has increased (and likewise the credibility of all the values
@@ -1038,9 +1039,9 @@ how do do so with [emmeans](https://rvlenth.github.io/emmeans/) above).
 
     > 
     >  condition Estimate 2.5 % 97.5 %
-    >    control     30.1 -3.10   63.3
-    >    lemon       30.1 -3.21   63.4
-    >    sulfur      30.1 -3.18   63.6
+    >    control     30.1 -3.38   63.4
+    >    lemon       30.1 -3.49   63.5
+    >    sulfur      30.1 -3.26   63.5
     > 
     > Type: response
 
@@ -1052,9 +1053,9 @@ how do do so with [emmeans](https://rvlenth.github.io/emmeans/) above).
 
     > 
     >  condition Estimate 2.5 % 97.5 %
-    >    control     30.4 -3.49   63.3
-    >    lemon       30.4 -3.22   63.2
-    >    sulfur      30.5 -3.62   63.6
+    >    control     30.3 -3.49   63.7
+    >    lemon       30.3 -3.60   63.7
+    >    sulfur      30.2 -3.80   64.0
     > 
     > Type: response
 
@@ -1066,9 +1067,9 @@ how do do so with [emmeans](https://rvlenth.github.io/emmeans/) above).
 
     > 
     >  condition Estimate 2.5 % 97.5 %
-    >    control     30.2 -3.38   63.6
-    >    lemon       30.2 -3.44   63.6
-    >    sulfur      30.2 -3.54   63.7
+    >    control     30.4 -3.27   63.7
+    >    lemon       30.4 -3.35   63.7
+    >    sulfur      30.5 -3.21   63.5
     > 
     > Type: response
 
@@ -1085,10 +1086,10 @@ this is not the case:
 `)`
 
     > 
-    >          Contrast Estimate 2.5 % 97.5 %
-    >  lemon - control  -0.00988 -3.98   3.88
-    >  sulfur - control -0.00188 -3.88   3.90
-    >  sulfur - lemon    0.01438 -5.51   5.61
+    >          Contrast  Estimate 2.5 % 97.5 %
+    >  lemon - control  -0.007215 -3.94   3.93
+    >  sulfur - control -0.011898 -3.95   3.90
+    >  sulfur - lemon   -0.000436 -5.61   5.55
     > 
     > Term: condition
     > Type: response
@@ -1107,9 +1108,9 @@ difference is much narrower than the other two differences involving the
 
     > 
     >          Contrast Estimate 2.5 % 97.5 %
-    >  lemon - control   0.00585 -5.57   5.56
-    >  sulfur - control  0.02792 -8.77   8.86
-    >  sulfur - lemon    0.01175 -8.74   8.78
+    >  lemon - control    0.0151 -5.61   5.59
+    >  sulfur - control   0.0213 -8.87   8.90
+    >  sulfur - lemon     0.0441 -8.80   8.85
     > 
     > Term: condition
     > Type: response
@@ -1127,9 +1128,9 @@ the groups:
 
     > 
     >          Contrast Estimate 2.5 % 97.5 %
-    >  lemon - control   0.02520 -5.49   5.53
-    >  sulfur - control  0.00671 -5.53   5.54
-    >  sulfur - lemon   -0.01624 -5.51   5.51
+    >  lemon - control    0.0154 -5.62   5.64
+    >  sulfur - control   0.0112 -5.51   5.58
+    >  sulfur - lemon     0.0142 -5.49   5.56
     > 
     > Term: condition
     > Type: response
@@ -1149,7 +1150,7 @@ different across the three models:
     > Bayes Factor (Order-Restriction)
     > 
     > Hypothesis        P(Prior) P(Posterior)   BF
-    > b2 < b1 & b1 < b3     0.25         0.77 3.05
+    > b2 < b1 & b1 < b3     0.25         0.77 3.12
     > 
     > * Bayes factors for the restricted model vs. the un-restricted model.
 
@@ -1165,7 +1166,7 @@ different across the three models:
     > Bayes Factor (Order-Restriction)
     > 
     > Hypothesis        P(Prior) P(Posterior)   BF
-    > b2 < b1 & b1 < b3     0.20         0.74 3.68
+    > b2 < b1 & b1 < b3     0.20         0.73 3.71
     > 
     > * Bayes factors for the restricted model vs. the un-restricted model.
 
@@ -1181,7 +1182,7 @@ different across the three models:
     > Bayes Factor (Order-Restriction)
     > 
     > Hypothesis        P(Prior) P(Posterior)   BF
-    > b2 < b1 & b1 < b3     0.17         0.71 4.24
+    > b2 < b1 & b1 < b3     0.16         0.71 4.33
     > 
     > * Bayes factors for the restricted model vs. the un-restricted model.
 

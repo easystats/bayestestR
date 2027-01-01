@@ -151,7 +151,7 @@ about
     > Parameter   |     pd
     > --------------------
     > (Intercept) |   100%
-    > Sepal.Width | 91.65%
+    > Sepal.Width | 92.33%
 
 ![Density plot of the posterior of the Sepal.Width coefficient with the
 ROPE region shaded, showing about 16% of the posterior inside the
@@ -162,7 +162,7 @@ ROPE.](region_of_practical_equivalence_files/figure-html/unnamed-chunk-5-2.png)
     > Parameter   | Inside ROPE
     > -------------------------
     > (Intercept) |      0.00 %
-    > Sepal.Width |     16.28 %
+    > Sepal.Width |     14.70 %
 
 We can see that the *pd* and the percentage in ROPE of the linear
 relationship between **Sepal.Length** and **Sepal.Width** are
@@ -197,7 +197,7 @@ direction.](region_of_practical_equivalence_files/figure-html/unnamed-chunk-9-1.
     > Parameter          |     pd
     > ---------------------------
     > (Intercept)        |   100%
-    > Sepal.Width_scaled | 91.65%
+    > Sepal.Width_scaled | 92.33%
 
 ![Density plot of the posterior of the Sepal.Width_scaled coefficient
 with the ROPE region shaded. Almost none of the posterior lies inside

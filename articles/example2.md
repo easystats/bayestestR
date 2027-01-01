@@ -332,13 +332,13 @@ distribution using our old pal
     > 
     > Parameter   | Median |          95% CI |     pd |          ROPE | % in ROPE
     > ---------------------------------------------------------------------------
-    > (Intercept) |  -6.13 | [-10.50, -2.27] | 99.95% | [-0.18, 0.18] |        0%
-    > Sepal.Width |   2.13 | [  0.80,  3.65] | 99.96% | [-0.18, 0.18] |        0%
+    > (Intercept) |  -6.17 | [-10.49, -2.29] | 99.91% | [-0.18, 0.18] |        0%
+    > Sepal.Width |   2.15 | [  0.80,  3.64] | 99.90% | [-0.18, 0.18] |        0%
     > 
     > Parameter   |    BF |  Rhat | ESS (tail)
     > ----------------------------------------
-    > (Intercept) | 17.10 | 1.000 |      23140
-    > Sepal.Width | 15.15 | 1.000 |      23099
+    > (Intercept) | 12.43 | 1.000 |      22908
+    > Sepal.Width | 11.44 | 1.000 |      22939
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`performance`](https://easystats.github.io/performance/)`)`\
@@ -349,11 +349,11 @@ distribution using our old pal
     > 
     > ELPD    | ELPD_SE | LOOIC | LOOIC_SE |  WAIC |    R2 |  RMSE | Sigma | Log_loss
     > -------------------------------------------------------------------------------
-    > -66.285 |   3.062 | 132.6 |    6.124 | 132.6 | 0.099 | 0.477 |     1 |    0.643
+    > -66.289 |   3.064 | 132.6 |    6.129 | 132.6 | 0.100 | 0.477 |     1 |    0.643
     > 
     > ELPD    | Score_log | Score_spherical
     > -------------------------------------
-    > -66.285 |   -35.558 |           0.014
+    > -66.289 |   -35.448 |           0.014
 
 ### Visualise the indices
 

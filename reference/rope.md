@@ -375,7 +375,7 @@ rope(model)
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |     44.21 %
+#> gear        |     46.32 %
 #> 
 rope(model, ci = c(0.90, 0.95))
 #> # Proportions of samples inside the ROPE [-0.60, 0.60]:
@@ -386,7 +386,7 @@ rope(model, ci = c(0.90, 0.95))
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |     46.67 %
+#> gear        |     48.89 %
 #> 
 #> 
 #> ROPE for the 95% HDI:
@@ -395,7 +395,7 @@ rope(model, ci = c(0.90, 0.95))
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |     44.21 %
+#> gear        |     46.32 %
 #> 
 #> 
 
@@ -407,7 +407,7 @@ rope(model, range = list(c(-10, 5), c(-0.2, 0.2), "default"))
 #> -------------------------
 #> (Intercept) |      0.00 %
 #> wt          |      0.00 %
-#> gear        |      7.37 %
+#> gear        |      5.79 %
 #> 
 
 # named ROPE ranges

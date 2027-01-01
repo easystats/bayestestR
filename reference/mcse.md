@@ -147,8 +147,8 @@ model <- suppressWarnings(
 )
 mcse(model)
 #>     Parameter       MCSE
-#> 1 (Intercept) 0.22157861
-#> 2          wt 0.05058589
-#> 3          am 0.07727318
+#> 1 (Intercept) 0.17687618
+#> 2          wt 0.04729931
+#> 3          am 0.07645828
 # }
 ```
