@@ -72,7 +72,12 @@ describe_prior.brmsfit <- function(model, parameters = NULL, ...) {
     cp <- cp[cp$Effects == "fixed", ]
   }
 
-  if (!is.null(parameters) && !all(priors$Parameter %in% parameters)) {
+  if (!is.null(parameters) && !all(priors$Parameter %in% parameters) && all(parameters %in% priors$Parameter)) { # nolint
+    # parameter names of the model and of the priors are identical (e.g.
+    # `b_cyl_Intercept` in multivariate brms models), keep requested rows
+    priors <- priors[priors$Parameter %in% parameters, , drop = FALSE]
+    row.names(priors) <- NULL
+  } else if (!is.null(parameters) && !all(priors$Parameter %in% parameters)) {
     cp$Cleaned_Parameter <- gsub("(.*)(\\.|\\[)\\d+(\\.|\\])", "\\1", cp$Cleaned_Parameter)
     cp$Cleaned_Parameter[cp$Cleaned_Parameter == "Intercept"] <- "(Intercept)"
     colnames(priors)[1] <- "Cleaned_Parameter"
