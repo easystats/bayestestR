@@ -35,9 +35,9 @@ test_that("hdi method density", {
 
   expect_warning(hdi(c(2, 3, NA), method = "density"), "too short")
   expect_warning(hdi(c(2, 3), method = "density"), "too short")
-  expect_message(hdi(distribution_normal(1000), ci = 0.0000001, method = "density"))
-  expect_warning(hdi(distribution_normal(1000), ci = 950, method = "density"))
-  expect_message(hdi(c(0, 0, 0), method = "density"))
+  expect_message(hdi(distribution_normal(1000), ci = 0.0000001, method = "density"), regexp = "solution for")
+  expect_warning(hdi(distribution_normal(1000), ci = 950, method = "density"), regexp = "returning NAs")
+  expect_message(hdi(c(0, 0, 0), method = "density"), regexp = "solution for")
 })
 
 
@@ -111,17 +111,14 @@ test_that("ci - BayesFactor", {
 })
 
 
-# deprecated spi() ----------------------
+# spi() ---------------------------------
 
-test_that("spi() is deprecated and returns hdi(method = 'density')", {
+test_that("spi() returns hdi(method = 'density')", {
   skip_if_not_installed("quadprog")
   set.seed(123)
   x <- rnorm(1000)
-  expect_warning(
-    out <- spi(x, ci = c(0.8, 0.95)),
-    "hdi(method = \"density\")",
-    fixed = TRUE,
-    class = "deprecatedWarning"
+  expect_identical(
+    spi(x, ci = c(0.8, 0.95)),
+    hdi(x, ci = c(0.8, 0.95), method = "density")
   )
-  expect_identical(out, hdi(x, ci = c(0.8, 0.95), method = "density"))
 })

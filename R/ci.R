@@ -75,6 +75,10 @@
 #' ci(model, method = "HDI")
 #' @export
 ci <- function(x, ...) {
+  # emmGrid and marginaleffects objects use `ci = NULL` as "default level"
+  if (!inherits(x, c("emmGrid", "emm_list", "slopes", "comparisons", "predictions"))) {
+    .check_ci_not_null("ci", ...)
+  }
   UseMethod("ci")
 }
 
@@ -129,14 +133,25 @@ ci <- function(x, ...) {
     )
   } else if (tolower(method) == "spi") {
     return(
-      hdi(
+      spi(
         x,
         ci = ci,
         effects = effects,
         component = component,
         parameters = parameters,
         verbose = verbose,
-        method = "density",
+        ...
+      )
+    )
+  } else if (tolower(method) == "hdr") {
+    return(
+      hdr(
+        x,
+        ci = ci,
+        effects = effects,
+        component = component,
+        parameters = parameters,
+        verbose = verbose,
         ...
       )
     )
@@ -169,7 +184,8 @@ ci <- function(x, ...) {
       "`method` should be 'ETI' (for equal-tailed interval), ",
       "'HDI' (for highest density interval), 'BCI' (for bias corrected and ",
       "accelerated bootstrap intervals), 'SPI' (for shortest probability ",
-      "interval), 'SI' (for support interval) or 'curve' (for a joint curve band)."
+      "interval), 'HDR' (for highest density region), 'SI' (for support ",
+      "interval), or 'curve' (for a joint curve band)."
     ))
   }
 }

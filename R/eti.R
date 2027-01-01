@@ -44,6 +44,7 @@
 #'
 #' @export
 eti <- function(x, ...) {
+  .check_ci_not_null("eti", ...)
   UseMethod("eti")
 }
 

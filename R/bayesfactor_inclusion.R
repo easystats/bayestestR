@@ -1,4 +1,7 @@
 #' Inclusion Bayes Factors for testing predictors across Bayesian models
+#'
+#' This method computes Bayes factors for the inclusion / exclusion of a _term_ across different
+#' models (whose marginal likelihoods have been found with [bayesfactor_models()]).
 #' \cr\cr
 #' The `bf_*` function is an alias of the main function.
 #' \cr\cr
@@ -22,6 +25,7 @@
 #'   than models without effect \eqn{X}?
 #'
 #' ## Match Models
+#'
 #' If `match_models=FALSE` (default), Inclusion BFs are computed by comparing
 #' all models with a term against all models without that term. If `TRUE`,
 #' comparison is restricted to models that (1) do not include any interactions
@@ -81,22 +85,25 @@
 #'   [Blog post](https://www.cogsci.nl/blog/interpreting-bayesian-repeated-measures-in-jasp).
 #'
 #' @export
-bayesfactor_inclusion <- function(models,
-                                  match_models = FALSE,
-                                  prior_odds = NULL,
-                                  ...) {
+bayesfactor_inclusion <- function(models, match_models = FALSE, prior_odds = NULL, ...) {
   UseMethod("bayesfactor_inclusion")
 }
 
 #' @rdname bayesfactor_inclusion
 #' @export
-bf_inclusion <- bayesfactor_inclusion
+bf_inclusion <- function(...) {
+  cl <- match.call()
+  cl[[1]] <- quote(bayestestR::bayesfactor_inclusion)
+  eval.parent(cl)
+}
 
 #' @export
-bayesfactor_inclusion.bayesfactor_models <- function(models,
-                                                     match_models = FALSE,
-                                                     prior_odds = NULL,
-                                                     ...) {
+bayesfactor_inclusion.bayesfactor_models <- function(
+  models,
+  match_models = FALSE,
+  prior_odds = NULL,
+  ...
+) {
   if (isTRUE(attr(models, "unsupported_models"))) {
     insight::format_error(
       "Can not compute inclusion Bayes factors - passed models are not (yet) supported."
@@ -134,7 +141,11 @@ bayesfactor_inclusion.bayesfactor_models <- function(models,
       idx1 <- df.interaction[eff, ]
       idx2 <- df.interaction[, eff]
 
-      has_not_high_order_interactions <- !apply(effects.matrix[, idx1, drop = FALSE], 1, any)
+      has_not_high_order_interactions <- !apply(
+        effects.matrix[, idx1, drop = FALSE],
+        1,
+        any
+      )
 
       ind_include <- has_not_high_order_interactions & effects.matrix[, eff]
 
@@ -159,7 +170,8 @@ bayesfactor_inclusion.bayesfactor_models <- function(models,
     # Save results
     df.effect$Pinc[effnames == eff] <- mwithprior
     df.effect$PincD[effnames == eff] <- mwithpost
-    df.effect$log_BF[effnames == eff] <- (log(mwithpost) - log(mwithoutpost)) - (log(mwithprior) - log(mwithoutprior))
+    df.effect$log_BF[effnames == eff] <- (log(mwithpost) - log(mwithoutpost)) -
+      (log(mwithprior) - log(mwithoutprior))
   }
 
   df.effect <- df.effect[, -1, drop = FALSE]
@@ -175,12 +187,15 @@ bayesfactor_inclusion.bayesfactor_models <- function(models,
 
 
 #' @export
-bayesfactor_inclusion.BFBayesFactor <- function(models,
-                                                match_models = FALSE,
-                                                prior_odds = NULL,
-                                                ...) {
+bayesfactor_inclusion.BFBayesFactor <- function(
+  models,
+  match_models = FALSE,
+  prior_odds = NULL,
+  ...
+) {
   models <- bayesfactor_models.BFBayesFactor(models)
-  bayesfactor_inclusion.bayesfactor_models(models,
+  bayesfactor_inclusion.bayesfactor_models(
+    models,
     match_models = match_models,
     prior_odds = prior_odds
   )
