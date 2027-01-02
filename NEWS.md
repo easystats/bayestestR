@@ -17,6 +17,9 @@
   `hdi()`, `describe_posterior()` and `equivalence_test()` on bootstrap draws
   and simulated draws (#316).
 
+* New web-only article "Analyzing an A/B Test". It shows superiority and
+  equivalence tests for a binary outcome (#454).
+
 * New web-only article "Sensitivity of Indices to the Prior". It shows with a
   closed-form normal model how the prior location and scale change `pd`, the
   percentage in the ROPE and the Bayes factor (#437).
