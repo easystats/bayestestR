@@ -45,6 +45,10 @@
   `ci_method = "bootstrap"`, `ci` is a pointwise percentile bootstrap interval of
   the kernel density estimate, which cannot be negative (#373).
 
+* `estimate_density()` returns the columns `CI_low` and `CI_high` for data frames,
+  draws, models and with the argument `by`. Before, `ci` was ignored in these
+  cases.
+
 * `hdi()`, `eti()`, `bci()`, `ci()`, `si()`, `rope()`, `equivalence_test()` and
   `sexit()` now stop with an informative error for `ci = NULL`, instead of
   failing with an obscure message. `describe_posterior(ci = NULL)` continues
