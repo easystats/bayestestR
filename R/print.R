@@ -130,7 +130,11 @@ print.bayestestR_bci <- function(
 print.bayestestR_eti <- function(
   x,
   digits = 2,
-  caption = if (identical(attr(x, "ci_method"), "curve")) "Curve Interval (joint band)" else "Equal-Tailed Interval",
+  caption = if (identical(attr(x, "ci_method"), "curve")) {
+    "Curve Interval (joint band)"
+  } else {
+    "Equal-Tailed Interval"
+  },
   ...
 ) {
   .print_default(

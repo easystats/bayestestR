@@ -192,13 +192,15 @@ ci <- function(x, ...) {
 
 
 # joint band over the columns of `x` (ordered along a curve)
-.ci_curve <- function(x,
-                      ci = 0.95,
-                      effects = "fixed",
-                      component = "conditional",
-                      parameters = NULL,
-                      verbose = TRUE,
-                      ...) {
+.ci_curve <- function(
+  x,
+  ci = 0.95,
+  effects = "fixed",
+  component = "conditional",
+  parameters = NULL,
+  verbose = TRUE,
+  ...
+) {
   insight::check_if_installed(c("ggdist", "posterior"))
 
   # same output structure as the other methods
@@ -214,16 +216,25 @@ ci <- function(x, ...) {
   draws <- if (is.data.frame(x)) {
     x
   } else {
-    insight::get_parameters(x, effects = effects, component = component, parameters = parameters)
+    insight::get_parameters(
+      x,
+      effects = effects,
+      component = component,
+      parameters = parameters
+    )
   }
   draws <- as.data.frame(draws[vapply(draws, is.numeric, logical(1))])
   if (ncol(draws) < 2) {
-    insight::format_error("`method = \"curve\"` requires at least two parameters (columns).")
+    insight::format_error(
+      "`method = \"curve\"` requires at least two parameters (columns)."
+    )
   }
   # a curve needs a value at every position, so incomplete draws are dropped
   draws <- draws[stats::complete.cases(draws), , drop = FALSE]
   if (!nrow(draws)) {
-    insight::format_error("`method = \"curve\"` requires at least one draw without missing values.")
+    insight::format_error(
+      "`method = \"curve\"` requires at least one draw without missing values."
+    )
   }
 
   long <- data.frame(

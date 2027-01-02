@@ -96,7 +96,10 @@ test_that("ci, method curve", {
   expect_identical(curve$Parameter, pointwise$Parameter)
   expect_true(all(curve$CI_low <= curve$CI_high))
   # the joint band is wider than the pointwise intervals on average
-  expect_gt(mean(curve$CI_high - curve$CI_low), mean(pointwise$CI_high - pointwise$CI_low))
+  expect_gt(
+    mean(curve$CI_high - curve$CI_low),
+    mean(pointwise$CI_high - pointwise$CI_low)
+  )
   # the band covers the requested share of whole curves
   low <- curve$CI_low[curve$CI == 0.9]
   high <- curve$CI_high[curve$CI == 0.9]
