@@ -151,3 +151,23 @@ test_that("describe_prior", {
     )
   )
 })
+
+test_that("describe_prior and describe_posterior, multivariate brms model", {
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  m <- insight::download_model("brms_mv_1")
+  skip_if(is.null(m))
+  skip_if(
+    anyDuplicated(insight::get_priors(m)$Parameter) > 0,
+    "requires the fix of insight::get_priors() for multivariate brms models"
+  )
+  out <- describe_posterior(m, priors = TRUE, test = NULL)
+  # one row per parameter, with the prior of the matching response
+  expect_identical(nrow(out), 9L)
+  expect_false(anyDuplicated(out$Parameter) > 0)
+  expect_identical(out$Prior_Distribution[out$Parameter == "b_cyl_wt"], "uniform")
+  expect_equal(out$Prior_Location[out$Parameter == "b_cyl_Intercept"], 6)
+  expect_equal(out$Prior_Location[out$Parameter == "b_carb_Intercept"], 2)
+})

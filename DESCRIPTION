@@ -1,7 +1,7 @@
 Type: Package
 Package: bayestestR
 Title: Understand and Describe Bayesian Models and Posterior Distributions
-Version: 0.20.0.24
+Version: 0.20.0.26
 Authors@R:
     c(person(given = "Dominique",
              family = "Makowski",
@@ -71,7 +71,7 @@ Description: Provides utilities to describe posterior
 Depends:
     R (>= 3.6)
 Imports:
-    insight (>= 1.7.0),
+    insight (>= 1.8.0),
     datawizard (>= 1.5.0),
     graphics,
     methods,

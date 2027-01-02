@@ -111,6 +111,11 @@
   `p_map()`, `p_significance()` and `map_estimate()` also treat matrices like
   data frames, so their parameter names are the column names.
 
+* `describe_posterior(priors = TRUE)` and `describe_prior()` match priors to
+  parameters by name for multivariate *brms* models, which have identical names
+  in the model and in `insight::get_priors()`. This needs the fix of
+  `insight::get_priors()` for these models (#409).
+
 * `overlap()` extended each density estimate beyond its own range as a
   constant, so samples with different ranges got an inflated overlap that
   could exceed 1 (e.g. 1.13 for `overlap(41:60, 1:20)`). Densities are now
@@ -141,6 +146,9 @@
   duplicated. If a response or predictor name has a `_`, parameters were
   missing. `rope()` now returns one row per parameter, with the ROPE of its
   response. A `range` list must now name each response (#700).
+
+* `pd_to_p()` ignored `direction` and `verbose` for data frames, so
+  `direction = "one-sided"` returned two-sided p-values.
 
 # bayestestR 0.20.0
 
