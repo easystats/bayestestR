@@ -24,6 +24,10 @@
 * New function `p_wald()`, the posterior-based Wald-type statistic of Liu et al.
   (2022) to test point null values of one or several parameters (#360).
 
+* `ci()` gains `method = "curve"`. It computes a joint band over the columns of
+  a data frame of draws (values along a curve) with `ggdist::curve_interval()`
+  (#455).
+
 * `bayesfactor_parameters()` and `si()` can use known continuous priors supplied
   as density functions, family names, or **distributional** objects (#767).
 
