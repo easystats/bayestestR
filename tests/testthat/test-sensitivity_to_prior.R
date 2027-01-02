@@ -187,3 +187,34 @@ test_that("sensitivity_to_prior brms, unsupported parameters and priors", {
   )))
   expect_error(sensitivity_to_prior(model), "Multivariate models are not supported")
 })
+
+
+test_that("sensitivity_to_prior blavaan", {
+  skip_on_cran()
+  skip_if_not_or_load_if_installed("blavaan")
+  skip_if_not_or_load_if_installed("lavaan")
+  skip_if_not_or_load_if_installed("rstan")
+
+  set.seed(123)
+  suppressWarnings(utils::capture.output({
+    model <- blavaan::bsem(
+      "visual =~ x1 + x2 + x3
+       textual =~ x4 + x5 + x6
+       visual ~ textual",
+      data = lavaan::HolzingerSwineford1939,
+      n.chains = 2,
+      burnin = 100,
+      sample = 100,
+      target = "stan"
+    )
+    out <- sensitivity_to_prior(model)
+  }))
+  expect_identical(
+    out$Parameter,
+    c("visual=~x2", "visual=~x3", "textual=~x5", "textual=~x6", "visual~textual")
+  )
+  expect_named(out, c("Parameter", "Sensitivity_Median"))
+  expect_true(all(is.finite(out$Sensitivity_Median)))
+  expect_true(all(out$Sensitivity_Median >= 0))
+
+})

@@ -4,6 +4,7 @@
 \alias{sensitivity_to_prior}
 \alias{sensitivity_to_prior.stanreg}
 \alias{sensitivity_to_prior.brmsfit}
+\alias{sensitivity_to_prior.blavaan}
 \title{Sensitivity to Prior}
 \usage{
 sensitivity_to_prior(model, ...)
@@ -11,9 +12,11 @@ sensitivity_to_prior(model, ...)
 \method{sensitivity_to_prior}{stanreg}(model, index = "Median", magnitude = 10, ...)
 
 \method{sensitivity_to_prior}{brmsfit}(model, index = "Median", magnitude = 10, ...)
+
+\method{sensitivity_to_prior}{blavaan}(model, index = "Median", magnitude = 10, ...)
 }
 \arguments{
-\item{model}{A Bayesian model (\code{stanreg} or \code{brmsfit}).}
+\item{model}{A Bayesian model (\code{stanreg}, \code{brmsfit} or \code{blavaan}).}
 
 \item{...}{Arguments passed to or from other methods.}
 
@@ -46,6 +49,12 @@ supported. Only regular slopes of the main formula get a new prior. Other
 parameters, such as non-linear parameters or monotonic effects, give an
 error, and so do bounded slope priors. Intercepts, including the thresholds
 of ordinal models, are not changed.
+
+For \code{blavaan} models, the priors of the loadings (\verb{=~}) and regression
+coefficients (\code{~}) with a \code{normal()} prior are moved to the antagonistic
+location. The model is refitted with the modified parameter table. Other
+parameters keep their priors. Parameters with a label (equality
+constraints) are not supported and give an error.
 }
 \examples{
 \dontshow{if (require("rstanarm")) withAutoprint(\{ # examplesIf}
@@ -72,6 +81,20 @@ model <- brms::brm(
   chains = 2,
   iter = 1000,
   refresh = 0
+)
+sensitivity_to_prior(model)
+}
+\dontshow{\}) # examplesIf}
+\dontshow{if (require("blavaan") && require("lavaan")) withAutoprint(\{ # examplesIf}
+\donttest{
+# blavaan models
+# -----------------------------------------------
+model <- blavaan::bsem(
+  "visual =~ x1 + x2 + x3
+   textual =~ x4 + x5 + x6
+   visual ~ textual",
+  data = lavaan::HolzingerSwineford1939,
+  n.chains = 2, burnin = 200, sample = 200
 )
 sensitivity_to_prior(model)
 }

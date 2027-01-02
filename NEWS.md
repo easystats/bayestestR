@@ -69,6 +69,10 @@
 
 * `bayesfactor()` now passes `verbose` to `bayesfactor_models()` (#743).
 
+* `sensitivity_to_prior()` gains a method for `blavaan` models. It moves the
+  `normal()` priors of loadings and regressions to the antagonistic location
+  and refits the model (#389).
+
 * `mediation()` now supports *brms* models with more than one mediator, in
   parallel or in series. For models with more than two model formulas,
   `treatment` and `mediator` must be specified (#475, #586).
