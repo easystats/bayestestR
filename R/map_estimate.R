@@ -82,6 +82,16 @@ map_estimate.numeric <- function(x, precision = 2^10, method = "kernel", verbose
       }
       return(NA)
     }
+    # With heavy tails, the peak can be between two points of the grid. The
+    # density is then also evaluated on a finer grid around the median.
+    bw <- attributes(d)$exact_bw
+    if (!is.null(bw)) {
+      x <- x[!is.na(x)]
+      limits <- pmin(pmax(.central_range(x), min(x)), max(x))
+      n_points <- max(1, min(ceiling(4 * diff(limits) / bw), 2^16))
+      at <- seq(limits[1], limits[2], length.out = n_points)
+      d <- data.frame(x = c(d$x, at), y = c(d$y, .kernel_sum(x, at, bw)))
+    }
     out <- d$x[which.max(d$y)]
     attr(out, "MAP_density") <- max(d$y)
   }
