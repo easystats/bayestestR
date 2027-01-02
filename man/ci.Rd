@@ -34,8 +34,8 @@ distribution.}
 \item{ci}{Value or vector of probability of the CI (between 0 and 1)
 to be estimated. Default to \code{0.95} (\verb{95\%}).}
 
-\item{method}{Can be \link[=eti]{"ETI"} (default), \link[=hdi]{"HDI"}, \link[=bci]{"BCI"},
-\code{"SPI"} (the \link[=hdi]{HDI} with \code{method = "density"}) or \link[=si]{"SI"}. With
+\item{method}{Can be \code{\link[=eti]{"ETI"}} (default),
+\link[=hdi]{\code{"HDI"}, \code{"SPI"}, \code{"HDR"}}, \code{\link[=bci]{"BCI"}}, or \code{\link[=si]{"SI"}}. With
 \code{method = "curve"}, a joint band for all parameters (columns) is computed
 with \code{ggdist::curve_interval()}. Use it when the parameters are values along
 a curve, such as predictions at an ordered sequence of \code{x} values. The columns

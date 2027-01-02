@@ -60,7 +60,15 @@ One of the options of \code{\link[=point_estimate]{point_estimate()}}, such as \
 to be estimated. Default to \code{0.95} (\verb{95\%}).}
 
 \item{method}{Can be \code{\link[=eti]{"ETI"}} (default),
-\link[=hdi]{\code{"HDI"}, \code{"SPI"}, \code{"HDR"}}, \code{\link[=bci]{"BCI"}}, or \code{\link[=si]{"SI"}}.}
+\link[=hdi]{\code{"HDI"}, \code{"SPI"}, \code{"HDR"}}, \code{\link[=bci]{"BCI"}}, or \code{\link[=si]{"SI"}}. With
+\code{method = "curve"}, a joint band for all parameters (columns) is computed
+with \code{ggdist::curve_interval()}. Use it when the parameters are values along
+a curve, such as predictions at an ordered sequence of \code{x} values. The columns
+must be in the order along the curve. The \code{ggdist} and \code{posterior} packages
+are required. Unlike the other methods, the band is simultaneous, so it is
+wider than the pointwise intervals and its limits do not depend on the
+parameters separately. Draws with a missing value in any column are dropped
+for this method.}
 }
 \value{
 A data frame with direct, indirect, mediator and

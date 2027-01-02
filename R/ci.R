@@ -9,8 +9,8 @@
 #'
 #' @param x A `stanreg` or `brmsfit` model, or a vector representing a posterior
 #' distribution.
-#' @param method Can be ["ETI"][eti] (default), ["HDI"][hdi], ["BCI"][bci],
-#' `"SPI"` (the [HDI][hdi] with `method = "density"`) or ["SI"][si]. With
+#' @param method Can be [`"ETI"`][eti] (default),
+#' [`"HDI"`, `"SPI"`, `"HDR"`][hdi], [`"BCI"`][bci], or [`"SI"`][si]. With
 #' `method = "curve"`, a joint band for all parameters (columns) is computed
 #' with `ggdist::curve_interval()`. Use it when the parameters are values along
 #' a curve, such as predictions at an ordered sequence of `x` values. The columns
