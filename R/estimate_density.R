@@ -12,6 +12,14 @@
 #' changed for `"SJ"`, which is recommended.
 #' @param ci The confidence interval threshold. Only used when `method = "kernel"`.
 #' This feature is experimental, use with caution.
+#' @param ci_method Method to compute the interval for `ci`. `"analytic"`
+#' (default) uses a pointwise normal approximation of the kernel density
+#' estimate, which can be negative in the tails. `"bootstrap"` resamples `x`
+#' with replacement `ci_iterations` times, re-estimates the density on the same
+#' grid with the bandwidth of the original estimate, and uses the pointwise
+#' percentiles of the bootstrapped densities. Only used when `ci` is not `NULL`
+#' and `method = "kernel"`.
+#' @param ci_iterations Number of bootstrap samples when `ci_method = "bootstrap"`.
 #' @param method Density estimation method. Can be `"kernel"` (default), `"logspline"`
 #' or `"KernSmooth"`.
 #' @param precision Number of points of density data. See the `n` parameter in `density`.
@@ -103,20 +111,28 @@ estimate_density <- function(x, ...) {
 #' @export
 estimate_density.default <- function(x, ...) {
   insight::format_error(
-    paste0("`estimate_density()` is not yet implemented for objects of class `", class(x)[1], "`.")
+    paste0(
+      "`estimate_density()` is not yet implemented for objects of class `",
+      class(x)[1],
+      "`."
+    )
   )
 }
 
 
 #' @keywords internal
-.estimate_density <- function(x,
-                              method = "kernel",
-                              precision = 2^10,
-                              extend = FALSE,
-                              extend_scale = 0.1,
-                              bw = "SJ",
-                              ci = NULL,
-                              ...) {
+.estimate_density <- function(
+  x,
+  method = "kernel",
+  precision = 2^10,
+  extend = FALSE,
+  extend_scale = 0.1,
+  bw = "SJ",
+  ci = NULL,
+  ci_method = "analytic",
+  ci_iterations = 500,
+  ...
+) {
   method <- match.arg(
     tolower(method),
     c("kernel", "logspline", "kernsmooth", "smooth", "mixture", "mclust")
@@ -145,7 +161,16 @@ estimate_density.default <- function(x, ...) {
 
   # Kernel
   if (method == "kernel") {
-    kde <- .estimate_density_kernel(x, x_range, precision, bw, ci, ...)
+    kde <- .estimate_density_kernel(
+      x,
+      x_range,
+      precision,
+      bw,
+      ci,
+      ci_method = ci_method,
+      ci_iterations = ci_iterations,
+      ...
+    )
     # Logspline
   } else if (method == "logspline") {
     kde <- .estimate_density_logspline(x, x_range, precision, ...)
@@ -164,16 +189,21 @@ estimate_density.default <- function(x, ...) {
 
 # Methods -----------------------------------------------------------------
 
+#' @rdname estimate_density
 #' @export
-estimate_density.numeric <- function(x,
-                                     method = "kernel",
-                                     precision = 2^10,
-                                     extend = FALSE,
-                                     extend_scale = 0.1,
-                                     bw = "SJ",
-                                     ci = NULL,
-                                     by = NULL,
-                                     ...) {
+estimate_density.numeric <- function(
+  x,
+  method = "kernel",
+  precision = 2^10,
+  extend = FALSE,
+  extend_scale = 0.1,
+  bw = "SJ",
+  ci = NULL,
+  ci_method = "analytic",
+  ci_iterations = 500,
+  by = NULL,
+  ...
+) {
   if (!is.null(by)) {
     if (length(by) == 1) {
       insight::format_error(paste0(
@@ -189,6 +219,8 @@ estimate_density.numeric <- function(x,
       extend_scale = extend_scale,
       bw = bw,
       ci = ci,
+      ci_method = ci_method,
+      ci_iterations = ci_iterations,
       by = "Group",
       ...
     )
@@ -203,6 +235,8 @@ estimate_density.numeric <- function(x,
     extend_scale = extend_scale,
     bw = bw,
     ci = ci,
+    ci_method = ci_method,
+    ci_iterations = ci_iterations,
     ...
   )
   class(out) <- .set_density_class(out)
@@ -300,8 +334,10 @@ estimate_density.draws <- function(x,
     extend = extend,
     extend_scale = extend_scale,
     bw = bw,
+    ci = ci,
     select = select,
-    by = by
+    by = by,
+    ...
   )
 }
 
@@ -582,15 +618,19 @@ as.data.frame.density <- function(x, ...) {
 
 # helper ------------------
 
-.estimate_density_df <- function(x,
-                                 method = "kernel",
-                                 precision = 2^10,
-                                 extend = FALSE,
-                                 extend_scale = 0.1,
-                                 bw = "SJ",
-                                 ci = NULL,
-                                 select = NULL,
-                                 ...) {
+.estimate_density_df <- function(
+  x,
+  method = "kernel",
+  precision = 2^10,
+  extend = FALSE,
+  extend_scale = 0.1,
+  bw = "SJ",
+  ci = NULL,
+  ci_method = "analytic",
+  ci_iterations = 500,
+  select = NULL,
+  ...
+) {
   # TODO: replace by exposed select argument
   if (is.null(select)) {
     x <- .select_nums(x)
@@ -607,6 +647,8 @@ as.data.frame.density <- function(x, ...) {
     extend_scale = extend_scale,
     bw = bw,
     ci = ci,
+    ci_method = ci_method,
+    ci_iterations = ci_iterations,
     simplify = FALSE
   )
 
@@ -620,7 +662,7 @@ as.data.frame.density <- function(x, ...) {
   out <- do.call(rbind, out)
 
   row.names(out) <- NULL
-  out[, c("Parameter", "x", "y")]
+  out[, intersect(c("Parameter", "x", "y", "CI_low", "CI_high"), names(out))]
 }
 
 
@@ -647,7 +689,25 @@ density_at <- function(posterior, x, precision = 2^10, method = "kernel", ...) {
 
 # Different functions -----------------------------------------------------
 
-.estimate_density_kernel <- function(x, x_range, precision, bw, ci = 0.95, ...) {
+.estimate_density_kernel <- function(
+  x,
+  x_range,
+  precision,
+  bw,
+  ci = 0.95,
+  ci_method = "analytic",
+  ci_iterations = 500,
+  ...
+) {
+  ci_method <- match.arg(ci_method, c("analytic", "bootstrap"))
+  if (
+    !is.numeric(ci_iterations) ||
+      length(ci_iterations) != 1L ||
+      !is.finite(ci_iterations) ||
+      ci_iterations < 2
+  ) {
+    insight::format_error("`ci_iterations` must be a single number larger than 1.")
+  }
   # unsupported arguments raise warnings
   dots <- list(...)
   dots[c("effects", "component", "parameters")] <- NULL
@@ -667,7 +727,23 @@ density_at <- function(posterior, x, precision = 2^10, method = "kernel", ...) {
   my_df <- as.data.frame(kde)
 
   # Get CI (https://bookdown.org/egarpor/NP-UC3M/app-kde-ci.html)
-  if (!is.null(ci)) {
+  if (!is.null(ci) && ci_method == "bootstrap") {
+    # percentile bootstrap, pointwise, with the bandwidth of the original fit
+    boot_args <- my_args
+    boot_args$bw <- kde$bw
+    boot_y <- vapply(
+      seq_len(ci_iterations),
+      function(i) {
+        boot_args$x <- sample(x, replace = TRUE)
+        suppressWarnings(do.call("fun", boot_args))$y
+      },
+      numeric(length(kde$y))
+    )
+    probs <- c((1 - ci) / 2, (1 + ci) / 2)
+    boot_ci <- apply(boot_y, 1, stats::quantile, probs = probs, names = FALSE)
+    my_df$CI_low <- boot_ci[1, ]
+    my_df$CI_high <- boot_ci[2, ]
+  } else if (!is.null(ci)) {
     h <- kde$bw # Selected bandwidth
     # R(K) for a normal
     Rk <- 1 / (2 * sqrt(pi))
