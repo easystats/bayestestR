@@ -80,6 +80,8 @@ test_that("rope", {
 test_that("ci, method curve", {
   skip_if_not_installed("ggdist")
   skip_if_not_installed("posterior")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyselect")
   set.seed(1)
   pos <- seq(0, 1, length.out = 20)
   draws <- t(vapply(
@@ -106,11 +108,44 @@ test_that("ci, method curve", {
   inside <- apply(draws, 1, function(i) all(i >= low & i <= high))
   expect_gt(mean(inside), 0.8)
   expect_error(ci(draws[1], method = "curve"), regexp = "at least two")
+  expect_output(print(curve), regexp = "Curve Interval (joint band)", fixed = TRUE)
+  expect_output(print(pointwise), regexp = "Equal-Tailed Interval", fixed = TRUE)
+})
+
+test_that("ci, method curve for multivariate stanmvreg models", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("rstanarm")
+  skip_if_not_installed("ggdist")
+  skip_if_not_installed("posterior")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyselect")
+  m <- insight::download_model("stanmvreg_1")
+  skip_if(is.null(m))
+
+  # same limits as for a data frame of the draws
+  for (effects in c("fixed", "all")) {
+    out <- ci(m, ci = c(0.5, 0.9), method = "curve", effects = effects)
+    draws <- as.data.frame(insight::get_parameters(m, effects = effects))
+    reference <- ci(draws, ci = c(0.5, 0.9), method = "curve")
+    expect_false(anyNA(out$CI_low))
+    expect_equal(out$CI_low, reference$CI_low, tolerance = 1e-8)
+    expect_equal(out$CI_high, reference$CI_high, tolerance = 1e-8)
+  }
+  out <- ci(m, method = "curve")
+  expect_identical(out$Response, c("y1", "y1", "y2", "y2", "y2"))
+  expect_identical(
+    out$Parameter,
+    c("(Intercept)", "year", "(Intercept)", "sexf", "year")
+  )
 })
 
 test_that("ci, method curve drops incomplete draws", {
   skip_if_not_installed("ggdist")
   skip_if_not_installed("posterior")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyselect")
   set.seed(1)
   draws <- data.frame(a = rnorm(101), b = rnorm(101), c = rnorm(101))
   draws$a[1] <- NA

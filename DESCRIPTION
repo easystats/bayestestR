@@ -92,6 +92,7 @@ Suggests:
     collapse,
     curl,
     distributional,
+    dplyr,
     effectsize,
     emmeans,
     gamm4,
@@ -122,6 +123,7 @@ Suggests:
     rstanarm,
     see (>= 0.8.5),
     testthat,
+    tidyselect,
     tinytable,
     tweedie,
     withr

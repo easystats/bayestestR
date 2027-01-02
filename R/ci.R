@@ -14,11 +14,11 @@
 #' `method = "curve"`, a joint band for all parameters (columns) is computed
 #' with `ggdist::curve_interval()`. Use it when the parameters are values along
 #' a curve, such as predictions at an ordered sequence of `x` values. The columns
-#' must be in the order along the curve. The `ggdist` and `posterior` packages
-#' are required. Unlike the other methods, the band is simultaneous, so it is
-#' wider than the pointwise intervals and its limits do not depend on the
-#' parameters separately. Draws with a missing value in any column are dropped
-#' for this method.
+#' must be in the order along the curve. The packages `ggdist`, `posterior`,
+#' `dplyr` and `tidyselect` are required. Unlike the other methods, the band is
+#' simultaneous, so it is wider than the pointwise intervals and its limits do
+#' not depend on the parameters separately. Draws with a missing value in any
+#' column are dropped for this method.
 #' @param ci Value or vector of probability of the CI (between 0 and 1)
 #'   to be estimated. Default to `0.95` (`95%`).
 #' @inheritParams hdi
@@ -201,7 +201,8 @@ ci <- function(x, ...) {
   verbose = TRUE,
   ...
 ) {
-  insight::check_if_installed(c("ggdist", "posterior"))
+  # `ggdist::curve_interval()` needs the other packages
+  insight::check_if_installed(c("ggdist", "posterior", "dplyr", "tidyselect"))
 
   # same output structure as the other methods
   out <- eti(
@@ -246,11 +247,19 @@ ci <- function(x, ...) {
     ggdist::curve_interval(long, .value, .along = .pos, .width = unique(ci))
   )
 
-  pos <- match(out$Parameter, colnames(draws))
+  # `out` has one row for each column of `draws` and each `ci` level, in this
+  # order. The names can differ, because `stanmvreg` models have the response in
+  # a separate column.
+  pos <- rep(seq_len(ncol(draws)), each = length(ci))
+  if (length(pos) != nrow(out)) {
+    insight::format_error(
+      "`method = \"curve\"` could not match all parameters to their posterior draws."
+    )
+  }
   for (i in seq_len(nrow(out))) {
-    row <- bands[bands$.pos == pos[i] & abs(bands$.width - out$CI[i]) < 1e-8, ]
-    out$CI_low[i] <- row$.lower
-    out$CI_high[i] <- row$.upper
+    limits <- bands[bands$.pos == pos[i] & abs(bands$.width - out$CI[i]) < 1e-8, ]
+    out$CI_low[i] <- limits$.lower
+    out$CI_high[i] <- limits$.upper
   }
   attr(out, "ci_method") <- "curve"
   out
