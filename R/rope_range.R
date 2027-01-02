@@ -9,6 +9,10 @@
 #'
 #' - For **linear models (lm)**, this can be generalised to
 #'   \ifelse{html}{\out{-0.1 * SD<sub>y</sub>, 0.1 * SD<sub>y</sub>}}{\eqn{[-0.1*SD_{y}, 0.1*SD_{y}]}}.
+#'   This is the marginal standard deviation of the response. With
+#'   `method = "conditional"`, the residual standard deviation `sigma(model)` is
+#'   used instead, which is the conditional standard deviation that the logistic
+#'   default (below) corresponds to.
 #'
 #' - For **logistic models**, the parameters expressed in log odds ratio can be
 #'   converted to standardized difference through the formula
@@ -34,6 +38,12 @@
 #'
 #' @param x A `stanreg`, `brmsfit` or `BFBayesFactor` object, or a frequentist
 #' regression model.
+#' @param method Only used for models with an identity link, such as linear
+#'   models. `"default"` and `"marginal"` use the standard deviation of the
+#'   response, `0.1 * SD(y)`. `"conditional"` uses the residual standard
+#'   deviation, `0.1 * sigma(model)`. For all other models, `method` has no
+#'   effect. See
+#'   [this discussion](https://github.com/easystats/bayestestR/issues/364).
 #' @param verbose Toggle warnings.
 #' @inheritParams rope
 #'
@@ -47,6 +57,7 @@
 #'   refresh = 0
 #' ))
 #' rope_range(model)
+#' rope_range(model, method = "conditional")
 #'
 #' model <- suppressWarnings(
 #'   rstanarm::stan_glm(vs ~ mpg, data = mtcars, family = "binomial", refresh = 0)
@@ -75,7 +86,9 @@ rope_range <- function(x, ...) {
 
 #' @rdname rope_range
 #' @export
-rope_range.default <- function(x, verbose = TRUE, ...) {
+rope_range.default <- function(x, method = "default", verbose = TRUE, ...) {
+  method <- match.arg(method, c("default", "marginal", "conditional"))
+
   # sanity check - if no model found, return default
   if (is.null(x)) {
     return(c(-0.1, 0.1))
@@ -86,22 +99,27 @@ rope_range.default <- function(x, verbose = TRUE, ...) {
   information <- insight::model_info(x, verbose = FALSE)
 
   if (insight::is_multivariate(x)) {
+    sigmas <- list(NULL)
+    if (method == "conditional") {
+      sigmas <- lapply(names(information), function(i) .sigma_of_response(x, i))
+    }
     ret <- Map(
-      function(i, j, ...) .rope_range(x, i, j, response_transform, verbose),
+      function(i, j, s) .rope_range(x, i, j, response_transform, verbose, method, sigma = s),
       information,
-      response
+      response,
+      sigmas
     )
   } else {
-    ret <- .rope_range(x, information, response, response_transform, verbose)
+    ret <- .rope_range(x, information, response, response_transform, verbose, method)
   }
   ret
 }
 
 
 #' @export
-rope_range.parameters_model <- function(x, verbose = TRUE, ...) {
+rope_range.parameters_model <- function(x, method = "default", verbose = TRUE, ...) {
   model <- .retrieve_model(x)
-  rope_range.default(x = model, verbose = verbose, ...)
+  rope_range.default(x = model, method = method, verbose = verbose, ...)
 }
 
 
@@ -115,17 +133,44 @@ rope_range.data.frame <- function(x, verbose = TRUE, ...) {
 # Exceptions --------------------------------------------------------------
 
 #' @export
-rope_range.mlm <- function(x, verbose = TRUE, ...) {
+rope_range.mlm <- function(x, method = "default", verbose = TRUE, ...) {
   response <- insight::get_response(x, source = "mf")
   information <- insight::model_info(x, verbose = FALSE)
 
-  lapply(response, function(i) {
-    .rope_range(x, information, i, response_transform = NULL, verbose)
+  # residual SDs of each response
+  sigmas <- vapply(summary(x), function(i) i$sigma, numeric(1))
+  lapply(seq_along(response), function(i) {
+    .rope_range(
+      x,
+      information,
+      response[[i]],
+      response_transform = NULL,
+      verbose,
+      method,
+      sigma = sigmas[i]
+    )
   })
 }
 
 
 # helper ------------------
+
+# residual SD of one response of a multivariate rstanarm model, or posterior
+# mean of it for a multivariate brms model. brms drops "." and "_" from response
+# names in variable names.
+.sigma_of_response <- function(x, response) {
+  if (inherits(x, "stanmvreg")) {
+    return(stats::sigma(x)[[response]])
+  }
+  if (!inherits(x, "brmsfit")) {
+    return(NULL)
+  }
+  draws <- .safe(as.data.frame(x, variable = paste0("sigma_", gsub("[._]", "", response))))
+  if (is.null(draws) || !ncol(draws)) {
+    return(NULL)
+  }
+  mean(draws[[1]])
+}
 
 # get the response on the scale it enters the model, i.e. with functions in the
 # formula applied (like `scale(y)` or `sqrt(y)`), so that the SD of the response
@@ -195,7 +240,9 @@ rope_range.mlm <- function(x, verbose = TRUE, ...) {
   information = NULL,
   response = NULL,
   response_transform = NULL,
-  verbose = TRUE
+  verbose = TRUE,
+  method = "default",
+  sigma = NULL
 ) {
   negligible_value <- tryCatch(
     if (
@@ -214,8 +261,17 @@ rope_range.mlm <- function(x, verbose = TRUE, ...) {
       0.01
     } else if (!is.null(response) && information$link_function == "identity") {
       # Linear Models
-      0.1 * stats::sd(response, na.rm = TRUE)
-      # 0.1 * stats::sigma(x) # https://github.com/easystats/bayestestR/issues/364
+      if (method == "conditional") {
+        # conditional SD, https://github.com/easystats/bayestestR/issues/364
+        sig <- sigma
+        if (is.null(sig)) {
+          sig <- insight::get_sigma(x, no_recursion = TRUE)
+        }
+        if (is.null(sig) || length(sig) == 0 || is.na(sig)) stop(call. = FALSE)
+        0.1 * sig
+      } else {
+        0.1 * stats::sd(response, na.rm = TRUE)
+      }
     } else if (information$is_logit) {
       # Logistic Models (any)
       # Sigma==pi / sqrt(3)
