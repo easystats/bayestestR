@@ -143,6 +143,9 @@
   missing. `rope()` now returns one row per parameter, with the ROPE of its
   response. A `range` list must now name each response (#700).
 
+* `pd_to_p()` ignored `direction` and `verbose` for data frames, so
+  `direction = "one-sided"` returned two-sided p-values.
+
 # bayestestR 0.20.0
 
 ## Changes

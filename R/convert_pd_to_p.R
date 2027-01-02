@@ -78,7 +78,7 @@ pd_to_p.data.frame <- function(pd, direction = "two-sided", verbose = TRUE, ...)
   }
 
   # add p-value column
-  pd$p <- pd_to_p(as.numeric(pd[[pd_column]]))
+  pd$p <- pd_to_p(as.numeric(pd[[pd_column]]), direction = direction, verbose = verbose)
   # remove pd-column
   pd[[pd_column]] <- NULL
   pd
